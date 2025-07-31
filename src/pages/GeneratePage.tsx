@@ -1,0 +1,202 @@
+import React, { useState, useEffect } from 'react';
+import { useSearchParams } from 'react-router-dom';
+import { useRecoilValue } from 'recoil';
+import { businessProfilesState, generationJobsState } from '../state/atoms';
+import { activeGenerationJobsSelector, completedGenerationJobsSelector } from '../state/selectors';
+import { Layout } from '../components/layout';
+import { Button } from '../components/ui/Button';
+import { Card } from '../components/ui/Card';
+import { EmbeddedGenerationFlow } from '../components/EmbeddedGenerationFlow';
+import { GenerationProgress } from '../components/GenerationProgress';
+
+export const GeneratePage: React.FC = () => {
+  const [searchParams] = useSearchParams();
+  const [showGenerationFlow, setShowGenerationFlow] = useState(false);
+  
+  const profiles = useRecoilValue(businessProfilesState);
+  const activeJobs = useRecoilValue(activeGenerationJobsSelector);
+  const completedJobs = useRecoilValue(completedGenerationJobsSelector);
+  
+  // Get initial values from URL params
+  const initialTemplateId = searchParams.get('template');
+  const initialProfileId = searchParams.get('profile');
+
+  // Auto-show generation flow if template is provided
+  useEffect(() => {
+    if (initialTemplateId) {
+      setShowGenerationFlow(true);
+    }
+  }, [initialTemplateId]);
+
+  const handleStartGeneration = () => {
+    setShowGenerationFlow(true);
+  };
+
+  const handleCompleteGeneration = () => {
+    setShowGenerationFlow(false);
+    // Clear URL params
+    window.history.replaceState({}, '', '/generate');
+  };
+
+  return (
+    <Layout>
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        {!showGenerationFlow ? (
+          <>
+            <div className="mb-8">
+              <h1 className="text-3xl font-bold text-foreground">Generate Poster</h1>
+              <p className="text-muted-foreground mt-2">
+                Create AI-powered posters using your business profiles and templates
+              </p>
+            </div>
+
+            {/* Quick Start */}
+            <div className="mb-8">
+              <Card>
+                <div className="p-6">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <h2 className="text-xl font-semibold text-foreground mb-2">
+                        Start New Generation
+                      </h2>
+                      <p className="text-muted-foreground">
+                        Create a new poster by selecting a business profile and template
+                      </p>
+                    </div>
+                    <Button
+                      onClick={handleStartGeneration}
+                      size="lg"
+                      disabled={profiles.length === 0}
+                    >
+                      Generate Poster
+                    </Button>
+                  </div>
+                  
+                  {profiles.length === 0 && (
+                    <div className="mt-4 p-4 bg-muted rounded-lg">
+                      <p className="text-sm text-muted-foreground">
+                        You need to create at least one business profile before generating posters.{' '}
+                        <a href="/profiles" className="text-accent-medium hover:underline">
+                          Create a profile
+                        </a>
+                      </p>
+                    </div>
+                  )}
+                </div>
+              </Card>
+            </div>
+
+            {/* Active Generations */}
+            {activeJobs.length > 0 && (
+              <div className="mb-8">
+                <h2 className="text-xl font-semibold text-foreground mb-4">
+                  Active Generations
+                </h2>
+                <div className="space-y-4">
+                  {activeJobs.map((job) => (
+                    <Card key={job.id}>
+                      <div className="p-4">
+                        <GenerationProgress
+                          job={job}
+                          onRetry={() => {
+                            // Handle retry logic
+                            console.log('Retry job:', job.id);
+                          }}
+                          error={null}
+                        />
+                      </div>
+                    </Card>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Recent Generations */}
+            {completedJobs.length > 0 && (
+              <div className="mb-8">
+                <div className="flex items-center justify-between mb-4">
+                  <h2 className="text-xl font-semibold text-foreground">
+                    Recent Generations
+                  </h2>
+                  <Button
+                    variant="outline"
+                    onClick={() => window.location.href = '/gallery'}
+                  >
+                    View All
+                  </Button>
+                </div>
+                
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                  {completedJobs.slice(0, 6).map((job) => (
+                    <Card key={job.id} className="overflow-hidden">
+                      <div className="aspect-square bg-muted">
+                        {job.result?.imageUrl ? (
+                          <img
+                            src={job.result.imageUrl}
+                            alt="Generated poster"
+                            className="w-full h-full object-cover"
+                          />
+                        ) : (
+                          <div className="w-full h-full flex items-center justify-center">
+                            <span className="text-muted-foreground">No preview</span>
+                          </div>
+                        )}
+                      </div>
+                      <div className="p-3">
+                        <div className="flex items-center justify-between">
+                          <span className="text-sm text-muted-foreground">
+                            {job.createdAt.toLocaleDateString()}
+                          </span>
+                          <span className="text-sm font-medium text-foreground">
+                            {job.creditsUsed} credits
+                          </span>
+                        </div>
+                      </div>
+                    </Card>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Empty State */}
+            {activeJobs.length === 0 && completedJobs.length === 0 && profiles.length > 0 && (
+              <div className="text-center py-12">
+                <div className="mb-4">
+                  <svg
+                    className="mx-auto h-12 w-12 text-muted-foreground"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"
+                    />
+                  </svg>
+                </div>
+                <h3 className="text-lg font-medium text-foreground mb-2">
+                  No Generations Yet
+                </h3>
+                <p className="text-muted-foreground mb-4">
+                  Start creating your first AI-powered poster
+                </p>
+                <Button onClick={handleStartGeneration}>
+                  Generate Your First Poster
+                </Button>
+              </div>
+            )}
+          </>
+        ) : (
+          /* Embedded Generation Flow */
+          <EmbeddedGenerationFlow
+            initialTemplateId={initialTemplateId || undefined}
+            initialProfileId={initialProfileId || undefined}
+            onComplete={handleCompleteGeneration}
+          />
+        )}
+      </div>
+    </Layout>
+  );
+};

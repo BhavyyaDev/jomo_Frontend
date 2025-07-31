@@ -1,0 +1,88 @@
+
+import { useAuth0 } from '@auth0/auth0-react';
+import React from 'react';
+import { Routes, Route, Navigate } from 'react-router-dom';
+import { PageLoader } from './components/PageLoader';
+import { AuthenticationGuard } from './components/AuthenticationGuard';
+import {
+  LoginPage,
+  DashboardPage,
+  CallbackPage,
+  ProfilesPage,
+  TemplatesPage,
+  GeneratePage,
+  GalleryPage,
+  SubscriptionPage
+} from './pages';
+import LoadingStatesDemo from './components/examples/LoadingStatesDemo';
+
+export const App: React.FC = () => {
+  const { isLoading, isAuthenticated } = useAuth0();
+
+  if (isLoading) {
+    return <PageLoader />;
+  }
+
+  return (
+    <div className="min-h-screen bg-gradient-theme">
+      <Routes>
+        {/* Public routes */}
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/callback" element={<CallbackPage />} />
+
+        {/* Protected routes */}
+        <Route
+          path="/dashboard"
+          element={<AuthenticationGuard component={DashboardPage} />}
+        />
+        <Route
+          path='/example'
+          element={<AuthenticationGuard component={LoadingStatesDemo} />} />
+        <Route
+          path="/profiles"
+          element={<AuthenticationGuard component={ProfilesPage} />}
+        />
+        <Route
+          path="/templates"
+          element={<AuthenticationGuard component={TemplatesPage} />}
+        />
+        <Route
+          path="/generate"
+          element={<AuthenticationGuard component={GeneratePage} />}
+        />
+        <Route
+          path="/gallery"
+          element={<AuthenticationGuard component={GalleryPage} />}
+        />
+        <Route
+          path="/subscription"
+          element={<AuthenticationGuard component={SubscriptionPage} />}
+        />
+
+        {/* Default redirect - redirect to login if not authenticated, otherwise to dashboard */}
+        <Route
+          path="/"
+          element={
+            <Navigate
+              to={isAuthenticated ? "/dashboard" : "/login"}
+              replace
+            />
+          }
+        />
+
+        {/* Catch all route - redirect to login if not authenticated, otherwise to dashboard */}
+        <Route
+          path="*"
+          element={
+            <Navigate
+              to={isAuthenticated ? "/dashboard" : "/login"}
+              replace
+            />
+          }
+        />
+      </Routes>
+    </div>
+  );
+};
+
+export default App;
