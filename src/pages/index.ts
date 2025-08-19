@@ -6,3 +6,4 @@ export { GeneratePage } from './GeneratePage';
 export { ProfilesPage } from './ProfilesPage';
 export { TemplatesPage } from './TemplatesPage';
 export { SubscriptionPage } from './SubscriptionPage';
+export { AdminPage } from './AdminPage';

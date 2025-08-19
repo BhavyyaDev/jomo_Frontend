@@ -75,7 +75,7 @@ export interface UserFilters {
   };
 }
 
-export interface TemplateFilters {
+export interface AdminTemplateFilters {
   search?: string;
   category?: string;
   status?: 'active' | 'inactive' | 'pending' | 'all';

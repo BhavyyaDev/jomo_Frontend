@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import { useAuth0 } from '@auth0/auth0-react';
+import { useAuth } from '../../contexts/AuthProvider';
 import { useRecoilValue } from 'recoil';
 import {
   Home,
@@ -53,12 +54,13 @@ const bottomNavigation: NavItem[] = [
 
 export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
   const location = useLocation();
-  const { user } = useAuth0();
+  const { user: auth0User } = useAuth0();
+  const { user } = useAuth();
   const creditBalance = useRecoilValue(creditBalanceState);
   const [isCollapsed, setIsCollapsed] = useState(false);
 
-  // Check if user is admin (this would typically come from your user state)
-  const isAdmin = user?.email?.includes('admin') || false; // Placeholder logic
+  // Check if user is admin
+  const isAdmin = user?.role === 'admin';
 
   const filteredNavigation = navigation.filter(item =>
     !item.adminOnly || (item.adminOnly && isAdmin)
@@ -102,13 +104,13 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
               <span className="text-lg font-semibold text-foreground">Jomobit</span>
             )}
           </div>
-          
+
           {/* Mobile close button */}
           <div className="flex items-center space-x-1">
             {/* Desktop collapse toggle */}
-            <Button 
-              variant="ghost" 
-              size="sm" 
+            <Button
+              variant="ghost"
+              size="sm"
               onClick={toggleCollapse}
               className="hidden lg:flex p-1.5 h-auto"
             >
@@ -118,7 +120,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
                 <ChevronLeft className="h-4 w-4" />
               )}
             </Button>
-            
+
             {/* Mobile close */}
             <Button variant="ghost" size="sm" onClick={onClose} className="lg:hidden p-1.5 h-auto">
               <X className="h-4 w-4" />
@@ -184,8 +186,8 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
                       )}
                     </>
                   )}
-                  
-                 
+
+
                 </NavLink>
               );
             })}
@@ -226,48 +228,48 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
         </nav>
 
         {/* Sidebar footer */}
-        <div className="p-4 border-t border-border/50">
+        <div className="p-4 border-t border-border/50 ">
           {!isCollapsed ? (
             <div className="space-y-3">
               {/* User info */}
               <div className="flex items-center space-x-3 p-3 bg-muted/30 rounded-xl">
-                {user?.picture && (
+                {auth0User?.picture && (
                   <img
-                    src={user.picture}
+                    src={auth0User.picture}
                     alt="Profile"
                     className="w-8 h-8 rounded-full ring-2 ring-primary/20"
                   />
                 )}
                 <div className="flex-1 min-w-0">
                   <p className="text-sm font-medium text-foreground truncate">
-                    {user?.name}
+                    {auth0User?.name}
                   </p>
                   <p className="text-xs text-muted-foreground truncate">
-                    {user?.email}
+                    {auth0User?.email}
                   </p>
                 </div>
               </div>
-              
+
               {/* Logout button */}
-              <LogoutButton className="w-full justify-center bg-destructive/10 hover:bg-destructive/20 text-destructive border-destructive/20" />
+              <LogoutButton className="w-full bg-destructive/10 hover:bg-destructive/20 text-destructive border-destructive/20" />
             </div>
           ) : (
             <div className="flex flex-col items-center space-y-3">
-              {user?.picture && (
+              {auth0User?.picture && (
                 <img
-                  src={user.picture}
+                  src={auth0User.picture}
                   alt="Profile"
                   className="w-8 h-8 rounded-full ring-2 ring-primary/20"
-                  title={user.name}
+                  title={auth0User.name}
                 />
               )}
               <Button
                 variant="ghost"
                 size="sm"
-                className="p-2 text-destructive hover:text-destructive hover:bg-destructive/10"
+                className="p-2 text-destructive border-2 border-white hover:text-destructive hover:bg-destructive/10"
                 title="Logout"
               >
-                <LogOut className="h-4 w-4" />
+                <LogOut className="h-4 w-4 " />
               </Button>
             </div>
           )}

@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
-import { useAuth0, Auth0Provider } from '@auth0/auth0-react';
+import { useAuth0 } from '@auth0/auth0-react';
 import type { AuthContextType, AuthState, User } from '../types/auth';
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -8,18 +8,8 @@ interface AuthProviderProps {
   children: React.ReactNode;
 }
 
-// Auth0 configuration
-const auth0Config = {
-  domain: import.meta.env.VITE_AUTH0_DOMAIN || '',
-  clientId: import.meta.env.VITE_AUTH0_CLIENT_ID || '',
-  authorizationParams: {
-    redirect_uri: import.meta.env.VITE_AUTH0_REDIRECT_URI || window.location.origin,
-    audience: import.meta.env.VITE_AUTH0_AUDIENCE,
-  },
-};
-
-// Inner provider that uses Auth0 hooks
-const AuthProviderInner: React.FC<AuthProviderProps> = ({ children }) => {
+// AuthProvider that uses Auth0 hooks (assumes Auth0Provider is already set up)
+export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   const {
     user: auth0User,
     isAuthenticated: auth0IsAuthenticated,
@@ -88,30 +78,6 @@ const AuthProviderInner: React.FC<AuthProviderProps> = ({ children }) => {
     <AuthContext.Provider value={contextValue}>
       {children}
     </AuthContext.Provider>
-  );
-};
-
-// Main AuthProvider component that wraps Auth0Provider
-export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
-  // Validate Auth0 configuration
-  if (!auth0Config.domain || !auth0Config.clientId) {
-    console.error('Auth0 configuration is missing. Please check your environment variables.');
-    return (
-      <div className="flex min-h-screen items-center justify-center bg-red-50">
-        <div className="rounded-lg bg-white p-6 shadow-lg">
-          <h2 className="mb-2 text-xl font-semibold text-red-600">Configuration Error</h2>
-          <p className="text-gray-600">
-            Auth0 configuration is missing. Please check your environment variables.
-          </p>
-        </div>
-      </div>
-    );
-  }
-
-  return (
-    <Auth0Provider {...auth0Config}>
-      <AuthProviderInner>{children}</AuthProviderInner>
-    </Auth0Provider>
   );
 };
 

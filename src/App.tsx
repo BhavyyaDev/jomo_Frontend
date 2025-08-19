@@ -12,8 +12,10 @@ import {
   TemplatesPage,
   GeneratePage,
   GalleryPage,
-  SubscriptionPage
+  SubscriptionPage,
+  AdminPage
 } from './pages';
+import { AdminGuard } from './components/AdminGuard';
 import LoadingStatesDemo from './components/examples/LoadingStatesDemo';
 
 export const App: React.FC = () => {
@@ -57,6 +59,10 @@ export const App: React.FC = () => {
         <Route
           path="/subscription"
           element={<AuthenticationGuard component={SubscriptionPage} />}
+        />
+        <Route
+          path="/admin"
+          element={<AdminGuard component={AdminPage} />}
         />
 
         {/* Default redirect - redirect to login if not authenticated, otherwise to dashboard */}
