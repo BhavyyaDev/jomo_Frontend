@@ -7,309 +7,272 @@ import type {
   ImageUploadOptions
 } from '../types/profile';
 
-// Mock API base URL - replace with actual API endpoint
-// const API_BASE_URL = process.env.VITE_API_BASE_URL || 'http://localhost:3001/api';
+// API Response Types
+interface ApiProfile {
+  _id: string;
+  userId: string;
+  name: string;
+  tagline: string;
+  description: string;
+  logo?: string;
+  colorPalette: Array<{
+    name: string;
+    hex: string;
+    _id: string;
+  }>;
+  typography: {
+    primary: string;
+    secondary: string;
+  };
+  address?: {
+    street: string;
+    city: string;
+    state: string;
+    country: string;
+    zipCode: string;
+  };
+  products: string[];
+  isActive: boolean;
+  createdAt: string;
+  updatedAt: string;
+  __v: number;
+}
+
+interface ProfilesResponse {
+  success: boolean;
+  profiles: ApiProfile[];
+  planInfo: {
+    currentCount: number;
+    limit: number;
+    planName: string;
+    canCreateMore: boolean;
+  };
+  pagination: {
+    total: number;
+    limit: number;
+    skip: number;
+    hasMore: boolean;
+  };
+}
+
+interface SearchResponse {
+  success: boolean;
+  profiles: ApiProfile[];
+  searchText: string;
+  pagination: {
+    limit: number;
+    skip: number;
+    hasMore: boolean;
+  };
+}
+
+interface CreateProfileResponse {
+  success: boolean;
+  profile: ApiProfile;
+}
 
 class ProfileService {
-  // Future API integration method
-  // private async request<T>(
-  //   endpoint: string,
-  //   options: RequestInit = {}
-  // ): Promise<T> {
-  //   const url = `${API_BASE_URL}${endpoint}`;
+
+  // Convert API profile to internal format
+  private convertApiProfile(apiProfile: ApiProfile): BusinessProfile {
+    // Convert color palette array to object format
+    const colorPalette = {
+      primary: apiProfile.colorPalette[0]?.hex || '#3B82F6',
+      secondary: apiProfile.colorPalette[1]?.hex || '#64748b',
+      accent: apiProfile.colorPalette[2]?.hex || '#f59e0b',
+    };
+
+    return {
+      id: apiProfile._id,
+      userId: apiProfile.userId,
+      name: apiProfile.name,
+      tagline: apiProfile.tagline,
+      description: apiProfile.description,
+      logo: apiProfile.logo,
+      colorPalette,
+      typography: apiProfile.typography,
+      address: apiProfile.address,
+      products: apiProfile.products,
+      createdAt: new Date(apiProfile.createdAt),
+      updatedAt: new Date(apiProfile.updatedAt),
+    };
+  }
+
+  // Convert internal format to API format
+  private convertToApiFormat(data: CreateProfileData | UpdateProfileData): any {
+    const colorPalette = [];
     
-  //   try {
-  //     const response = await fetch(url, {
-  //       headers: {
-  //         'Content-Type': 'application/json',
-  //         // Add auth header when available
-  //         // 'Authorization': `Bearer ${getAuthToken()}`,
-  //         ...options.headers,
-  //       },
-  //       ...options,
-  //     });
+    if ('colorPalette' in data && data.colorPalette) {
+      if (data.colorPalette.primary) {
+        colorPalette.push({ name: 'Primary', hex: data.colorPalette.primary });
+      }
+      if (data.colorPalette.secondary) {
+        colorPalette.push({ name: 'Secondary', hex: data.colorPalette.secondary });
+      }
+      if (data.colorPalette.accent) {
+        colorPalette.push({ name: 'Accent', hex: data.colorPalette.accent });
+      }
+    }
 
-  //     if (!response.ok) {
-  //       const error = await response.json().catch(() => ({ message: 'Request failed' }));
-  //       throw new Error(error.message || `HTTP ${response.status}`);
-  //     }
-
-  //     return response.json();
-  //   } catch (error) {
-  //     console.error('API request failed:', error);
-  //     throw error;
-  //   }
-  // }
+    return {
+      ...data,
+      colorPalette,
+    };
+  }
 
   // Profile CRUD operations
   async getProfiles(filters?: ProfileFilters): Promise<BusinessProfile[]> {
-    // For future API integration:
-    // const params = new URLSearchParams();
-    // if (filters?.search) params.append('search', filters.search);
-    // if (filters?.sortBy) params.append('sortBy', filters.sortBy);
-    // if (filters?.sortOrder) params.append('sortOrder', filters.sortOrder);
-    // const queryString = params.toString();
-    // const endpoint = `/profiles${queryString ? `?${queryString}` : ''}`;
+    try {
+      // If there's a search query, use the search API
+      if (filters?.search && filters.search.trim()) {
+        return await this.searchProfiles(filters.search, filters);
+      }
 
-    // Mock implementation - replace with actual API call
-    return new Promise((resolve) => {
-      setTimeout(() => {
-        const mockProfiles: BusinessProfile[] = [
-          {
-            id: '1',
-            userId: 'user1',
-            name: 'TechFlow Solutions',
-            tagline: 'Streamlining business through technology',
-            description: 'We specialize in creating custom software solutions that help businesses automate their processes and increase efficiency. Our team of experienced developers works closely with clients to understand their unique needs and deliver tailored solutions.',
-            logo: 'https://images.unsplash.com/photo-1560472354-b33ff0c44a43?w=150&h=150&fit=crop&crop=center',
-            colorPalette: {
-              primary: '#3B82F6',
-              secondary: '#1E40AF',
-              accent: '#F59E0B',
-            },
-            typography: {
-              primary: 'Inter',
-              secondary: 'Roboto',
-            },
-            address: {
-              street: '123 Tech Avenue',
-              city: 'San Francisco',
-              state: 'CA',
-              country: 'US',
-              zipCode: '94105',
-            },
-            products: ['Custom Software Development', 'Business Process Automation', 'Cloud Migration', 'Technical Consulting'],
-            createdAt: new Date('2024-01-01'),
-            updatedAt: new Date('2024-01-15'),
-          },
-          {
-            id: '2',
-            userId: 'user1',
-            name: 'Green Earth Landscaping',
-            tagline: 'Creating beautiful, sustainable outdoor spaces',
-            description: 'Transform your outdoor space with our eco-friendly landscaping services. We design and maintain gardens, lawns, and outdoor areas using sustainable practices and native plants to create beautiful spaces that are good for the environment.',
-            logo: 'https://images.unsplash.com/photo-1416879595882-3373a0480b5b?w=150&h=150&fit=crop&crop=center',
-            colorPalette: {
-              primary: '#10B981',
-              secondary: '#059669',
-              accent: '#84CC16',
-            },
-            typography: {
-              primary: 'Poppins',
-              secondary: 'Open Sans',
-            },
-            address: {
-              street: '456 Garden Lane',
-              city: 'Portland',
-              state: 'OR',
-              country: 'US',
-              zipCode: '97201',
-            },
-            products: ['Garden Design', 'Lawn Maintenance', 'Tree Services', 'Irrigation Systems', 'Sustainable Landscaping'],
-            createdAt: new Date('2024-01-10'),
-            updatedAt: new Date('2024-01-20'),
-          },
-          {
-            id: '3',
-            userId: 'user1',
-            name: 'Artisan Coffee Roasters',
-            tagline: 'Crafting the perfect cup, one bean at a time',
-            description: 'We are passionate about coffee and dedicated to bringing you the finest, freshly roasted beans from around the world. Our small-batch roasting process ensures maximum flavor and quality in every cup.',
-            logo: 'https://images.unsplash.com/photo-1447933601403-0c6688de566e?w=150&h=150&fit=crop&crop=center',
-            colorPalette: {
-              primary: '#92400E',
-              secondary: '#451A03',
-              accent: '#F59E0B',
-            },
-            typography: {
-              primary: 'Montserrat',
-              secondary: 'Lato',
-            },
-            address: {
-              street: '789 Roast Street',
-              city: 'Seattle',
-              state: 'WA',
-              country: 'US',
-              zipCode: '98101',
-            },
-            products: ['Specialty Coffee Beans', 'Custom Blends', 'Coffee Equipment', 'Barista Training', 'Corporate Catering'],
-            createdAt: new Date('2024-01-05'),
-            updatedAt: new Date('2024-01-25'),
-          },
-          {
-            id: '4',
-            userId: 'user1',
-            name: 'Wellness Studio',
-            tagline: 'Your journey to health and wellness starts here',
-            description: 'A holistic wellness center offering yoga classes, meditation sessions, massage therapy, and nutritional counseling. We believe in treating the whole person - mind, body, and spirit - to achieve optimal health and well-being.',
-            logo: 'https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?w=150&h=150&fit=crop&crop=center',
-            colorPalette: {
-              primary: '#8B5CF6',
-              secondary: '#7C3AED',
-              accent: '#EC4899',
-            },
-            typography: {
-              primary: 'Nunito',
-              secondary: 'Source Sans Pro',
-            },
-            products: ['Yoga Classes', 'Meditation Sessions', 'Massage Therapy', 'Nutritional Counseling', 'Wellness Workshops'],
-            createdAt: new Date('2024-01-12'),
-            updatedAt: new Date('2024-01-28'),
-          },
-          {
-            id: '5',
-            userId: 'user1',
-            name: 'Urban Architecture Studio',
-            tagline: 'Designing spaces that inspire and endure',
-            description: 'We create innovative architectural solutions for residential, commercial, and public spaces. Our designs blend functionality with aesthetic appeal, always considering sustainability and the human experience within the built environment.',
-            logo: 'https://images.unsplash.com/photo-1503387762-592deb58ef4e?w=150&h=150&fit=crop&crop=center',
-            colorPalette: {
-              primary: '#374151',
-              secondary: '#1F2937',
-              accent: '#06B6D4',
-            },
-            typography: {
-              primary: 'Inter',
-              secondary: 'Roboto',
-            },
-            address: {
-              street: '321 Design Boulevard',
-              city: 'New York',
-              state: 'NY',
-              country: 'US',
-              zipCode: '10001',
-            },
-            products: ['Residential Design', 'Commercial Architecture', 'Interior Design', 'Urban Planning', '3D Visualization'],
-            createdAt: new Date('2024-01-08'),
-            updatedAt: new Date('2024-01-22'),
-          },
-          {
-            id: '6',
-            userId: 'user1',
-            name: 'Fresh Bites Catering',
-            tagline: 'Delicious, fresh food for every occasion',
-            description: 'From intimate dinner parties to large corporate events, we provide exceptional catering services using only the freshest, locally-sourced ingredients. Our experienced chefs create memorable culinary experiences tailored to your specific needs.',
-            logo: 'https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=150&h=150&fit=crop&crop=center',
-            colorPalette: {
-              primary: '#EF4444',
-              secondary: '#DC2626',
-              accent: '#F97316',
-            },
-            typography: {
-              primary: 'Poppins',
-              secondary: 'Inter',
-            },
-            address: {
-              street: '654 Culinary Way',
-              city: 'Austin',
-              state: 'TX',
-              country: 'US',
-              zipCode: '78701',
-            },
-            products: ['Corporate Catering', 'Wedding Catering', 'Private Events', 'Meal Prep Services', 'Cooking Classes'],
-            createdAt: new Date('2024-01-03'),
-            updatedAt: new Date('2024-01-18'),
-          },
-        ];
+      // Build query parameters for regular profiles API
+      const params = new URLSearchParams();
+      params.append('page', '1');
+      params.append('limit', '50'); // Get more profiles for client-side filtering
+      params.append('active', 'true');
 
-        // Apply filters
-        let filteredProfiles = mockProfiles;
-        if (filters?.search) {
-          const searchLower = filters.search.toLowerCase();
-          filteredProfiles = mockProfiles.filter(profile =>
-            profile.name.toLowerCase().includes(searchLower) ||
-            profile.tagline.toLowerCase().includes(searchLower) ||
-            profile.description.toLowerCase().includes(searchLower)
-          );
-        }
+      const url = `${import.meta.env.VITE_API_BASE_URL}/api/profiles?${params.toString()}`;
+      const response = await this.apiService.callApi<ProfilesResponse>(url);
 
-        // Apply sorting
-        if (filters?.sortBy) {
-          filteredProfiles.sort((a, b) => {
-            const aValue = a[filters.sortBy!];
-            const bValue = b[filters.sortBy!];
-            const order = filters.sortOrder === 'desc' ? -1 : 1;
-            
-            if (aValue < bValue) return -1 * order;
-            if (aValue > bValue) return 1 * order;
-            return 0;
-          });
-        }
+      if (!response.success) {
+        throw new Error('Failed to fetch profiles');
+      }
 
-        resolve(filteredProfiles);
-      }, 300);
-    });
+      // Convert API profiles to internal format
+      let profiles = response.profiles.map(profile => this.convertApiProfile(profile));
+
+      // Apply client-side sorting since API doesn't support it yet
+      if (filters?.sortBy) {
+        profiles.sort((a, b) => {
+          const aValue = a[filters.sortBy!];
+          const bValue = b[filters.sortBy!];
+          const order = filters.sortOrder === 'desc' ? -1 : 1;
+          
+          if (aValue < bValue) return -1 * order;
+          if (aValue > bValue) return 1 * order;
+          return 0;
+        });
+      }
+
+      return profiles;
+    } catch (error) {
+      console.error('Failed to fetch profiles:', error);
+      throw error;
+    }
+  }
+
+  // Search profiles using the search API
+  async searchProfiles(query: string, filters?: ProfileFilters): Promise<BusinessProfile[]> {
+    try {
+      const params = new URLSearchParams();
+      params.append('q', query.trim());
+      params.append('page', '1');
+      params.append('limit', '50');
+
+      const url = `${import.meta.env.VITE_API_BASE_URL}/api/profiles/search?${params.toString()}`;
+      const response = await this.apiService.callApi<SearchResponse>(url);
+
+      if (!response.success) {
+        throw new Error('Failed to search profiles');
+      }
+
+      // Convert API profiles to internal format
+      let profiles = response.profiles.map(profile => this.convertApiProfile(profile));
+
+      // Apply client-side sorting
+      if (filters?.sortBy) {
+        profiles.sort((a, b) => {
+          const aValue = a[filters.sortBy!];
+          const bValue = b[filters.sortBy!];
+          const order = filters.sortOrder === 'desc' ? -1 : 1;
+          
+          if (aValue < bValue) return -1 * order;
+          if (aValue > bValue) return 1 * order;
+          return 0;
+        });
+      }
+
+      return profiles;
+    } catch (error) {
+      console.error('Failed to search profiles:', error);
+      throw error;
+    }
   }
 
   async getProfile(id: string): Promise<BusinessProfile> {
-    // Mock implementation
-    return new Promise(async (resolve, reject) => {
-      setTimeout(async () => {
-        // Get all profiles and find the one with matching ID
-        const allProfiles = await this.getProfiles();
-        const profile = allProfiles.find(p => p.id === id);
-        
-        if (profile) {
-          resolve(profile);
-        } else {
-          reject(new Error('Profile not found'));
-        }
-      }, 300);
-    });
+    try {
+      // For now, get all profiles and find the one with matching ID
+      // In the future, implement a dedicated GET /api/profiles/:id endpoint
+      const allProfiles = await this.getProfiles();
+      const profile = allProfiles.find(p => p.id === id);
+      
+      if (profile) {
+        return profile;
+      } else {
+        throw new Error('Profile not found');
+      }
+    } catch (error) {
+      console.error('Failed to fetch profile:', error);
+      throw error;
+    }
   }
 
   async createProfile(data: CreateProfileData): Promise<BusinessProfile> {
-    // Mock implementation
-    return new Promise((resolve) => {
-      setTimeout(() => {
-        const newProfile: BusinessProfile = {
-          id: Math.random().toString(36).substring(2, 11),
-          userId: 'current-user-id',
-          ...data,
-          createdAt: new Date(),
-          updatedAt: new Date(),
-        };
-        resolve(newProfile);
-      }, 800);
-    });
+    try {
+      const apiData = this.convertToApiFormat(data);
+      const url = `${import.meta.env.VITE_API_BASE_URL}/api/profiles`;
+      
+      const response = await this.apiService.callApi<CreateProfileResponse>(url, {
+        method: 'POST',
+        body: JSON.stringify(apiData),
+      });
+
+      if (!response.success) {
+        throw new Error('Failed to create profile');
+      }
+
+      return this.convertApiProfile(response.profile);
+    } catch (error) {
+      console.error('Failed to create profile:', error);
+      throw error;
+    }
   }
 
   async updateProfile(id: string, data: UpdateProfileData): Promise<BusinessProfile> {
-    // Mock implementation
-    return new Promise(async (resolve, reject) => {
-      setTimeout(async () => {
-        try {
-          const existingProfile = await this.getProfile(id);
-          const updatedProfile: BusinessProfile = {
-            ...existingProfile,
-            ...data,
-            id, // Ensure ID doesn't change
-            userId: existingProfile.userId, // Preserve userId
-            createdAt: existingProfile.createdAt, // Preserve creation date
-            updatedAt: new Date(), // Update the modification date
-          };
-          resolve(updatedProfile);
-        } catch (error) {
-          reject(error);
-        }
-      }, 600);
-    });
+    try {
+      const apiData = this.convertToApiFormat(data);
+      const url = `${import.meta.env.VITE_API_BASE_URL}/api/profiles/${id}`;
+      
+      const response = await this.apiService.callApi<CreateProfileResponse>(url, {
+        method: 'PUT',
+        body: JSON.stringify(apiData),
+      });
+
+      if (!response.success) {
+        throw new Error('Failed to update profile');
+      }
+
+      return this.convertApiProfile(response.profile);
+    } catch (error) {
+      console.error('Failed to update profile:', error);
+      throw error;
+    }
   }
 
   async deleteProfile(id: string): Promise<void> {
-    // Mock implementation
-    return new Promise(async (resolve, reject) => {
-      setTimeout(async () => {
-        try {
-          // Check if profile exists
-          await this.getProfile(id);
-          // If we get here, profile exists and can be "deleted"
-          resolve();
-        } catch (error) {
-          reject(error);
-        }
-      }, 300);
-    });
+    try {
+      const url = `${import.meta.env.VITE_API_BASE_URL}/api/profiles/${id}`;
+      
+      await this.apiService.callApi(url, {
+        method: 'DELETE',
+      });
+    } catch (error) {
+      console.error('Failed to delete profile:', error);
+      throw error;
+    }
   }
 
   // Image upload functionality

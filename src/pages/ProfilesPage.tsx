@@ -4,7 +4,7 @@ import { Layout } from '../components/layout';
 import { ProfileList, ProfileForm } from '../components';
 import { Modal } from '../components/ui';
 import { businessProfilesState, selectedProfileState } from '../state/atoms';
-import { profileService } from '../services';
+import { useProfileService } from '../hooks/useProfileService';
 import type { BusinessProfile } from '../state/atoms';
 import type { BusinessProfileFormData, ProfileFilters } from '../types/profile';
 
@@ -21,6 +21,8 @@ export const ProfilesPage: React.FC = () => {
     sortBy: 'name',
     sortOrder: 'asc',
   });
+
+  const profileService = useProfileService();
 
   // Load profiles on component mount
   useEffect(() => {

@@ -3,6 +3,44 @@ import { Header } from './Header';
 import { Sidebar } from './Sidebar';
 import { MobileBottomNav } from './MobileBottomNav';
 import { Breadcrumbs } from './Breadcrumbs';
+import { useAuth0 } from '@auth0/auth0-react';
+import { getCachedToken, cacheToken } from '../../services/tokenService';
+import { creditBalanceState, authState } from '../../state/atoms';
+import { useRecoilState } from 'recoil';
+import { useApiService } from '../../services/apiService'; 
+
+
+interface UserProfile {
+  user: {
+    id: string;
+    auth0Id: string;
+    email: string;
+    status: string;
+    emailVerified: boolean;
+    roles: string[];
+    permissions: string[];
+    createdAt: string;
+    metadata: {
+      updated_at: string;
+    };
+  };
+  credits: {
+    userId: string;
+    defaultCredits: number;
+    subscriptionCredits: number;
+    reservedCredits: number;
+    totalCredits: number;
+    availableCredits: number;
+    walletExists: boolean;
+    lastUpdated: string;
+  };
+}
+
+interface ProfileResponse {
+  success: boolean;
+  profile: UserProfile;
+}
+
 
 interface LayoutProps {
   children: React.ReactNode;
@@ -10,7 +48,13 @@ interface LayoutProps {
 }
 
 export const Layout: React.FC<LayoutProps> = ({ children, showBreadcrumbs = true }) => {
+  
+  const { isAuthenticated, getAccessTokenSilently } = useAuth0();
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  const [profile, setProfile] = useState<UserProfile | null>(null);
+  const [auth, setAuth] = useRecoilState(authState);
+const [creditBalance, setCreditBalance] = useRecoilState(creditBalanceState);
+const { callApi } = useApiService(); // Use your custom API service
 
   // Close sidebar on window resize to desktop
   useEffect(() => {
@@ -37,6 +81,8 @@ export const Layout: React.FC<LayoutProps> = ({ children, showBreadcrumbs = true
     };
   }, [isSidebarOpen]);
 
+
+
   const toggleSidebar = () => {
     setIsSidebarOpen(!isSidebarOpen);
   };
@@ -44,6 +90,72 @@ export const Layout: React.FC<LayoutProps> = ({ children, showBreadcrumbs = true
   const closeSidebar = () => {
     setIsSidebarOpen(false);
   };
+
+  // Fetch profile from API with token on mount
+  useEffect(() => {
+    const fetchProfile = async () => {
+      if (!isAuthenticated) return;
+
+      try {
+        let token = getCachedToken();
+        if (!token) {
+          // get fresh token if not cached
+          token = await getAccessTokenSilently();
+          // cache token if you have cache logic here
+          // map your caching: cacheToken(token, expiresIn);
+        }
+
+        console.log('Using token for API call:', token);
+
+        const data: ProfileResponse = await callApi<ProfileResponse>(`${import.meta.env.VITE_API_BASE_URL}/api/auth/profile`);
+        
+        
+
+        // if (!response.ok) {
+        //   throw new Error(`API error: ${response.statusText}`);
+        // }
+
+        // const data: ProfileResponse = await response.json();
+
+        if (data.success) {
+          setProfile(data.profile);
+
+        const user = data.profile.user;
+        const credits = data.profile.credits;
+
+          setAuth({
+            ...auth,
+            user: {
+              id: user.id,
+              email: user.email,
+              name: user.email.split('@')[0], // or map real name if available
+              avatar: undefined, // set if you have
+              role: user.roles.includes('admin') ? 'admin' : 'user',
+              createdAt: new Date(user.createdAt),
+              lastLoginAt: new Date(user.metadata.updated_at),
+            },
+            isAuthenticated: true,
+            isLoading: false,
+            error: null,
+          });
+  
+          // Update credit balance atom
+          setCreditBalance(credits.availableCredits);
+
+          // Cache profile in local storage
+          localStorage.setItem('user_profile', JSON.stringify(data.profile));
+          console.log('Profile data fetched and cached:', data.profile);
+          console.log('Updated Recoil auth and credits', user, credits);
+        } else {
+          console.warn('Failed to fetch profile data', data);
+        }
+      } catch (error) {
+        console.error('Error fetching profile:', error);
+      }
+    };
+
+    fetchProfile();
+  }, [isAuthenticated, getAccessTokenSilently]);
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-background via-background to-muted/20">
@@ -57,12 +169,12 @@ export const Layout: React.FC<LayoutProps> = ({ children, showBreadcrumbs = true
 
       <div className="relative z-10 flex h-screen">
         {/* Sidebar */}
-        <Sidebar isOpen={isSidebarOpen} onClose={closeSidebar} />
+        <Sidebar isOpen={isSidebarOpen} onClose={closeSidebar} profile={profile} />
 
         {/* Main content area */}
         <div className="flex-1 flex flex-col min-w-0">
           {/* Header */}
-          <Header onMenuToggle={toggleSidebar} isSidebarOpen={isSidebarOpen} />
+          <Header onMenuToggle={toggleSidebar} isSidebarOpen={isSidebarOpen} profile={profile} />
 
           {/* Breadcrumbs */}
           {showBreadcrumbs && (

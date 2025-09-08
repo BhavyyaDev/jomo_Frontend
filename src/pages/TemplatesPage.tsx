@@ -15,7 +15,7 @@ import {
   selectedTemplateState
 } from '../state/atoms';
 import type { Template, TemplateFilters, TemplateSearchSuggestion } from '../types/template';
-import { templateService } from '../services/templateService';
+import { useTemplateService } from '../hooks/useTemplateService';
 
 export const TemplatesPage: React.FC = () => {
   const [templates, setTemplates] = useRecoilState(templatesState);
@@ -34,6 +34,7 @@ export const TemplatesPage: React.FC = () => {
   ]);
 
   const observerRef = useRef<IntersectionObserver>();
+  const templateService = useTemplateService();
 
 
   // Load templates
@@ -323,7 +324,7 @@ export const TemplatesPage: React.FC = () => {
               <div>
                 <h4 className="text-sm font-semibold text-foreground mb-2">Business Types</h4>
                 <div className="flex gap-1.5 sm:gap-2 flex-wrap">
-                  {templateService.getBusinessTypes().slice(0, 10).map(business => {
+                  {['Restaurant', 'Salon', 'Gym', 'Clinic', 'Shop', 'Office', 'Hotel', 'School', 'Hospital', 'Bank'].map(business => {
                     const isSelected = filters.tags?.includes(business.toLowerCase()) || false;
                     return (
                       <button
@@ -348,7 +349,7 @@ export const TemplatesPage: React.FC = () => {
               <div>
                 <h4 className="text-sm font-semibold text-foreground mb-2">Colors</h4>
                 <div className="flex gap-1.5 sm:gap-2 flex-wrap">
-                  {templateService.getColors().slice(0, 12).map(color => {
+                  {['Red', 'Blue', 'Green', 'Yellow', 'Orange', 'Purple', 'Pink', 'Black', 'White', 'Gold', 'Silver', 'Teal'].map(color => {
                     const isSelected = filters.tags?.includes(color.toLowerCase()) || false;
                     return (
                       <button

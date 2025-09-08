@@ -7,13 +7,43 @@ import { ThemeToggle } from '../ThemeToggle';
 import { LogoutButton } from '../LogoutButton';
 import { Button } from '../ui';
 
+interface UserProfile {
+  user: {
+    id: string;
+    auth0Id: string;
+    email: string;
+    status: string;
+    emailVerified: boolean;
+    roles: string[];
+    permissions: string[];
+    createdAt: string;
+    metadata: {
+      updated_at: string;
+    };
+  };
+  credits: {
+    userId: string;
+    defaultCredits: number;
+    subscriptionCredits: number;
+    reservedCredits: number;
+    totalCredits: number;
+    availableCredits: number;
+    walletExists: boolean;
+    lastUpdated: string;
+  };
+}
+
+
 interface HeaderProps {
   onMenuToggle: () => void;
+  profile: UserProfile | null;
   isSidebarOpen: boolean;
 }
 
-export const Header: React.FC<HeaderProps> = ({ onMenuToggle, isSidebarOpen }) => {
+export const Header: React.FC<HeaderProps> = ({ profile, onMenuToggle, isSidebarOpen }) => {
   const { user } = useAuth0();
+  // console.log("User: ", user);
+  
   const creditBalance = useRecoilValue(creditBalanceState);
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);

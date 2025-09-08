@@ -1,6 +1,5 @@
-import React, { memo } from 'react';
-
-
+import React, { memo, useState, useCallback } from 'react';
+import { useGenerationService } from '../hooks/useGenerationService';
 import type { Template } from '../types/template';
 
 interface TemplateCardProps {
@@ -8,22 +7,58 @@ interface TemplateCardProps {
   onSelect: (template: Template) => void;
   onUseTemplate?: (template: Template) => void;
   className?: string;
+  profileId: string; // Add profileId prop
 }
+
+type ButtonState = 'idle' | 'generating' | 'queued';
 
 export const TemplateCard: React.FC<TemplateCardProps> = memo(({
   template,
   onSelect,
   onUseTemplate,
   className = '',
+  profileId = '68a30e4dfd1e1de4155b4c2d',
 }) => {
+  const [buttonState, setButtonState] = useState<ButtonState>('idle');
+  const { generatePoster } = useGenerationService();
+
   const handleCardClick = () => {
     onSelect(template);
   };
 
-  const handleUseTemplate = (e: React.MouseEvent) => {
+  const handleUseTemplate = useCallback(async (e: React.MouseEvent) => {
     e.stopPropagation();
-    onUseTemplate?.(template);
-  };
+    
+    if (buttonState !== 'idle') return;
+    
+    try {
+      setButtonState('generating');
+      
+      const response = await generatePoster(
+        profileId,
+        template.id,
+        { llm: 'openai', diffusion: 'openai' },
+        'normal',
+        1
+      );
+      
+      // On success, show "Generation in queue"
+      setButtonState('queued');
+      
+      // Call the original onUseTemplate if provided
+      // onUseTemplate?.(template);
+      
+      // Reset to "Generate" after 5 seconds
+      setTimeout(() => {
+        setButtonState('idle');
+      }, 5000);
+      
+    } catch (error) {
+      console.error('Generation failed:', error);
+      // Reset to "Generate" on error
+      setButtonState('idle');
+    }
+  }, [profileId, template.id, template, buttonState, generatePoster, onUseTemplate]);
 
   const handleDownload = (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -35,6 +70,51 @@ export const TemplateCard: React.FC<TemplateCardProps> = memo(({
     e.stopPropagation();
     // TODO: Implement favorite functionality
     console.log('Favorite template:', template.id);
+  };
+
+  const getButtonContent = () => {
+    switch (buttonState) {
+      case 'generating':
+        return (
+          <>
+            <svg className="w-6 h-6 animate-spin" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            <span>Generating...</span>
+          </>
+        );
+      case 'queued':
+        return (
+          <>
+            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <span>Generation in Queue</span>
+          </>
+        );
+      default:
+        return (
+          <>
+            <svg className="w-6 h-6 transition-transform duration-300 group-hover/btn:rotate-12" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
+            </svg>
+            <span>Generate</span>
+          </>
+        );
+    }
+  };
+
+  const getButtonStyles = () => {
+    const baseStyles = "w-full font-bold py-4 px-6 rounded-xl text-lg transition-all duration-300 shadow-xl flex items-center justify-center gap-3";
+    
+    switch (buttonState) {
+      case 'generating':
+        return `${baseStyles} bg-orange-500 text-white cursor-not-allowed`;
+      case 'queued':
+        return `${baseStyles} bg-green-500 text-white cursor-not-allowed`;
+      default:
+        return `${baseStyles} bg-teal-500 hover:bg-teal-600 text-white hover:shadow-2xl transform hover:scale-105 hover:-translate-y-1 group/btn`;
+    }
   };
 
   return (
@@ -76,19 +156,14 @@ export const TemplateCard: React.FC<TemplateCardProps> = memo(({
             </button>
           </div>
 
-          {/* Teal Generate Button with Animations */}
+          {/* Enhanced Generate Button */}
           <div className="absolute bottom-6 left-6 right-6">
             <button
               onClick={handleUseTemplate}
-              className="w-full bg-teal-500 hover:bg-teal-600 text-white font-bold py-4 px-6 rounded-xl text-lg transition-all duration-300 shadow-xl hover:shadow-2xl flex items-center justify-center gap-3 transform hover:scale-105 hover:-translate-y-1 group/btn"
+              disabled={buttonState !== 'idle'}
+              className={getButtonStyles()}
             >
-              <svg className="w-6 h-6 transition-transform duration-300 group-hover/btn:rotate-12" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
-              </svg>
-              <span className="relative">
-                Generate
-                <div className="absolute inset-0 bg-white/20 rounded opacity-0 group-hover/btn:opacity-100 transition-opacity duration-300 animate-pulse"></div>
-              </span>
+              {getButtonContent()}
             </button>
           </div>
 
@@ -112,8 +187,6 @@ export const TemplateCard: React.FC<TemplateCardProps> = memo(({
           </div>
         )}
       </div>
-
-
     </div>
   );
 });

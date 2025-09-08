@@ -4,7 +4,7 @@ import { Button } from './ui/Button';
 import { Card, CardContent } from './ui/Card';
 import { Spinner } from './ui/Spinner';
 import type { Template } from '../types/template';
-import { templateService } from '../services/templateService';
+import { useTemplateService } from '../hooks/useTemplateService';
 
 interface TemplateDetailModalProps {
   template: Template | null;
@@ -23,6 +23,7 @@ export const TemplateDetailModal: React.FC<TemplateDetailModalProps> = ({
 }) => {
   const [similarTemplates, setSimilarTemplates] = useState<Template[]>([]);
   const [loadingSimilar, setLoadingSimilar] = useState(false);
+  const templateService = useTemplateService();
 
   useEffect(() => {
     if (template && isOpen) {

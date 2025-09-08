@@ -1,10 +1,39 @@
 import { useAuth0 } from '@auth0/auth0-react';
-import React from 'react';
+import React, { useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { cacheToken, getCachedToken } from '../services/tokenService';
 import { PageLoader } from '../components/PageLoader';
 import { ThemeToggle } from '../components/ThemeToggle';
 
 export const CallbackPage: React.FC = () => {
-  const { error } = useAuth0();
+  const { isAuthenticated, getAccessTokenSilently, error, user } = useAuth0();
+
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    const handleToken = async () => {
+      if (isAuthenticated) {
+        // Try cache first
+        let token = getCachedToken();
+        if (!token) {
+          // Only if not cached, call Auth0 and cache it
+          const t = await getAccessTokenSilently({ detailedResponse: true }); 
+          // Most Auth0 SDKs: { access_token, expires_in, ... }
+          console.log("T: ", t);
+          token = t.access_token;
+          cacheToken(token, t.expires_in); // expires_in is typically seconds
+          // Optional: log for debug
+          console.log('Cached new token:', token);
+        } else {
+          // Optional: log that cache hit
+          console.log('Using cached token:', token);
+        }
+        // Redirect after caching
+        navigate('/dashboard', { replace: true });
+      }
+    };
+    handleToken();
+  }, [isAuthenticated, getAccessTokenSilently, navigate]);
 
   if (error) {
     return (

@@ -1,4 +1,57 @@
 import { atom } from 'recoil';
+import type { GalleryItem, GalleryFilters } from '../hooks/useGalleryService';
+
+
+// Gallery items state
+export const galleryItemsState = atom<GalleryItem[]>({
+  key: 'galleryItemsState',
+  default: [],
+});
+
+// Gallery filters state
+export const galleryFiltersState = atom<GalleryFilters>({
+  key: 'galleryFiltersState',
+  default: {
+    sortBy: 'createdAt',
+    sortOrder: 'desc',
+  },
+});
+
+export const profileState = atom({
+  key: 'profileState',
+  default: null // or your profile structure
+});
+
+
+// Gallery loading state
+export const galleryLoadingState = atom<boolean>({
+  key: 'galleryLoadingState',
+  default: false,
+});
+
+// Selected gallery item for modal
+export const selectedGalleryItemState = atom<GalleryItem | null>({
+  key: 'selectedGalleryItemState',
+  default: null,
+});
+
+// Gallery status counts
+export const galleryStatusCountsState = atom<{
+  pending: number;
+  processing: number;
+  completed: number;
+  failed: number;
+  total: number;
+}>({
+  key: 'galleryStatusCountsState',
+  default: {
+    pending: 0,
+    processing: 0,
+    completed: 0,
+    failed: 0,
+    total: 0,
+  },
+});
 
 // Theme state with localStorage persistence
 export const themeState = atom<'light' | 'dark'>({
