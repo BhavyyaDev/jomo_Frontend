@@ -58,6 +58,7 @@ export interface ColorAccessibility {
 // Image upload types
 export interface ImageUploadResult {
   url: string;
+  imageFile: File;
   thumbnailUrl?: string;
   width: number;
   height: number;
