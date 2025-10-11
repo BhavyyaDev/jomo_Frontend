@@ -1,6 +1,7 @@
 import React, { memo, useState, useCallback } from 'react';
 import { useGenerationService } from '../hooks/useGenerationService';
 import type { Template } from '../types/template';
+import { toast } from 'sonner';
 
 interface TemplateCardProps {
   template: Template;
@@ -18,14 +19,6 @@ export const TemplateCard: React.FC<TemplateCardProps> = memo(
     onSelect,
     onUseTemplate,
     className = '',
-    profileId = '68e761c9c3b4c5c57f26f2f6',
-    // Masion Elier: 68bef10700f209a8d762a6ae
-    // ACME CORPORATION: 68a30e4dfd1e1de4155b4c2d
-    // Bhairava Silver: 68ce6bc4c19ffb4d9f6b866ec
-    // NovaFlux: 68e560f410059c9414026d9c
-    // DesiWeaves: 68e761c9c3b4c5c57f26f2f6
-    // test
-    // test dev branch commit
   }) => {
     const [buttonState, setButtonState] = useState<ButtonState>('idle');
     const { generatePoster } = useGenerationService();
@@ -42,6 +35,17 @@ export const TemplateCard: React.FC<TemplateCardProps> = memo(
 
         try {
           setButtonState('generating');
+          const profileId = localStorage.getItem('activeProfileID') || null;
+
+          if (!profileId) {
+            console.error('No profileId found in localStorage');
+            toast.success('No Active Profile', {
+              description: 'Select a profile from the profiles page',
+              duration: 5000, // Duration in milliseconds
+            });
+            setButtonState('idle');
+            return;
+          }
 
           const response = await generatePoster(
             profileId,
@@ -51,11 +55,24 @@ export const TemplateCard: React.FC<TemplateCardProps> = memo(
             1
           );
 
+          if (!response.success) {
+            setButtonState('idle');
+            toast.error('Image Generation Failed', {
+              description: 'Unable to submit your request. Please try again.',
+              duration: 5000,
+            });
+          }
+
           // On success, show "Generation in queue"
           setButtonState('queued');
 
           // Call the original onUseTemplate if provided
           // onUseTemplate?.(template);
+
+          toast.success('Image Generation Queued', {
+            description: 'Your request is being processed.',
+            duration: 5000,
+          });
 
           // Reset to "Generate" after 5 seconds
           setTimeout(() => {
@@ -65,10 +82,14 @@ export const TemplateCard: React.FC<TemplateCardProps> = memo(
           console.error('Generation failed:', error);
           // Reset to "Generate" on error
           setButtonState('idle');
+          toast.error('Image Generation Failed', {
+            description: 'Unable to submit your request. Please try again.',
+            duration: 5000,
+          });
+
         }
       },
       [
-        profileId,
         template.id,
         template,
         buttonState,

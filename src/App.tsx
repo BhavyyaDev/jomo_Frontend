@@ -17,6 +17,7 @@ import {
 } from './pages';
 import { AdminGuard } from './components/AdminGuard';
 import LoadingStatesDemo from './components/examples/LoadingStatesDemo';
+import { Toaster } from 'sonner';
 
 export const App: React.FC = () => {
   const { isLoading, isAuthenticated } = useAuth0();
@@ -26,67 +27,62 @@ export const App: React.FC = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-theme">
+    <div className='bg-gradient-theme min-h-screen'>
       <Routes>
         {/* Public routes */}
-        <Route path="/login" element={<LoginPage />} />
-        <Route path="/callback" element={<CallbackPage />} />
+        <Route path='/login' element={<LoginPage />} />
+        <Route path='/callback' element={<CallbackPage />} />
 
         {/* Protected routes */}
         <Route
-          path="/dashboard"
+          path='/dashboard'
           element={<AuthenticationGuard component={DashboardPage} />}
         />
         <Route
           path='/example'
-          element={<AuthenticationGuard component={LoadingStatesDemo} />} />
+          element={<AuthenticationGuard component={LoadingStatesDemo} />}
+        />
         <Route
-          path="/profiles"
+          path='/profiles'
           element={<AuthenticationGuard component={ProfilesPage} />}
         />
         <Route
-          path="/templates"
+          path='/templates'
           element={<AuthenticationGuard component={TemplatesPage} />}
         />
         <Route
-          path="/generate"
+          path='/generate'
           element={<AuthenticationGuard component={GeneratePage} />}
         />
         <Route
-          path="/gallery"
+          path='/gallery'
           element={<AuthenticationGuard component={GalleryPage} />}
         />
         <Route
-          path="/subscription"
+          path='/subscription'
           element={<AuthenticationGuard component={SubscriptionPage} />}
         />
-        <Route
-          path="/admin"
-          element={<AdminGuard component={AdminPage} />}
-        />
+        <Route path='/admin' element={<AdminGuard component={AdminPage} />} />
 
         {/* Default redirect - redirect to login if not authenticated, otherwise to dashboard */}
         <Route
-          path="/"
+          path='/'
           element={
-            <Navigate
-              to={isAuthenticated ? "/dashboard" : "/login"}
-              replace
-            />
+            <Navigate to={isAuthenticated ? '/dashboard' : '/login'} replace />
           }
         />
 
         {/* Catch all route - redirect to login if not authenticated, otherwise to dashboard */}
         <Route
-          path="*"
+          path='*'
           element={
-            <Navigate
-              to={isAuthenticated ? "/dashboard" : "/login"}
-              replace
-            />
+            <Navigate to={isAuthenticated ? '/dashboard' : '/login'} replace />
           }
         />
       </Routes>
+
+      {/* Sonner's Toaster component */}
+      <Toaster richColors theme='system' />
     </div>
   );
 };
