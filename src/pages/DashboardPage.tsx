@@ -101,7 +101,7 @@ export const DashboardPage: React.FC = () => {
 
         <DashboardCreativeCard/>
         {/* Welcome Header */}
-        <div className="bg-gradient-to-r border-2 border-red-500 hidden from-primary/5 via-primary/10 to-primary/5 rounded-2xl p-6 border border-primary/20">
+        <div className="bg-gradient-to-r border-red-500 hidden from-primary/5 via-primary/10 to-primary/5 rounded-2xl p-6 border border-primary/20">
           <div className="flex  flex-col sm:flex-row items-start sm:items-center justify-between space-y-4 sm:space-y-0">
             <div className="flex items-center space-x-4">
               {user.picture && (

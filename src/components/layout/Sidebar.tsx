@@ -17,7 +17,8 @@ import {
   ChevronRight,
   BarChart3,
   HelpCircle,
-  LogOut
+  LogOut,
+  DollarSign
 } from 'lucide-react';
 import { Button } from '../ui';
 import { creditBalanceState } from '../../state/atoms';
@@ -37,19 +38,19 @@ interface NavItem {
 }
 
 const navigation: NavItem[] = [
-  { name: 'Dashboard', href: '/dashboard', icon: Home },
+  // { name: 'Dashboard', href: '/dashboard', icon: Home },
   { name: 'Profiles', href: '/profiles', icon: User },
-  { name: 'Templates', href: '/templates', icon: Image },
-  { name: 'Generate', href: '/generate', icon: Zap, badge: 'New' },
+  { name: 'Generate', href: '/templates', icon: Zap },
+  // { name: 'Generate', href: '/generate', icon: Zap, badge: 'New' },
   { name: 'Gallery', href: '/gallery', icon: Images },
-  { name: 'Analytics', href: '/analytics', icon: BarChart3 },
-  { name: 'Subscription', href: '/subscription', icon: CreditCard },
-  { name: 'Settings', href: '/settings', icon: Settings },
-  { name: 'Admin', href: '/admin', icon: Shield, adminOnly: true },
+  // { name: 'Analytics', href: '/analytics', icon: BarChart3 },
+  { name: 'Subscription', href: '/subscription', icon: DollarSign },
+  // { name: 'Settings', href: '/settings', icon: Settings },
+  // { name: 'Admin', href: '/admin', icon: Shield, adminOnly: true },
 ];
 
 const bottomNavigation: NavItem[] = [
-  { name: 'Help & Support', href: '/help', icon: HelpCircle },
+  // { name: 'Help & Support', href: '/help', icon: HelpCircle },
 ];
 
 export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
