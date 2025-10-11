@@ -18,11 +18,12 @@ export const TemplateCard: React.FC<TemplateCardProps> = memo(
     onSelect,
     onUseTemplate,
     className = '',
-    profileId = '68e560f410059c9414026d9c',
+    profileId = '68e761c9c3b4c5c57f26f2f6',
     // Masion Elier: 68bef10700f209a8d762a6ae
     // ACME CORPORATION: 68a30e4dfd1e1de4155b4c2d
     // Bhairava Silver: 68ce6bc4c19ffb4d9f6b866ec
     // NovaFlux: 68e560f410059c9414026d9c
+    // DesiWeaves: 68e761c9c3b4c5c57f26f2f6
     // test
     // test dev branch commit
   }) => {
@@ -45,7 +46,7 @@ export const TemplateCard: React.FC<TemplateCardProps> = memo(
           const response = await generatePoster(
             profileId,
             template.id,
-            { llm: 'openai', diffusion: 'openai' },
+            { llm: 'openai', diffusion: 'nano_banana' },
             'normal',
             1
           );
