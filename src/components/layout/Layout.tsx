@@ -179,7 +179,7 @@ const { callApi } = useApiService(); // Use your custom API service
           {/* Breadcrumbs */}
           {showBreadcrumbs && (
             <div className="px-4 py-2 lg:px-6">
-              <Breadcrumbs />
+              {/* <Breadcrumbs /> */}
             </div>
           )}
 

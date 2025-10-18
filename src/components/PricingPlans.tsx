@@ -77,7 +77,7 @@ export const PricingPlans: React.FC<PricingPlansProps> = ({
         try {
             setLoading(true);
             const baseUrl = import.meta.env.VITE_API_BASE_URL || 'http://localhost:3000';
-            const response = await callApi<ApiPlansResponse>(`${baseUrl}/api/subscriptions/plans`);
+            const response = await callApi<ApiPlansResponse>(`${baseUrl}/api/plans`);
 
             console.log('API Response:', response);
             console.log('Plans:', response.plans);
