@@ -1,6 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { Check, Sparkles, Zap, Crown, X } from 'lucide-react';
 import { useApiService } from '../services/apiService';
+import { useSubscriptionService } from '../hooks/useSubscriptionService';
+import { useAuth0 } from '@auth0/auth0-react';
+import { showToast } from '../utils/toast';
 
 // API Plan structure from backend
 interface ApiPlan {
@@ -56,18 +59,29 @@ interface PricingPlansProps {
     showCloseButton?: boolean;
     onClose?: () => void;
     currentPlanId?: string;
+    onPlanSelect?: (planId: string) => void;
 }
 
 export const PricingPlans: React.FC<PricingPlansProps> = ({
     showCloseButton = true,
     onClose,
     currentPlanId = 'free',
+    onPlanSelect,
 }) => {
     const [billingCycle, setBillingCycle] = useState<'monthly' | 'yearly'>('monthly');
     const [hoveredCard, setHoveredCard] = useState<number | null>(null);
     const [plans, setPlans] = useState<ApiPlan[]>([]);
     const [loading, setLoading] = useState(true);
+    const [processingPlanId, setProcessingPlanId] = useState<string | null>(null);
     const { callApi } = useApiService();
+    const { user } = useAuth0();
+    const {
+        createSubscription,
+        verifyPayment,
+        openRazorpayCheckout,
+        razorpayLoaded,
+        getCurrentSubscription,
+    } = useSubscriptionService();
 
     useEffect(() => {
         loadPlans();
@@ -144,6 +158,148 @@ export const PricingPlans: React.FC<PricingPlansProps> = ({
     console.log('Billing Cycle:', billingCycle);
     console.log('All Plans:', plans);
     console.log('Filtered Plans:', filteredPlans);
+
+    // Handle plan selection and subscription creation
+    const handlePlanSelect = async (plan: ApiPlan) => {
+        // If plan is current plan, do nothing
+        if (plan.planId === currentPlanId) {
+            return;
+        }
+
+        // If onPlanSelect callback is provided AND user has existing subscription, use it for plan change
+        // Otherwise, create new subscription
+        const hasExistingSubscription = currentPlanId && currentPlanId !== 'free';
+        
+        if (onPlanSelect && hasExistingSubscription) {
+            // User has subscription, trigger plan change modal
+            // Pass planId (e.g., "pro_monthly") not _id
+            onPlanSelect(plan.planId);
+            return;
+        }
+
+        // For new subscriptions, create subscription and open Razorpay
+        if (plan.tier === 'free') {
+            showToast.info('Free plan is automatically activated');
+            return;
+        }
+
+        if (plan.tier === 'enterprise') {
+            showToast.info('Please contact sales for enterprise plan');
+            // TODO: Open contact sales modal or redirect
+            return;
+        }
+
+        try {
+            setProcessingPlanId(plan._id);
+
+            // Check subscription status before allowing new creation
+            const currentSubscription = await getCurrentSubscription();
+            
+            if (currentSubscription && ['created', 'authenticated', 'active', 'pending'].includes(currentSubscription.subscription.status)) {
+                const statusMessages: Record<string, string> = {
+                    'created': 'You have a subscription pending payment. Please complete the payment or wait for it to be processed.',
+                    'authenticated': 'Your subscription payment is being authenticated. This will be activated in a few minutes.',
+                    'active': 'You already have an active subscription. Please manage your existing subscription instead.',
+                    'pending': 'Your subscription is pending activation. It will be activated in a few minutes.'
+                };
+                
+                showToast.info(statusMessages[currentSubscription.subscription.status] || 'You already have a subscription.');
+                setProcessingPlanId(null);
+                return;
+            }
+
+            // Check if Razorpay is loaded
+            if (!razorpayLoaded) {
+                showToast.error('Payment system is loading. Please try again in a moment.');
+                setProcessingPlanId(null);
+                return;
+            }
+
+            // Step 1: Create subscription with planId (e.g., "pro_monthly")
+            console.log('Creating subscription with planId:', plan.planId);
+            const createToastId = showToast.loading('Creating subscription...');
+            const subscriptionResponse = await createSubscription(plan.planId, {
+                customerNotify: true,
+                notes: {
+                    plan_name: plan.name,
+                    tier: plan.tier,
+                    plan_id: plan.planId,
+                },
+            });
+
+            showToast.dismiss(createToastId);
+
+            if (!subscriptionResponse.success) {
+                throw new Error(subscriptionResponse.message || 'Failed to create subscription');
+            }
+
+            // Step 2: Open Razorpay checkout
+            openRazorpayCheckout(
+                {
+                    subscriptionId: subscriptionResponse.subscription.razorpaySubscriptionId,
+                    planName: plan.name,
+                    planDescription: plan.description,
+                    amount: plan.pricing.amount,
+                    currency: plan.pricing.currency,
+                },
+                {
+                    name: user?.name,
+                    email: user?.email,
+                    contact: user?.phone_number,
+                },
+                // Success callback
+                async (paymentResponse) => {
+                    try {
+                        const verifyToastId = showToast.loading('Verifying payment...');
+
+                        // Step 3: Verify payment
+                        const verificationResponse = await verifyPayment({
+                            razorpay_payment_id: paymentResponse.razorpay_payment_id,
+                            razorpay_subscription_id: paymentResponse.razorpay_subscription_id,
+                            razorpay_signature: paymentResponse.razorpay_signature,
+                        });
+
+                        showToast.dismiss(verifyToastId);
+
+                        if (verificationResponse.verified) {
+                            showToast.success('Subscription activated successfully!');
+                            
+                            // Reload the page or refresh subscription data
+                            setTimeout(() => {
+                                window.location.reload();
+                            }, 1500);
+                        } else {
+                            throw new Error('Payment verification failed');
+                        }
+                    } catch (error) {
+                        console.error('Payment verification error:', error);
+                        showToast.error(
+                            'Payment verification failed. Please contact support if amount was deducted.'
+                        );
+                    } finally {
+                        setProcessingPlanId(null);
+                    }
+                },
+                // Failure callback
+                (error) => {
+                    console.error('Payment failed:', error);
+                    showToast.error(
+                        error?.description || 'Payment failed. Please try again.'
+                    );
+                    setProcessingPlanId(null);
+                },
+                // Dismiss callback
+                () => {
+                    showToast.info('Payment cancelled');
+                    setProcessingPlanId(null);
+                }
+            );
+        } catch (error: any) {
+            console.error('Subscription creation error:', error);
+            showToast.error(error.message || 'Failed to create subscription. Please try again.');
+            setProcessingPlanId(null);
+        }
+    };
 
     if (loading) {
         return (
@@ -234,8 +390,18 @@ export const PricingPlans: React.FC<PricingPlansProps> = ({
                                     minHeight: '850px',
                                 }}
                             >
+                                {/* Current Plan badge */}
+                                {isCurrentPlan && (
+                                    <div className="absolute -top-3 left-1/2 -translate-x-1/2 z-20">
+                                        <div className="bg-gradient-to-r from-green-600 to-emerald-600 text-white px-3 sm:px-4 py-1 rounded-full text-xs font-semibold shadow-lg shadow-green-500/50 flex items-center gap-1 whitespace-nowrap">
+                                            <Check className="w-3 h-3" />
+                                            ACTIVE PLAN
+                                        </div>
+                                    </div>
+                                )}
+
                                 {/* Popular badge */}
-                                {plan.isFeatured && (
+                                {plan.isFeatured && !isCurrentPlan && (
                                     <div className="absolute hidden -top-3 left-1/2 -translate-x-1/2 z-20">
                                         <div className="bg-gradient-to-r from-teal-600 to-cyan-600 text-white px-3 sm:px-4 py-1 rounded-full text-xs font-semibold shadow-lg shadow-teal-500/50 flex items-center gap-1 whitespace-nowrap">
                                             <Sparkles className="w-3 h-3" />
@@ -285,11 +451,11 @@ export const PricingPlans: React.FC<PricingPlansProps> = ({
                                     </p>
 
                                     <div className="mb-6 sm:mb-8">
-                                        
+
                                         <span className="text-3xl sm:text-4xl lg:text-4xl font-light bg-gradient-to-r from-white to-gray-300 bg-clip-text text-transparent">
-                                        ₹{plan.pricing.amount === 0 
-                                            ? '0' 
-                                            : plan.pricing.amount.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                                            ₹{plan.pricing.amount === 0
+                                                ? '0'
+                                                : plan.pricing.amount.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                                         </span>
 
                                         <span className="text-gray-400 ml-2 text-sm sm:text-base">
@@ -298,21 +464,51 @@ export const PricingPlans: React.FC<PricingPlansProps> = ({
                                     </div>
 
                                     <button
-                                        className={`w-full py-2.5 sm:py-3 rounded-xl font-medium transition-all duration-300 transform hover:scale-105 text-sm sm:text-base ${isCurrentPlan
-                                            ? 'bg-gray-800 text-gray-500 cursor-not-allowed'
-                                            : plan.tier === 'enterprise'
+                                        onClick={() => handlePlanSelect(plan)}
+                                        className={`w-full py-2.5 sm:py-3 rounded-xl font-medium transition-all duration-300 transform hover:scale-105 text-sm sm:text-base ${
+                                            isCurrentPlan || processingPlanId === plan._id
+                                                ? 'bg-gray-800 text-gray-500 cursor-not-allowed'
+                                                : plan.tier === 'enterprise'
                                                 ? 'bg-white/5 hover:bg-white/10 border border-white/20 hover:border-white/40'
                                                 : plan.tier === 'basic'
-                                                    ? 'bg-gradient-to-r from-purple-500/70 to-blue-400/70 hover:from-purple-500/90 hover:to-blue-400/90 shadow-lg shadow-purple-500/30'
-                                                    : 'bg-white/5 hover:bg-white/10 border border-white/20 hover:border-white/40'
-                                            }`}
-                                        disabled={isCurrentPlan}
+                                                ? 'bg-gradient-to-r from-purple-500/70 to-blue-400/70 hover:from-purple-500/90 hover:to-blue-400/90 shadow-lg shadow-purple-500/30'
+                                                : 'bg-white/5 hover:bg-white/10 border border-white/20 hover:border-white/40'
+                                        }`}
+                                        disabled={isCurrentPlan || processingPlanId !== null}
                                     >
-                                        {isCurrentPlan
-                                            ? 'Current Plan'
-                                            : plan.tier === 'enterprise'
-                                                ? 'Book Demo'
-                                                : 'Upgrade'}
+                                        {processingPlanId === plan._id ? (
+                                            <span className="flex items-center justify-center gap-2">
+                                                <svg
+                                                    className="animate-spin h-4 w-4"
+                                                    xmlns="http://www.w3.org/2000/svg"
+                                                    fill="none"
+                                                    viewBox="0 0 24 24"
+                                                >
+                                                    <circle
+                                                        className="opacity-25"
+                                                        cx="12"
+                                                        cy="12"
+                                                        r="10"
+                                                        stroke="currentColor"
+                                                        strokeWidth="4"
+                                                    ></circle>
+                                                    <path
+                                                        className="opacity-75"
+                                                        fill="currentColor"
+                                                        d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                                                    ></path>
+                                                </svg>
+                                                Processing...
+                                            </span>
+                                        ) : isCurrentPlan ? (
+                                            'Current Plan'
+                                        ) : plan.tier === 'enterprise' ? (
+                                            'Book Demo'
+                                        ) : onPlanSelect ? (
+                                            'Change Plan'
+                                        ) : (
+                                            'Subscribe Now'
+                                        )}
                                     </button>
 
                                     {/* Plan Limits */}

@@ -2,6 +2,7 @@
 import { useAuth0 } from '@auth0/auth0-react';
 import React from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
+import { Toaster } from 'react-hot-toast';
 import { PageLoader } from './components/PageLoader';
 import { AuthenticationGuard } from './components/AuthenticationGuard';
 import {
@@ -27,6 +28,7 @@ export const App: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-gradient-theme">
+      <Toaster />
       <Routes>
         {/* Public routes */}
         <Route path="/login" element={<LoginPage />} />

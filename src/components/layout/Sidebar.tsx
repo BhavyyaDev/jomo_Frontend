@@ -21,8 +21,9 @@ import {
   DollarSign
 } from 'lucide-react';
 import { Button } from '../ui';
-import { creditBalanceState } from '../../state/atoms';
+import { creditBalanceState, subscriptionState } from '../../state/atoms';
 import { LogoutButton } from '../LogoutButton';
+import { SubscriptionBadge } from '../SubscriptionBadge';
 
 interface SidebarProps {
   isOpen: boolean;
@@ -58,6 +59,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
   const { user: auth0User } = useAuth0();
   const { user } = useAuth();
   const creditBalance = useRecoilValue(creditBalanceState);
+  const subscription = useRecoilValue(subscriptionState);
   const [isCollapsed, setIsCollapsed] = useState(false);
 
   // Check if user is admin
@@ -235,11 +237,24 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
               {/* User info */}
               <div className="flex items-center space-x-3 p-3 bg-muted/30 rounded-xl">
                 {auth0User?.picture && (
-                  <img
-                    src={auth0User.picture}
-                    alt="Profile"
-                    className="w-8 h-8 rounded-full ring-2 ring-primary/20"
-                  />
+                  <div className="relative inline-block">
+                    <img
+                      src={auth0User.picture}
+                      alt="Profile"
+                      className="w-8 h-8 rounded-full ring-2 ring-primary/20"
+                    />
+                    <SubscriptionBadge 
+                      tier={
+                        subscription?.plan === 'basic' 
+                          ? 'pro' 
+                          : subscription?.plan === 'premium'
+                          ? 'max'
+                          : (subscription?.plan as 'free' | 'pro' | 'max' | 'enterprise') || 'free'
+                      } 
+                      size="sm" 
+                      showTooltip={true}
+                    />
+                  </div>
                 )}
                 <div className="flex-1 min-w-0">
                   <p className="text-sm font-medium text-foreground truncate">
@@ -257,12 +272,25 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
           ) : (
             <div className="flex flex-col items-center space-y-3">
               {auth0User?.picture && (
-                <img
-                  src={auth0User.picture}
-                  alt="Profile"
-                  className="w-8 h-8 rounded-full ring-2 ring-primary/20"
-                  title={auth0User.name}
-                />
+                <div className="relative inline-block">
+                  <img
+                    src={auth0User.picture}
+                    alt="Profile"
+                    className="w-8 h-8 rounded-full ring-2 ring-primary/20"
+                    title={auth0User.name}
+                  />
+                  <SubscriptionBadge 
+                    tier={
+                      subscription?.plan === 'basic' 
+                        ? 'pro' 
+                        : subscription?.plan === 'premium'
+                        ? 'max'
+                        : (subscription?.plan as 'free' | 'pro' | 'max' | 'enterprise') || 'free'
+                    } 
+                    size="sm" 
+                    showTooltip={true}
+                  />
+                </div>
               )}
               <Button
                 variant="ghost"

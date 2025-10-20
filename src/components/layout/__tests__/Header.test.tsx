@@ -98,4 +98,13 @@ describe('Header Component', () => {
     expect(avatar).toBeInTheDocument();
     expect(avatar).toHaveAttribute('src', 'https://example.com/avatar.jpg');
   });
+
+  it('shows subscription badge on user avatar', () => {
+    renderHeader();
+    
+    // Check that subscription badges are rendered (desktop and mobile)
+    const badges = screen.getAllByRole('status', { name: /subscription tier/i });
+    expect(badges.length).toBeGreaterThan(0);
+    expect(badges[0]).toBeInTheDocument();
+  });
 });
