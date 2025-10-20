@@ -12,6 +12,9 @@ import { ColorPaletteSelector } from './ui/ColorPicker';
 import { businessProfileSchema } from '../types/profile';
 import type { BusinessProfileFormData, ImageUploadResult } from '../types/profile';
 import type { BusinessProfile } from '../state/atoms';
+import handleImageKitUpload from '../utils/imageKit';
+import { useApiService } from '../services/apiService';
+// import { fa } from 'zod/locales';
 
 export interface ProfileFormProps {
   initialData?: BusinessProfile;
@@ -48,8 +51,10 @@ export const ProfileForm: React.FC<ProfileFormProps> = ({
   onCancel,
   isLoading = false,
 }) => {
+  const { callApi } = useApiService();
   const [products, setProducts] = useState<string[]>(initialData?.products || ['']);
   const [includeAddress, setIncludeAddress] = useState(Boolean(initialData?.address));
+  const [logo, setLogo] = useState<File | null>(null);
 
   const {
     control,
@@ -85,6 +90,7 @@ export const ProfileForm: React.FC<ProfileFormProps> = ({
 
   const handleImageUpload = (result: ImageUploadResult | null) => {
     setValue('logo', result?.url || '');
+    setLogo(result?.imageFile || null);
   };
 
   const handleAddProduct = () => {
@@ -106,9 +112,30 @@ export const ProfileForm: React.FC<ProfileFormProps> = ({
     setValue('products', newProducts);
   };
 
+  const handleLogoUpload = async() => {
+    if (!logo) {
+      setValue('logo', 'IMAGEKIT_LOGO_URL');
+      return 'IMAGEKIT_LOGO_URL';
+    }
+
+    const logoUrl = await handleImageKitUpload(logo, callApi);
+    if (!logoUrl) {
+      console.log("Logo upload failed");
+      setValue('logo', 'IMAGEKIT_LOGO_URL');
+      return 'IMAGEKIT_LOGO_URL';
+    }
+    setValue('logo', logoUrl);
+    return logoUrl;
+  }
+
   const onFormSubmit = async (data: BusinessProfileFormData) => {
+    // Handle logo upload to ImageKit
+    const logoUrl = await handleLogoUpload();
+
+    // Submit the form
     const submitData = {
       ...data,
+      logo: logoUrl,
       products: products.filter(p => p.trim() !== ''),
       address: includeAddress ? data.address : undefined,
     };
