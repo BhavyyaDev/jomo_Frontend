@@ -17,11 +17,13 @@ import {
   ChevronRight,
   BarChart3,
   HelpCircle,
-  LogOut
+  LogOut,
+  DollarSign
 } from 'lucide-react';
 import { Button } from '../ui';
-import { creditBalanceState } from '../../state/atoms';
+import { creditBalanceState, subscriptionState } from '../../state/atoms';
 import { LogoutButton } from '../LogoutButton';
+import { SubscriptionBadge } from '../SubscriptionBadge';
 
 interface SidebarProps {
   isOpen: boolean;
@@ -37,19 +39,19 @@ interface NavItem {
 }
 
 const navigation: NavItem[] = [
-  { name: 'Dashboard', href: '/dashboard', icon: Home },
+  // { name: 'Dashboard', href: '/dashboard', icon: Home },
   { name: 'Profiles', href: '/profiles', icon: User },
-  { name: 'Templates', href: '/templates', icon: Image },
-  { name: 'Generate', href: '/generate', icon: Zap, badge: 'New' },
+  { name: 'Generate', href: '/templates', icon: Zap },
+  // { name: 'Generate', href: '/generate', icon: Zap, badge: 'New' },
   { name: 'Gallery', href: '/gallery', icon: Images },
-  { name: 'Analytics', href: '/analytics', icon: BarChart3 },
-  { name: 'Subscription', href: '/subscription', icon: CreditCard },
-  { name: 'Settings', href: '/settings', icon: Settings },
-  { name: 'Admin', href: '/admin', icon: Shield, adminOnly: true },
+  // { name: 'Analytics', href: '/analytics', icon: BarChart3 },
+  { name: 'Subscription', href: '/subscription', icon: DollarSign },
+  // { name: 'Settings', href: '/settings', icon: Settings },
+  // { name: 'Admin', href: '/admin', icon: Shield, adminOnly: true },
 ];
 
 const bottomNavigation: NavItem[] = [
-  { name: 'Help & Support', href: '/help', icon: HelpCircle },
+  // { name: 'Help & Support', href: '/help', icon: HelpCircle },
 ];
 
 export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
@@ -57,6 +59,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
   const { user: auth0User } = useAuth0();
   const { user } = useAuth();
   const creditBalance = useRecoilValue(creditBalanceState);
+  const subscription = useRecoilValue(subscriptionState);
   const [isCollapsed, setIsCollapsed] = useState(false);
 
   // Check if user is admin
@@ -234,11 +237,24 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
               {/* User info */}
               <div className="flex items-center space-x-3 p-3 bg-muted/30 rounded-xl">
                 {auth0User?.picture && (
-                  <img
-                    src={auth0User.picture}
-                    alt="Profile"
-                    className="w-8 h-8 rounded-full ring-2 ring-primary/20"
-                  />
+                  <div className="relative inline-block">
+                    <img
+                      src={auth0User.picture}
+                      alt="Profile"
+                      className="w-8 h-8 rounded-full ring-2 ring-primary/20"
+                    />
+                    <SubscriptionBadge 
+                      tier={
+                        subscription?.plan === 'basic' 
+                          ? 'pro' 
+                          : subscription?.plan === 'premium'
+                          ? 'max'
+                          : (subscription?.plan as 'free' | 'pro' | 'max' | 'enterprise') || 'free'
+                      } 
+                      size="sm" 
+                      showTooltip={true}
+                    />
+                  </div>
                 )}
                 <div className="flex-1 min-w-0">
                   <p className="text-sm font-medium text-foreground truncate">
@@ -256,12 +272,25 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
           ) : (
             <div className="flex flex-col items-center space-y-3">
               {auth0User?.picture && (
-                <img
-                  src={auth0User.picture}
-                  alt="Profile"
-                  className="w-8 h-8 rounded-full ring-2 ring-primary/20"
-                  title={auth0User.name}
-                />
+                <div className="relative inline-block">
+                  <img
+                    src={auth0User.picture}
+                    alt="Profile"
+                    className="w-8 h-8 rounded-full ring-2 ring-primary/20"
+                    title={auth0User.name}
+                  />
+                  <SubscriptionBadge 
+                    tier={
+                      subscription?.plan === 'basic' 
+                        ? 'pro' 
+                        : subscription?.plan === 'premium'
+                        ? 'max'
+                        : (subscription?.plan as 'free' | 'pro' | 'max' | 'enterprise') || 'free'
+                    } 
+                    size="sm" 
+                    showTooltip={true}
+                  />
+                </div>
               )}
               <Button
                 variant="ghost"

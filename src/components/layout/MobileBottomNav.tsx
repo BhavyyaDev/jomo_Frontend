@@ -11,7 +11,7 @@ interface NavItem {
 const primaryNavigation: NavItem[] = [
   { name: 'Home', href: '/dashboard', icon: Home },
   { name: 'Profiles', href: '/profiles', icon: User },
-  { name: 'Generate', href: '/generate', icon: Zap },
+  { name: 'Generate', href: '/templates', icon: Zap },
   { name: 'Gallery', href: '/gallery', icon: Images },
   { name: 'Account', href: '/subscription', icon: CreditCard },
 ];
