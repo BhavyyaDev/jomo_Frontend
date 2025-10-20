@@ -200,7 +200,7 @@ export const selectedProfileState = atom<BusinessProfile | null>({
 // Credits state
 export const creditBalanceState = atom<number>({
   key: 'creditBalanceState',
-  default: 68, // Demo credit balance
+  default: 0, // Demo credit balance
 });
 
 export interface CreditTransaction {

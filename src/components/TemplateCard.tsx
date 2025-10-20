@@ -1,6 +1,7 @@
 import React, { memo, useState, useCallback } from 'react';
 import { useGenerationService } from '../hooks/useGenerationService';
 import type { Template } from '../types/template';
+import { toast } from 'sonner';
 
 interface TemplateCardProps {
   template: Template;
@@ -12,186 +13,268 @@ interface TemplateCardProps {
 
 type ButtonState = 'idle' | 'generating' | 'queued';
 
-export const TemplateCard: React.FC<TemplateCardProps> = memo(({
-  template,
-  onSelect,
-  onUseTemplate,
-  className = '',
-  profileId = '68ce6bc4c19ffb4d9f6b866e',
-  // Masion Elier: 68bef10700f209a8d762a6ae
-  // ACME CORPORATION: 68a30e4dfd1e1de4155b4c2d
-  // Bhairava Silver: 68ce6bc4c19ffb4d9f6b866ec
-  // test
-  // test dev branch commit
-}) => {
-  const [buttonState, setButtonState] = useState<ButtonState>('idle');
-  const { generatePoster } = useGenerationService();
+export const TemplateCard: React.FC<TemplateCardProps> = memo(
+  ({
+    template,
+    onSelect,
+    onUseTemplate,
+    className = '',
+  }) => {
+    const [buttonState, setButtonState] = useState<ButtonState>('idle');
+    const { generatePoster } = useGenerationService();
 
-  const handleCardClick = () => {
-    onSelect(template);
-  };
+    const handleCardClick = () => {
+      onSelect(template);
+    };
 
-  const handleUseTemplate = useCallback(async (e: React.MouseEvent) => {
-    e.stopPropagation();
-    
-    if (buttonState !== 'idle') return;
-    
-    try {
-      setButtonState('generating');
-      
-      const response = await generatePoster(
-        profileId,
+    const handleUseTemplate = useCallback(
+      async (e: React.MouseEvent) => {
+        e.stopPropagation();
+
+        if (buttonState !== 'idle') return;
+
+        try {
+          setButtonState('generating');
+          const profileId = localStorage.getItem('activeProfileID') || null;
+
+          if (!profileId) {
+            console.error('No profileId found in localStorage');
+            toast.success('No Active Profile', {
+              description: 'Select a profile from the profiles page',
+              duration: 5000, // Duration in milliseconds
+            });
+            setButtonState('idle');
+            return;
+          }
+
+          const response = await generatePoster(
+            profileId,
+            template.id,
+            { llm: 'openai', diffusion: 'nano_banana' },
+            'normal',
+            1
+          );
+
+          if (!response.success) {
+            setButtonState('idle');
+            toast.error('Image Generation Failed', {
+              description: 'Unable to submit your request. Please try again.',
+              duration: 5000,
+            });
+          }
+
+          // On success, show "Generation in queue"
+          setButtonState('queued');
+
+          // Call the original onUseTemplate if provided
+          // onUseTemplate?.(template);
+
+          toast.success('Image Generation Queued', {
+            description: 'Your request is being processed.',
+            duration: 5000,
+          });
+
+          // Reset to "Generate" after 5 seconds
+          setTimeout(() => {
+            setButtonState('idle');
+          }, 5000);
+        } catch (error) {
+          console.error('Generation failed:', error);
+          // Reset to "Generate" on error
+          setButtonState('idle');
+          toast.error('Image Generation Failed', {
+            description: 'Unable to submit your request. Please try again.',
+            duration: 5000,
+          });
+
+        }
+      },
+      [
         template.id,
-        { llm: 'openai', diffusion: 'openai' },
-        'normal',
-        1
-      );
-      
-      // On success, show "Generation in queue"
-      setButtonState('queued');
-      
-      // Call the original onUseTemplate if provided
-      // onUseTemplate?.(template);
-      
-      // Reset to "Generate" after 5 seconds
-      setTimeout(() => {
-        setButtonState('idle');
-      }, 5000);
-      
-    } catch (error) {
-      console.error('Generation failed:', error);
-      // Reset to "Generate" on error
-      setButtonState('idle');
-    }
-  }, [profileId, template.id, template, buttonState, generatePoster, onUseTemplate]);
+        template,
+        buttonState,
+        generatePoster,
+        onUseTemplate,
+      ]
+    );
 
-  const handleDownload = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    // TODO: Implement download functionality
-    console.log('Download template:', template.id);
-  };
+    const handleDownload = (e: React.MouseEvent) => {
+      e.stopPropagation();
+      // TODO: Implement download functionality
+      console.log('Download template:', template.id);
+    };
 
-  const handleFavorite = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    // TODO: Implement favorite functionality
-    console.log('Favorite template:', template.id);
-  };
+    const handleFavorite = (e: React.MouseEvent) => {
+      e.stopPropagation();
+      // TODO: Implement favorite functionality
+      console.log('Favorite template:', template.id);
+    };
 
-  const getButtonContent = () => {
-    switch (buttonState) {
-      case 'generating':
-        return (
-          <>
-            <svg className="w-6 h-6 animate-spin" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-            </svg>
-            <span>Generating...</span>
-          </>
-        );
-      case 'queued':
-        return (
-          <>
-            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-            </svg>
-            <span>Generation in Queue</span>
-          </>
-        );
-      default:
-        return (
-          <>
-            <svg className="w-6 h-6 transition-transform duration-300 group-hover/btn:rotate-12" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
-            </svg>
-            <span>Generate</span>
-          </>
-        );
-    }
-  };
-
-  const getButtonStyles = () => {
-    const baseStyles = "w-full font-bold py-4 px-6 rounded-xl text-lg transition-all duration-300 shadow-xl flex items-center justify-center gap-3";
-    
-    switch (buttonState) {
-      case 'generating':
-        return `${baseStyles} bg-orange-500 text-white cursor-not-allowed`;
-      case 'queued':
-        return `${baseStyles} bg-green-500 text-white cursor-not-allowed`;
-      default:
-        return `${baseStyles} bg-teal-500 hover:bg-teal-600 text-white hover:shadow-2xl transform hover:scale-105 hover:-translate-y-1 group/btn`;
-    }
-  };
-
-  return (
-    <div
-      className={`group cursor-pointer transition-all duration-300 hover:scale-[1.02] ${className}`}
-      onClick={handleCardClick}
-      data-testid="template-card"
-    >
-      {/* Template Image Container - Natural aspect ratio */}
-      <div className="relative overflow-hidden rounded-xl bg-gray-100 dark:bg-gray-800 shadow-lg">
-        <img
-          src={template.thumbnail}
-          alt={template.name}
-          className="w-full h-auto object-cover transition-transform duration-500 group-hover:scale-110"
-          loading="lazy"
-        />
-        
-        {/* Hover Overlay */}
-        <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-          {/* Action Buttons - Top Right */}
-          <div className="absolute top-4 right-4 flex gap-2">
-            <button
-              onClick={handleFavorite}
-              className="w-10 h-10 bg-white/90 hover:bg-white rounded-full flex items-center justify-center transition-all duration-200 hover:scale-110 shadow-lg"
-              title="Add to favorites"
-            >
-              <svg className="w-5 h-5 text-gray-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+    const getButtonContent = () => {
+      switch (buttonState) {
+        case 'generating':
+          return (
+            <>
+              <svg
+                className='h-6 w-6 animate-spin'
+                fill='none'
+                stroke='currentColor'
+                viewBox='0 0 24 24'
+              >
+                <path
+                  strokeLinecap='round'
+                  strokeLinejoin='round'
+                  strokeWidth={2}
+                  d='M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15'
+                />
               </svg>
-            </button>
-            <button
-              onClick={handleDownload}
-              className="w-10 h-10 bg-white/90 hover:bg-white rounded-full flex items-center justify-center transition-all duration-200 hover:scale-110 shadow-lg"
-              title="Download"
-            >
-              <svg className="w-5 h-5 text-gray-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+              <span>Generating...</span>
+            </>
+          );
+        case 'queued':
+          return (
+            <>
+              <svg
+                className='h-6 w-6'
+                fill='none'
+                stroke='currentColor'
+                viewBox='0 0 24 24'
+              >
+                <path
+                  strokeLinecap='round'
+                  strokeLinejoin='round'
+                  strokeWidth={2}
+                  d='M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z'
+                />
               </svg>
-            </button>
-          </div>
+              <span>Generation in Queue</span>
+            </>
+          );
+        default:
+          return (
+            <>
+              <svg
+                className='h-6 w-6 transition-transform duration-300 group-hover/btn:rotate-12'
+                fill='none'
+                stroke='currentColor'
+                viewBox='0 0 24 24'
+              >
+                <path
+                  strokeLinecap='round'
+                  strokeLinejoin='round'
+                  strokeWidth={2}
+                  d='M13 10V3L4 14h7v7l9-11h-7z'
+                />
+              </svg>
+              <span>Generate</span>
+            </>
+          );
+      }
+    };
 
-          {/* Enhanced Generate Button */}
-          <div className="absolute bottom-6 left-6 right-6">
-            <button
-              onClick={handleUseTemplate}
-              disabled={buttonState !== 'idle'}
-              className={getButtonStyles()}
-            >
-              {getButtonContent()}
-            </button>
-          </div>
+    const getButtonStyles = () => {
+      const baseStyles =
+        'w-full font-bold py-4 px-6 rounded-xl text-lg transition-all duration-300 shadow-xl flex items-center justify-center gap-3';
 
-          {/* Template Title on Hover */}
-          <div className="absolute bottom-20 left-6 right-6 transform translate-y-4 group-hover:translate-y-0 transition-transform duration-300">
-            <h3 className="text-white font-semibold text-lg line-clamp-2 drop-shadow-lg">
-              {template.name}
-            </h3>
-            <p className="text-white/80 text-sm mt-1">
-              {template.category}
-            </p>
-          </div>
-        </div>
+      switch (buttonState) {
+        case 'generating':
+          return `${baseStyles} bg-orange-500 text-white cursor-not-allowed`;
+        case 'queued':
+          return `${baseStyles} bg-green-500 text-white cursor-not-allowed`;
+        default:
+          return `${baseStyles} bg-teal-500 hover:bg-teal-600 text-white hover:shadow-2xl transform hover:scale-105 hover:-translate-y-1 group/btn`;
+      }
+    };
 
-        {/* Premium Badge (if applicable) */}
-        {template.complexity === 'complex' && (
-          <div className="absolute top-4 left-4">
-            <div className="bg-gradient-to-r from-yellow-400 to-orange-500 text-white text-sm font-bold px-3 py-1.5 rounded-full shadow-lg animate-pulse">
-              PRO
+    return (
+      <div
+        className={`group cursor-pointer transition-all duration-300 hover:scale-[1.02] ${className}`}
+        onClick={handleCardClick}
+        data-testid='template-card'
+      >
+        {/* Template Image Container - Natural aspect ratio */}
+        <div className='relative overflow-hidden rounded-xl bg-gray-100 shadow-lg dark:bg-gray-800'>
+          <img
+            src={template.thumbnail}
+            alt={template.name}
+            className='h-auto w-full object-cover transition-transform duration-500 group-hover:scale-110'
+            loading='lazy'
+          />
+
+          {/* Hover Overlay */}
+          <div className='absolute inset-0 bg-black/50 opacity-0 transition-opacity duration-300 group-hover:opacity-100'>
+            {/* Action Buttons - Top Right */}
+            <div className='absolute right-4 top-4 flex gap-2'>
+              <button
+                onClick={handleFavorite}
+                className='flex h-10 w-10 items-center justify-center rounded-full bg-white/90 shadow-lg transition-all duration-200 hover:scale-110 hover:bg-white'
+                title='Add to favorites'
+              >
+                <svg
+                  className='h-5 w-5 text-gray-700'
+                  fill='none'
+                  stroke='currentColor'
+                  viewBox='0 0 24 24'
+                >
+                  <path
+                    strokeLinecap='round'
+                    strokeLinejoin='round'
+                    strokeWidth={2}
+                    d='M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z'
+                  />
+                </svg>
+              </button>
+              <button
+                onClick={handleDownload}
+                className='flex h-10 w-10 items-center justify-center rounded-full bg-white/90 shadow-lg transition-all duration-200 hover:scale-110 hover:bg-white'
+                title='Download'
+              >
+                <svg
+                  className='h-5 w-5 text-gray-700'
+                  fill='none'
+                  stroke='currentColor'
+                  viewBox='0 0 24 24'
+                >
+                  <path
+                    strokeLinecap='round'
+                    strokeLinejoin='round'
+                    strokeWidth={2}
+                    d='M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z'
+                  />
+                </svg>
+              </button>
+            </div>
+
+            {/* Enhanced Generate Button */}
+            <div className='absolute bottom-6 left-6 right-6'>
+              <button
+                onClick={handleUseTemplate}
+                disabled={buttonState !== 'idle'}
+                className={getButtonStyles()}
+              >
+                {getButtonContent()}
+              </button>
+            </div>
+
+            {/* Template Title on Hover */}
+            <div className='absolute bottom-20 left-6 right-6 translate-y-4 transform transition-transform duration-300 group-hover:translate-y-0'>
+              <h3 className='line-clamp-2 text-lg font-semibold text-white drop-shadow-lg'>
+                {template.name}
+              </h3>
+              <p className='mt-1 text-sm text-white/80'>{template.category}</p>
             </div>
           </div>
-        )}
+
+          {/* Premium Badge (if applicable) */}
+          {template.complexity === 'complex' && (
+            <div className='absolute left-4 top-4'>
+              <div className='animate-pulse rounded-full bg-gradient-to-r from-yellow-400 to-orange-500 px-3 py-1.5 text-sm font-bold text-white shadow-lg'>
+                PRO
+              </div>
+            </div>
+          )}
+        </div>
       </div>
-    </div>
-  );
-});
+    );
+  }
+);

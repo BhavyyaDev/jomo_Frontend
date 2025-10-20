@@ -1,14 +1,15 @@
 import { useAuth0 } from '@auth0/auth0-react';
 import React from 'react';
+import { LogOut } from 'lucide-react'; // lightweight modern icon
 
 interface LogoutButtonProps {
   className?: string;
   compact?: boolean;
 }
 
-export const LogoutButton: React.FC<LogoutButtonProps> = ({ 
-  className = "inline-flex items-center space-x-2 bg-destructive hover:bg-destructive/90 text-destructive-foreground font-medium px-4 py-2 rounded-lg shadow-lg hover:shadow-xl transform hover:scale-[1.02] transition-all duration-200 group",
-  compact = false
+export const LogoutButton: React.FC<LogoutButtonProps> = ({
+  className = "",
+  compact = false,
 }) => {
   const { logout } = useAuth0();
 
@@ -21,22 +22,37 @@ export const LogoutButton: React.FC<LogoutButtonProps> = ({
   };
 
   return (
-    <button 
-      className={className} 
+    <button
       onClick={handleLogout}
       aria-label="Sign out"
       title="Sign out"
+      className={`group relative overflow-hidden inline-flex items-center justify-center
+        ${compact ? "px-3 py-2" : "px-5 py-2.5"}
+        rounded-xl font-semibold tracking-wide
+        bg-gradient-to-r from-rose-600 to-red-500
+        text-white shadow-md hover:shadow-lg
+        transition-all duration-300 hover:scale-[1.03]
+        focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-400
+        ${className}`}
     >
-      <svg 
-        className={`${compact ? 'w-3 h-3' : 'w-3 h-3 sm:w-4 sm:h-4'} group-hover:scale-110 transition-transform flex-shrink-0`} 
-        fill="none" 
-        stroke="currentColor" 
-        viewBox="0 0 24 24"
+      {/* Icon */}
+      <LogOut
+        className={`${
+          compact ? "w-4 h-4" : "w-4 h-4 sm:w-5 sm:h-5"
+        } mr-0 sm:mr-2 transition-transform duration-300 group-hover:rotate-12`}
+      />
+
+      {/* Label */}
+      <span
+        className={`transition-opacity duration-300 ${
+          compact ? "hidden sm:inline" : "inline"
+        }`}
       >
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
-      </svg>
-      <span className={`${compact ? 'hidden' : 'hidden xs:inline'}`}>Sign Out</span>
-      <span className={`${compact ? 'inline' : 'xs:hidden'}`}>Out</span>
+        Sign Out
+      </span>
+
+      {/* Ripple effect */}
+      <span className="absolute inset-0 rounded-xl bg-white/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
     </button>
   );
 };

@@ -3,8 +3,6 @@ import { useRecoilValue, useRecoilState } from 'recoil';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
   businessProfilesState, 
-  selectedProfileState,
-  creditBalanceState,
   generationJobsState
 } from '../state/atoms';
 import { availableCreditsSelector } from '../state/selectors';
@@ -101,7 +99,7 @@ export const EmbeddedGenerationFlow: React.FC<EmbeddedGenerationFlowProps> = ({
 
   const profiles = useRecoilValue(businessProfilesState);
   const availableCredits = useRecoilValue(availableCreditsSelector);
-  const [generationJobs, setGenerationJobs] = useRecoilState(generationJobsState);
+  const [, setGenerationJobs] = useRecoilState(generationJobsState);
 
   // Initialize wizard data from props
   useEffect(() => {

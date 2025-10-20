@@ -28,9 +28,13 @@ export { EmbeddedCostCalculator } from './EmbeddedCostCalculator';
 export { EmbeddedGenerationProgress } from './EmbeddedGenerationProgress';
 export { EmbeddedGenerationResult } from './EmbeddedGenerationResult';
 export { SubscriptionPlans } from './SubscriptionPlans';
+export { SubscriptionManagement } from './SubscriptionManagement';
+export { PlanChangeModal } from './PlanChangeModal';
+export { CancelSubscriptionModal } from './CancelSubscriptionModal';
 export { BillingHistory } from './BillingHistory';
 export { CreditUsageChart } from './CreditUsageChart';
 export { PaymentMethods } from './PaymentMethods';
+export { SubscriptionBadge } from './SubscriptionBadge';
 
 // Layout Components
 export * from './layout';

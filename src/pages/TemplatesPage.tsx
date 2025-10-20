@@ -431,6 +431,7 @@ export const TemplatesPage: React.FC = () => {
                     template={template}
                     onSelect={handleTemplateSelect}
                     onUseTemplate={handleUseTemplate}
+                    profileId=""
                   />
                 </div>
               ))}

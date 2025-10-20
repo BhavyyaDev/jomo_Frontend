@@ -21,14 +21,23 @@
   "dependencies": {
     "@auth0/auth0-react": "^2.4.0",
     "@hookform/resolvers": "^5.2.0",
+    "@imagekit/react": "^5.0.1",
+    "@react-three/fiber": "^8.15.12",
+    "@types/three": "^0.160.0",
+    "clsx": "^2.1.1",
     "framer-motion": "^12.23.11",
     "lucide-react": "^0.526.0",
+    "motion": "^12.23.24",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "react-hook-form": "^7.61.1",
+    "react-hot-toast": "^2.6.0",
     "react-router-dom": "^7.7.1",
     "recoil": "^0.7.6",
+    "sonner": "^2.0.7",
+    "tailwind-merge": "^3.3.1",
     "tailwindcss-animate": "^1.0.7",
+    "three": "^0.160.0",
     "zod": "^4.0.10"
   },
   "devDependencies": {

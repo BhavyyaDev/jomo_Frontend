@@ -2,10 +2,11 @@ import React, { useState, useRef, useEffect } from 'react';
 import { useAuth0 } from '@auth0/auth0-react';
 import { useRecoilValue } from 'recoil';
 import { Menu, X, Bell, Search, MoreVertical, Settings, User } from 'lucide-react';
-import { creditBalanceState } from '../../state/atoms';
+import { creditBalanceState, subscriptionState } from '../../state/atoms';
 import { ThemeToggle } from '../ThemeToggle';
 import { LogoutButton } from '../LogoutButton';
 import { Button } from '../ui';
+import { SubscriptionBadge } from '../SubscriptionBadge';
 
 interface UserProfile {
   user: {
@@ -40,11 +41,12 @@ interface HeaderProps {
   isSidebarOpen: boolean;
 }
 
-export const Header: React.FC<HeaderProps> = ({ profile, onMenuToggle, isSidebarOpen }) => {
+export const Header: React.FC<HeaderProps> = ({ profile: _profile, onMenuToggle, isSidebarOpen }) => {
   const { user } = useAuth0();
   // console.log("User: ", user);
   
   const creditBalance = useRecoilValue(creditBalanceState);
+  const subscription = useRecoilValue(subscriptionState);
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
@@ -135,11 +137,18 @@ export const Header: React.FC<HeaderProps> = ({ profile, onMenuToggle, isSidebar
             {/* User info */}
             <div className="hidden lg:flex items-center space-x-3">
               {user?.picture && (
-                <img
-                  src={user.picture}
-                  alt="Profile"
-                  className="w-8 h-8 rounded-full ring-2 ring-primary/20"
-                />
+                <div className="relative inline-block">
+                  <img
+                    src={user.picture}
+                    alt="Profile"
+                    className="w-8 h-8 rounded-full ring-2 ring-primary/20"
+                  />
+                  <SubscriptionBadge 
+                    tier={(subscription?.plan === 'basic' ? 'pro' : subscription?.plan) as 'free' | 'pro' | 'max' | 'enterprise' || 'free'} 
+                    size="sm" 
+                    showTooltip={true}
+                  />
+                </div>
               )}
               <div>
                 <p className="text-sm font-medium text-foreground truncate max-w-32">{user?.name}</p>
@@ -155,11 +164,18 @@ export const Header: React.FC<HeaderProps> = ({ profile, onMenuToggle, isSidebar
           <div className="flex sm:hidden items-center space-x-1">
             {/* User avatar */}
             {user?.picture && (
-              <img
-                src={user.picture}
-                alt="Profile"
-                className="w-6 h-6 rounded-full ring-1 ring-primary/20"
-              />
+              <div className="relative inline-block">
+                <img
+                  src={user.picture}
+                  alt="Profile"
+                  className="w-6 h-6 rounded-full ring-1 ring-primary/20"
+                />
+                <SubscriptionBadge 
+                  tier={(subscription?.plan === 'basic' ? 'pro' : subscription?.plan) as 'free' | 'pro' | 'max' | 'enterprise' || 'free'} 
+                  size="sm" 
+                  showTooltip={false}
+                />
+              </div>
             )}
 
             {/* Mobile dropdown menu */}

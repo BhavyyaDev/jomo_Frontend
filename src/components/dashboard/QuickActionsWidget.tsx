@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { 
   Sparkles, 
   Grid3x3, 
@@ -6,7 +6,7 @@ import {
 } from 'lucide-react';
 
 const DashboardCreativeCard = () => {
-  const [hoveredTool, setHoveredTool] = useState(null);
+  const [hoveredTool, setHoveredTool] = useState<string | null>(null);
 
   const tools = [
     { 
@@ -77,7 +77,7 @@ const DashboardCreativeCard = () => {
 
             {/* Right side - Action buttons */}
             <div className="flex items-center space-x-4">
-              {tools.map((tool, index) => {
+              {tools.map((tool) => {
                 const IconComponent = tool.icon;
                 const isHovered = hoveredTool === tool.id;
                 
