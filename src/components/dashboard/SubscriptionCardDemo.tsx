@@ -1,26 +1,25 @@
-import React from 'react';
 import { Crown, Calendar } from 'lucide-react';
 
 // Mock Card Components
-const Card = ({ children, className = "" }) => (
+const Card = ({ children, className = "" }: { children: React.ReactNode; className?: string }) => (
   <div className={`rounded-xl border bg-card text-card-foreground shadow-sm ${className}`}>
     {children}
   </div>
 );
 
-const CardHeader = ({ children, className = "" }) => (
+const CardHeader = ({ children, className = "" }: { children: React.ReactNode; className?: string }) => (
   <div className={`flex flex-col space-y-1.5 p-6 ${className}`}>
     {children}
   </div>
 );
 
-const CardTitle = ({ children, className = "" }) => (
+const CardTitle = ({ children, className = "" }: { children: React.ReactNode; className?: string }) => (
   <h3 className={`text-2xl font-semibold leading-none tracking-tight ${className}`}>
     {children}
   </h3>
 );
 
-const CardContent = ({ children, className = "" }) => (
+const CardContent = ({ children, className = "" }: { children: React.ReactNode; className?: string }) => (
   <div className={`p-6 pt-0 ${className}`}>
     {children}
   </div>

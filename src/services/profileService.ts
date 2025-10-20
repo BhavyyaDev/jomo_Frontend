@@ -137,20 +137,30 @@ class ProfileService {
       params.append('active', 'true');
 
       const url = `${import.meta.env.VITE_API_BASE_URL}/api/profiles?${params.toString()}`;
-      const response = await this.apiService.callApi<ProfilesResponse>(url);
+      const response = await fetch(url, {
+        headers: {
+          'Content-Type': 'application/json',
+        },
+      });
 
-      if (!response.success) {
+      if (!response.ok) {
+        throw new Error('Failed to fetch profiles');
+      }
+
+      const data: ProfilesResponse = await response.json();
+
+      if (!data.success) {
         throw new Error('Failed to fetch profiles');
       }
 
       // Convert API profiles to internal format
-      let profiles = response.profiles.map(profile =>
+      let profiles = data.profiles.map((profile: ApiProfile) =>
         this.convertApiProfile(profile)
       );
 
       // Apply client-side sorting since API doesn't support it yet
       if (filters?.sortBy) {
-        profiles.sort((a, b) => {
+        profiles.sort((a: BusinessProfile, b: BusinessProfile) => {
           const aValue = a[filters.sortBy!];
           const bValue = b[filters.sortBy!];
           const order = filters.sortOrder === 'desc' ? -1 : 1;
@@ -180,20 +190,30 @@ class ProfileService {
       params.append('limit', '50');
 
       const url = `${import.meta.env.VITE_API_BASE_URL}/api/profiles/search?${params.toString()}`;
-      const response = await this.apiService.callApi<SearchResponse>(url);
+      const response = await fetch(url, {
+        headers: {
+          'Content-Type': 'application/json',
+        },
+      });
 
-      if (!response.success) {
+      if (!response.ok) {
+        throw new Error('Failed to search profiles');
+      }
+
+      const data: SearchResponse = await response.json();
+
+      if (!data.success) {
         throw new Error('Failed to search profiles');
       }
 
       // Convert API profiles to internal format
-      let profiles = response.profiles.map(profile =>
+      let profiles = data.profiles.map((profile: ApiProfile) =>
         this.convertApiProfile(profile)
       );
 
       // Apply client-side sorting
       if (filters?.sortBy) {
-        profiles.sort((a, b) => {
+        profiles.sort((a: BusinessProfile, b: BusinessProfile) => {
           const aValue = a[filters.sortBy!];
           const bValue = b[filters.sortBy!];
           const order = filters.sortOrder === 'desc' ? -1 : 1;
@@ -234,19 +254,25 @@ class ProfileService {
       const apiData = this.convertToApiFormat(data);
       const url = `${import.meta.env.VITE_API_BASE_URL}/api/profiles`;
 
-      const response = await this.apiService.callApi<CreateProfileResponse>(
-        url,
-        {
-          method: 'POST',
-          body: JSON.stringify(apiData),
-        }
-      );
+      const response = await fetch(url, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(apiData),
+      });
 
-      if (!response.success) {
+      if (!response.ok) {
         throw new Error('Failed to create profile');
       }
 
-      return this.convertApiProfile(response.profile);
+      const result: CreateProfileResponse = await response.json();
+
+      if (!result.success) {
+        throw new Error('Failed to create profile');
+      }
+
+      return this.convertApiProfile(result.profile);
     } catch (error) {
       console.error('Failed to create profile:', error);
       throw error;
@@ -261,19 +287,25 @@ class ProfileService {
       const apiData = this.convertToApiFormat(data);
       const url = `${import.meta.env.VITE_API_BASE_URL}/api/profiles/${id}`;
 
-      const response = await this.apiService.callApi<CreateProfileResponse>(
-        url,
-        {
-          method: 'PUT',
-          body: JSON.stringify(apiData),
-        }
-      );
+      const response = await fetch(url, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(apiData),
+      });
 
-      if (!response.success) {
+      if (!response.ok) {
         throw new Error('Failed to update profile');
       }
 
-      return this.convertApiProfile(response.profile);
+      const result: CreateProfileResponse = await response.json();
+
+      if (!result.success) {
+        throw new Error('Failed to update profile');
+      }
+
+      return this.convertApiProfile(result.profile);
     } catch (error) {
       console.error('Failed to update profile:', error);
       throw error;
@@ -284,9 +316,16 @@ class ProfileService {
     try {
       const url = `${import.meta.env.VITE_API_BASE_URL}/api/profiles/${id}`;
 
-      await this.apiService.callApi(url, {
+      const response = await fetch(url, {
         method: 'DELETE',
+        headers: {
+          'Content-Type': 'application/json',
+        },
       });
+
+      if (!response.ok) {
+        throw new Error('Failed to delete profile');
+      }
     } catch (error) {
       console.error('Failed to delete profile:', error);
       throw error;

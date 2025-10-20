@@ -1,10 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import { Header } from './Header';
 import { Sidebar } from './Sidebar';
 import { MobileBottomNav } from './MobileBottomNav';
-import { Breadcrumbs } from './Breadcrumbs';
 import { useAuth0 } from '@auth0/auth0-react';
-import { getCachedToken, cacheToken } from '../../services/tokenService';
+import { getCachedToken } from '../../services/tokenService';
 import { creditBalanceState, authState } from '../../state/atoms';
 import { useRecoilState } from 'recoil';
 import { useApiService } from '../../services/apiService'; 
@@ -53,7 +51,7 @@ export const Layout: React.FC<LayoutProps> = ({ children, showBreadcrumbs = true
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [auth, setAuth] = useRecoilState(authState);
-const [creditBalance, setCreditBalance] = useRecoilState(creditBalanceState);
+  const [, setCreditBalance] = useRecoilState(creditBalanceState);
 const { callApi } = useApiService(); // Use your custom API service
 
   // Close sidebar on window resize to desktop
@@ -82,10 +80,6 @@ const { callApi } = useApiService(); // Use your custom API service
   }, [isSidebarOpen]);
 
 
-
-  const toggleSidebar = () => {
-    setIsSidebarOpen(!isSidebarOpen);
-  };
 
   const closeSidebar = () => {
     setIsSidebarOpen(false);

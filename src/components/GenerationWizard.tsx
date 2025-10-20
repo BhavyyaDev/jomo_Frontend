@@ -2,16 +2,12 @@ import React, { useState, useEffect } from 'react';
 import { useRecoilValue, useRecoilState } from 'recoil';
 import { 
   businessProfilesState, 
-  selectedProfileState,
-  selectedTemplateState,
-  creditBalanceState,
   generationJobsState
 } from '../state/atoms';
 import { availableCreditsSelector } from '../state/selectors';
 import { Button } from './ui/Button';
 import { Card } from './ui/Card';
 import { Modal } from './ui/Modal';
-import { Spinner } from './ui/Spinner';
 import { ProfileSelector } from './ProfileSelector';
 import { TemplateSelector } from './TemplateSelector';
 import { CostCalculator } from './CostCalculator';
@@ -44,10 +40,8 @@ export const GenerationWizard: React.FC<GenerationWizardProps> = ({
   const [error, setError] = useState<string | null>(null);
 
   const profiles = useRecoilValue(businessProfilesState);
-  const selectedProfile = useRecoilValue(selectedProfileState);
-  const selectedTemplate = useRecoilValue(selectedTemplateState);
   const availableCredits = useRecoilValue(availableCreditsSelector);
-  const [generationJobs, setGenerationJobs] = useRecoilState(generationJobsState);
+  const [, setGenerationJobs] = useRecoilState(generationJobsState);
 
   const steps: GenerationStep[] = [
     {

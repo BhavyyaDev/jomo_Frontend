@@ -8,8 +8,7 @@ import {
   Image,
   Zap,
   CreditCard,
-  Target,
-  Crown
+  Target
 } from 'lucide-react';
 import { Layout } from '../components/layout';
 import { AnalyticsCard } from '../components/dashboard/AnalyticsCard';
@@ -19,11 +18,9 @@ import DashboardCreativeCard from '../components/dashboard/QuickActionsWidget';
 import {
   creditBalanceState,
   generationJobsState,
-  businessProfilesState,
-  subscriptionState
+  businessProfilesState
 } from '../state/atoms';
 import { Button } from '../components/ui/Button';
-import { Card, CardHeader, CardTitle, CardContent } from '../components/ui/Card';
 import SubscriptionCard from '../components/dashboard/SubscriptionCardDemo';
 
 export const DashboardPage: React.FC = () => {
@@ -32,7 +29,6 @@ export const DashboardPage: React.FC = () => {
   const creditBalance = useRecoilValue(creditBalanceState);
   const generationJobs = useRecoilValue(generationJobsState);
   const profiles = useRecoilValue(businessProfilesState);
-  const subscription = useRecoilValue(subscriptionState);
 
   if (!user) {
     return null;
@@ -40,7 +36,6 @@ export const DashboardPage: React.FC = () => {
 
   // Calculate analytics
   const completedJobs = generationJobs.filter(job => job.status === 'completed');
-  const totalCreditsUsed = generationJobs.reduce((sum, job) => sum + job.creditsUsed, 0);
   const successRate = generationJobs.length > 0 ? (completedJobs.length / generationJobs.length) * 100 : 0;
 
   // Mock usage data for charts
@@ -92,8 +87,6 @@ export const DashboardPage: React.FC = () => {
 
   const handleCreatePoster = () => navigate('/templates');
   const handleBrowseTemplates = () => navigate('/templates');
-  const handleManageProfiles = () => navigate('/profiles');
-  const handleViewAnalytics = () => navigate('/analytics');
 
   return (
     <Layout showBreadcrumbs={false}>

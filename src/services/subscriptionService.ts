@@ -256,6 +256,128 @@ class SubscriptionService {
       razorpayPlanId: plan.planId || plan.razorpayPlanId || '',
     };
   }
+
+  /**
+   * Get billing history
+   * Requires authentication
+   */
+  async getBillingHistory(token?: string): Promise<any[]> {
+    try {
+      const response = await fetch(`${API_BASE_URL}/api/subscriptions/billing-history`, {
+        method: 'GET',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(token && { 'Authorization': `Bearer ${token}` }),
+        },
+      });
+
+      if (!response.ok) {
+        const error = await createSubscriptionError(response);
+        throw handleSubscriptionError(error, this.errorHandlerOptions);
+      }
+
+      const data = await response.json();
+      return data.billingHistory || [];
+    } catch (error) {
+      throw handleSubscriptionError(error, this.errorHandlerOptions);
+    }
+  }
+
+  /**
+   * Download invoice
+   * Requires authentication
+   */
+  async downloadInvoice(billingId: string, token?: string): Promise<Blob> {
+    try {
+      const response = await fetch(`${API_BASE_URL}/api/subscriptions/invoice/${billingId}`, {
+        method: 'GET',
+        headers: {
+          ...(token && { 'Authorization': `Bearer ${token}` }),
+        },
+      });
+
+      if (!response.ok) {
+        const error = await createSubscriptionError(response);
+        throw handleSubscriptionError(error, this.errorHandlerOptions);
+      }
+
+      return await response.blob();
+    } catch (error) {
+      throw handleSubscriptionError(error, this.errorHandlerOptions);
+    }
+  }
+
+  /**
+   * Get payment methods
+   * Requires authentication
+   */
+  async getPaymentMethods(token?: string): Promise<any[]> {
+    try {
+      const response = await fetch(`${API_BASE_URL}/api/subscriptions/payment-methods`, {
+        method: 'GET',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(token && { 'Authorization': `Bearer ${token}` }),
+        },
+      });
+
+      if (!response.ok) {
+        const error = await createSubscriptionError(response);
+        throw handleSubscriptionError(error, this.errorHandlerOptions);
+      }
+
+      const data = await response.json();
+      return data.paymentMethods || [];
+    } catch (error) {
+      throw handleSubscriptionError(error, this.errorHandlerOptions);
+    }
+  }
+
+  /**
+   * Set default payment method
+   * Requires authentication
+   */
+  async setDefaultPaymentMethod(paymentMethodId: string, token?: string): Promise<void> {
+    try {
+      const response = await fetch(`${API_BASE_URL}/api/subscriptions/payment-methods/${paymentMethodId}/default`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(token && { 'Authorization': `Bearer ${token}` }),
+        },
+      });
+
+      if (!response.ok) {
+        const error = await createSubscriptionError(response);
+        throw handleSubscriptionError(error, this.errorHandlerOptions);
+      }
+    } catch (error) {
+      throw handleSubscriptionError(error, this.errorHandlerOptions);
+    }
+  }
+
+  /**
+   * Remove payment method
+   * Requires authentication
+   */
+  async removePaymentMethod(paymentMethodId: string, token?: string): Promise<void> {
+    try {
+      const response = await fetch(`${API_BASE_URL}/api/subscriptions/payment-methods/${paymentMethodId}`, {
+        method: 'DELETE',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(token && { 'Authorization': `Bearer ${token}` }),
+        },
+      });
+
+      if (!response.ok) {
+        const error = await createSubscriptionError(response);
+        throw handleSubscriptionError(error, this.errorHandlerOptions);
+      }
+    } catch (error) {
+      throw handleSubscriptionError(error, this.errorHandlerOptions);
+    }
+  }
 }
 
 // Export singleton instance

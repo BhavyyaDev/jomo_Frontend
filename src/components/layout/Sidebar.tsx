@@ -4,19 +4,12 @@ import { useAuth0 } from '@auth0/auth0-react';
 import { useAuth } from '../../contexts/AuthProvider';
 import { useRecoilValue } from 'recoil';
 import {
-  Home,
   User,
-  Image,
   Zap,
-  CreditCard,
   Images,
-  Settings,
-  Shield,
   X,
   ChevronLeft,
   ChevronRight,
-  BarChart3,
-  HelpCircle,
   LogOut,
   DollarSign
 } from 'lucide-react';
@@ -28,6 +21,7 @@ import { SubscriptionBadge } from '../SubscriptionBadge';
 interface SidebarProps {
   isOpen: boolean;
   onClose: () => void;
+  profile?: any;
 }
 
 interface NavItem {
@@ -54,7 +48,7 @@ const bottomNavigation: NavItem[] = [
   // { name: 'Help & Support', href: '/help', icon: HelpCircle },
 ];
 
-export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
+export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose, profile: _profile }) => {
   const location = useLocation();
   const { user: auth0User } = useAuth0();
   const { user } = useAuth();
@@ -247,8 +241,8 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
                       tier={
                         subscription?.plan === 'basic' 
                           ? 'pro' 
-                          : subscription?.plan === 'premium'
-                          ? 'max'
+                          : subscription?.plan === 'pro'
+                          ? 'pro'
                           : (subscription?.plan as 'free' | 'pro' | 'max' | 'enterprise') || 'free'
                       } 
                       size="sm" 
@@ -283,8 +277,8 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
                     tier={
                       subscription?.plan === 'basic' 
                         ? 'pro' 
-                        : subscription?.plan === 'premium'
-                        ? 'max'
+                        : subscription?.plan === 'pro'
+                        ? 'pro'
                         : (subscription?.plan as 'free' | 'pro' | 'max' | 'enterprise') || 'free'
                     } 
                     size="sm" 

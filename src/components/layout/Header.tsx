@@ -41,7 +41,7 @@ interface HeaderProps {
   isSidebarOpen: boolean;
 }
 
-export const Header: React.FC<HeaderProps> = ({ profile, onMenuToggle, isSidebarOpen }) => {
+export const Header: React.FC<HeaderProps> = ({ profile: _profile, onMenuToggle, isSidebarOpen }) => {
   const { user } = useAuth0();
   // console.log("User: ", user);
   
