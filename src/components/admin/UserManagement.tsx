@@ -7,6 +7,7 @@ import { Select } from '../ui/Select';
 import { Button } from '../ui/Button';
 import { Modal } from '../ui/Modal';
 import { Spinner } from '../ui/Spinner';
+import { SubscriptionBadge } from '../SubscriptionBadge';
 
 interface UserTableProps {
   users: AdminUser[];
@@ -92,11 +93,18 @@ const UserTable: React.FC<UserTableProps> = ({
               <td className="px-6 py-4">
                 <div className="flex items-center">
                   {user.avatar && (
-                    <img
-                      className="h-8 w-8 rounded-full mr-3"
-                      src={user.avatar}
-                      alt={user.name}
-                    />
+                    <div className="relative inline-block mr-3">
+                      <img
+                        className="h-8 w-8 rounded-full"
+                        src={user.avatar}
+                        alt={user.name}
+                      />
+                      <SubscriptionBadge 
+                        tier={(user.subscription?.plan as 'free' | 'pro' | 'max' | 'enterprise') || 'free'} 
+                        size="sm" 
+                        showTooltip={true}
+                      />
+                    </div>
                   )}
                   <div>
                     <div className="text-sm font-medium text-gray-900">{user.name}</div>
@@ -164,11 +172,18 @@ const UserDetailModal: React.FC<UserDetailModalProps> = ({ user, isOpen, onClose
       <div className="space-y-6">
         <div className="flex items-center space-x-4">
           {user.avatar && (
-            <img
-              className="h-16 w-16 rounded-full"
-              src={user.avatar}
-              alt={user.name}
-            />
+            <div className="relative inline-block">
+              <img
+                className="h-16 w-16 rounded-full"
+                src={user.avatar}
+                alt={user.name}
+              />
+              <SubscriptionBadge 
+                tier={(user.subscription?.plan as 'free' | 'pro' | 'max' | 'enterprise') || 'free'} 
+                size="md" 
+                showTooltip={true}
+              />
+            </div>
           )}
           <div>
             <h3 className="text-lg font-medium text-gray-900">{user.name}</h3>

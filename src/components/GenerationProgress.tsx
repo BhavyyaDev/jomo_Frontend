@@ -18,7 +18,7 @@ export const GenerationProgress: React.FC<GenerationProgressProps> = ({
   error
 }) => {
   const [progress, setProgress] = useState<GenerationProgressType | null>(null);
-  const [isPolling, setIsPolling] = useState(true);
+  const [, setIsPolling] = useState(true);
 
   useEffect(() => {
     if (job.status === 'processing' || job.status === 'pending') {

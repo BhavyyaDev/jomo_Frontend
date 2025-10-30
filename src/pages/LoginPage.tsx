@@ -94,7 +94,7 @@ export const LoginPage: React.FC = () => {
                 className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-semibold py-4 px-6 rounded-lg shadow-lg hover:shadow-xl transform hover:scale-[1.02] transition-all duration-200 flex items-center justify-center space-x-3 group"
               />
               
-              <div className="relative">
+              <div className="relative hidden">
                 <div className="absolute inset-0 flex items-center">
                   <div className="w-full border-t border-border"></div>
                 </div>
@@ -107,7 +107,7 @@ export const LoginPage: React.FC = () => {
               
               <SignupButton 
                 returnTo={from}
-                className="w-full bg-accent hover:bg-accent/90 text-accent-foreground font-semibold py-4 px-6 rounded-lg shadow-lg hover:shadow-xl transform hover:scale-[1.02] transition-all duration-200 flex items-center justify-center space-x-3 group"
+                className="w-full hidden bg-accent hover:bg-accent/90 text-accent-foreground font-semibold py-4 px-6 rounded-lg shadow-lg hover:shadow-xl transform hover:scale-[1.02] transition-all duration-200 flex items-center justify-center space-x-3 group"
               />
             </div>
 

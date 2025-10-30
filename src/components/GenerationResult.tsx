@@ -4,7 +4,7 @@ import { Button } from './ui/Button';
 import { Modal } from './ui/Modal';
 import { generationService } from '../services/generationService';
 import type { GenerationJob } from '../state/atoms';
-import type { GenerationResult as GenerationResultType, ShareOptions } from '../types/generation';
+import type { GenerationResult as GenerationResultType } from '../types/generation';
 
 interface GenerationResultProps {
   job: GenerationJob;

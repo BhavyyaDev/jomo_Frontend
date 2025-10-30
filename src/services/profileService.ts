@@ -1,10 +1,10 @@
 import type { BusinessProfile } from '../state/atoms';
-import type { 
-  CreateProfileData, 
-  UpdateProfileData, 
+import type {
+  CreateProfileData,
+  UpdateProfileData,
   ProfileFilters,
   ImageUploadResult,
-  ImageUploadOptions
+  ImageUploadOptions,
 } from '../types/profile';
 
 // API Response Types
@@ -72,7 +72,6 @@ interface CreateProfileResponse {
 }
 
 class ProfileService {
-
   // Convert API profile to internal format
   private convertApiProfile(apiProfile: ApiProfile): BusinessProfile {
     // Convert color palette array to object format
@@ -101,13 +100,16 @@ class ProfileService {
   // Convert internal format to API format
   private convertToApiFormat(data: CreateProfileData | UpdateProfileData): any {
     const colorPalette = [];
-    
+
     if ('colorPalette' in data && data.colorPalette) {
       if (data.colorPalette.primary) {
         colorPalette.push({ name: 'Primary', hex: data.colorPalette.primary });
       }
       if (data.colorPalette.secondary) {
-        colorPalette.push({ name: 'Secondary', hex: data.colorPalette.secondary });
+        colorPalette.push({
+          name: 'Secondary',
+          hex: data.colorPalette.secondary,
+        });
       }
       if (data.colorPalette.accent) {
         colorPalette.push({ name: 'Accent', hex: data.colorPalette.accent });
@@ -135,22 +137,34 @@ class ProfileService {
       params.append('active', 'true');
 
       const url = `${import.meta.env.VITE_API_BASE_URL}/api/profiles?${params.toString()}`;
-      const response = await this.apiService.callApi<ProfilesResponse>(url);
+      const response = await fetch(url, {
+        headers: {
+          'Content-Type': 'application/json',
+        },
+      });
 
-      if (!response.success) {
+      if (!response.ok) {
+        throw new Error('Failed to fetch profiles');
+      }
+
+      const data: ProfilesResponse = await response.json();
+
+      if (!data.success) {
         throw new Error('Failed to fetch profiles');
       }
 
       // Convert API profiles to internal format
-      let profiles = response.profiles.map(profile => this.convertApiProfile(profile));
+      let profiles = data.profiles.map((profile: ApiProfile) =>
+        this.convertApiProfile(profile)
+      );
 
       // Apply client-side sorting since API doesn't support it yet
       if (filters?.sortBy) {
-        profiles.sort((a, b) => {
+        profiles.sort((a: BusinessProfile, b: BusinessProfile) => {
           const aValue = a[filters.sortBy!];
           const bValue = b[filters.sortBy!];
           const order = filters.sortOrder === 'desc' ? -1 : 1;
-          
+
           if (aValue < bValue) return -1 * order;
           if (aValue > bValue) return 1 * order;
           return 0;
@@ -165,7 +179,10 @@ class ProfileService {
   }
 
   // Search profiles using the search API
-  async searchProfiles(query: string, filters?: ProfileFilters): Promise<BusinessProfile[]> {
+  async searchProfiles(
+    query: string,
+    filters?: ProfileFilters
+  ): Promise<BusinessProfile[]> {
     try {
       const params = new URLSearchParams();
       params.append('q', query.trim());
@@ -173,22 +190,34 @@ class ProfileService {
       params.append('limit', '50');
 
       const url = `${import.meta.env.VITE_API_BASE_URL}/api/profiles/search?${params.toString()}`;
-      const response = await this.apiService.callApi<SearchResponse>(url);
+      const response = await fetch(url, {
+        headers: {
+          'Content-Type': 'application/json',
+        },
+      });
 
-      if (!response.success) {
+      if (!response.ok) {
+        throw new Error('Failed to search profiles');
+      }
+
+      const data: SearchResponse = await response.json();
+
+      if (!data.success) {
         throw new Error('Failed to search profiles');
       }
 
       // Convert API profiles to internal format
-      let profiles = response.profiles.map(profile => this.convertApiProfile(profile));
+      let profiles = data.profiles.map((profile: ApiProfile) =>
+        this.convertApiProfile(profile)
+      );
 
       // Apply client-side sorting
       if (filters?.sortBy) {
-        profiles.sort((a, b) => {
+        profiles.sort((a: BusinessProfile, b: BusinessProfile) => {
           const aValue = a[filters.sortBy!];
           const bValue = b[filters.sortBy!];
           const order = filters.sortOrder === 'desc' ? -1 : 1;
-          
+
           if (aValue < bValue) return -1 * order;
           if (aValue > bValue) return 1 * order;
           return 0;
@@ -208,7 +237,7 @@ class ProfileService {
       // In the future, implement a dedicated GET /api/profiles/:id endpoint
       const allProfiles = await this.getProfiles();
       const profile = allProfiles.find(p => p.id === id);
-      
+
       if (profile) {
         return profile;
       } else {
@@ -224,38 +253,59 @@ class ProfileService {
     try {
       const apiData = this.convertToApiFormat(data);
       const url = `${import.meta.env.VITE_API_BASE_URL}/api/profiles`;
-      
-      const response = await this.apiService.callApi<CreateProfileResponse>(url, {
+
+      const response = await fetch(url, {
         method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
         body: JSON.stringify(apiData),
       });
 
-      if (!response.success) {
+      if (!response.ok) {
         throw new Error('Failed to create profile');
       }
 
-      return this.convertApiProfile(response.profile);
+      const result: CreateProfileResponse = await response.json();
+
+      if (!result.success) {
+        throw new Error('Failed to create profile');
+      }
+
+      return this.convertApiProfile(result.profile);
     } catch (error) {
       console.error('Failed to create profile:', error);
       throw error;
     }
   }
 
-  async updateProfile(id: string, data: UpdateProfileData): Promise<BusinessProfile> {
+  async updateProfile(
+    id: string,
+    data: UpdateProfileData
+  ): Promise<BusinessProfile> {
     try {
       const apiData = this.convertToApiFormat(data);
       const url = `${import.meta.env.VITE_API_BASE_URL}/api/profiles/${id}`;
-      
-      const response = await this.apiService.callApi<CreateProfileResponse>(url, {
+
+      const response = await fetch(url, {
         method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+        },
         body: JSON.stringify(apiData),
       });
 
-      if (!response.success) {
+      if (!response.ok) {
         throw new Error('Failed to update profile');
       }
 
-      return this.convertApiProfile(response.profile);
+      const result: CreateProfileResponse = await response.json();
+
+      if (!result.success) {
+        throw new Error('Failed to update profile');
+      }
+
+      return this.convertApiProfile(result.profile);
     } catch (error) {
       console.error('Failed to update profile:', error);
       throw error;
@@ -265,10 +315,17 @@ class ProfileService {
   async deleteProfile(id: string): Promise<void> {
     try {
       const url = `${import.meta.env.VITE_API_BASE_URL}/api/profiles/${id}`;
-      
-      await this.apiService.callApi(url, {
+
+      const response = await fetch(url, {
         method: 'DELETE',
+        headers: {
+          'Content-Type': 'application/json',
+        },
       });
+
+      if (!response.ok) {
+        throw new Error('Failed to delete profile');
+      }
     } catch (error) {
       console.error('Failed to delete profile:', error);
       throw error;
@@ -276,12 +333,17 @@ class ProfileService {
   }
 
   // Image upload functionality
-  async uploadImage(file: File, options?: ImageUploadOptions): Promise<ImageUploadResult> {
+  async uploadImage(
+    file: File,
+    options?: ImageUploadOptions
+  ): Promise<ImageUploadResult> {
     return new Promise((resolve, reject) => {
       // Validate file size
       const maxSize = options?.maxSize || 5 * 1024 * 1024; // 5MB default
       if (file.size > maxSize) {
-        reject(new Error(`File size must be less than ${maxSize / 1024 / 1024}MB`));
+        reject(
+          new Error(`File size must be less than ${maxSize / 1024 / 1024}MB`)
+        );
         return;
       }
 
@@ -320,12 +382,17 @@ class ProfileService {
         ctx?.drawImage(img, 0, 0, newWidth, newHeight);
 
         canvas.toBlob(
-          (blob) => {
+          blob => {
             if (blob) {
-              // Mock upload - in real implementation, upload to cloud storage
+              const imageFile = new File(
+                [blob],
+                file.name,
+                {type: blob.type}
+              );
               const url = URL.createObjectURL(blob);
               resolve({
                 url,
+                imageFile,
                 thumbnailUrl: url, // In real implementation, generate thumbnail
                 width: newWidth,
                 height: newHeight,

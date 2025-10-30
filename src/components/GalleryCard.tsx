@@ -117,20 +117,8 @@ export const GalleryCard: React.FC<GalleryCardProps> = ({
     });
   };
 
-  const getAspectRatio = () => {
-    if (imageDimensions) {
-      return imageDimensions.height / imageDimensions.width;
-    }
-    // Fallback to template aspect ratio or square
-    if (item.templateId.aspectRatio) {
-      return item.templateId.aspectRatio.height / item.templateId.aspectRatio.width;
-    }
-    return 1; // Default to square
-  };
-
   // Completed Card with Image
   if (item.status === 'completed' && item.result?.imageUrl) {
-    const aspectRatio = getAspectRatio();
     
     return (
       <div 

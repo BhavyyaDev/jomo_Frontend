@@ -4,7 +4,7 @@ const TOKEN_KEY = 'auth0_access_token';
 const EXPIRY_KEY = 'auth0_token_expiry';
 
 // Store token and expiry (in ms)
-export function cacheToken(token, expiresInSeconds) {
+export function cacheToken(token: string, expiresInSeconds: number) {
   const expiresAt = Date.now() + expiresInSeconds * 1000; // expiresIn from Auth0 is in seconds
   localStorage.setItem(TOKEN_KEY, token);
   localStorage.setItem(EXPIRY_KEY, expiresAt.toString());

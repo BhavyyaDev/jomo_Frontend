@@ -6,7 +6,7 @@ import { PageLoader } from '../components/PageLoader';
 import { ThemeToggle } from '../components/ThemeToggle';
 
 export const CallbackPage: React.FC = () => {
-  const { isAuthenticated, getAccessTokenSilently, error, user } = useAuth0();
+  const { isAuthenticated, getAccessTokenSilently, error } = useAuth0();
 
   const navigate = useNavigate();
 

@@ -2,28 +2,25 @@ import { useAuth0 } from '@auth0/auth0-react';
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useRecoilValue } from 'recoil';
-import { 
-  TrendingUp, 
-  Users, 
-  Image, 
-  Zap, 
+import {
+  TrendingUp,
+  Users,
+  Image,
+  Zap,
   CreditCard,
-  Target,
-  Crown
+  Target
 } from 'lucide-react';
 import { Layout } from '../components/layout';
 import { AnalyticsCard } from '../components/dashboard/AnalyticsCard';
 import { UsageChart } from '../components/dashboard/UsageChart';
 import { ActivityFeed } from '../components/dashboard/ActivityFeed';
 import DashboardCreativeCard from '../components/dashboard/QuickActionsWidget';
-import { 
-  creditBalanceState, 
-  generationJobsState, 
-  businessProfilesState,
-  subscriptionState 
+import {
+  creditBalanceState,
+  generationJobsState,
+  businessProfilesState
 } from '../state/atoms';
 import { Button } from '../components/ui/Button';
-import { Card, CardHeader, CardTitle, CardContent } from '../components/ui/Card';
 import SubscriptionCard from '../components/dashboard/SubscriptionCardDemo';
 
 export const DashboardPage: React.FC = () => {
@@ -32,7 +29,6 @@ export const DashboardPage: React.FC = () => {
   const creditBalance = useRecoilValue(creditBalanceState);
   const generationJobs = useRecoilValue(generationJobsState);
   const profiles = useRecoilValue(businessProfilesState);
-  const subscription = useRecoilValue(subscriptionState);
 
   if (!user) {
     return null;
@@ -40,7 +36,6 @@ export const DashboardPage: React.FC = () => {
 
   // Calculate analytics
   const completedJobs = generationJobs.filter(job => job.status === 'completed');
-  const totalCreditsUsed = generationJobs.reduce((sum, job) => sum + job.creditsUsed, 0);
   const successRate = generationJobs.length > 0 ? (completedJobs.length / generationJobs.length) * 100 : 0;
 
   // Mock usage data for charts
@@ -92,16 +87,14 @@ export const DashboardPage: React.FC = () => {
 
   const handleCreatePoster = () => navigate('/templates');
   const handleBrowseTemplates = () => navigate('/templates');
-  const handleManageProfiles = () => navigate('/profiles');
-  const handleViewAnalytics = () => navigate('/analytics');
 
   return (
     <Layout showBreadcrumbs={false}>
       <div className="space-y-6">
 
-        <DashboardCreativeCard/>
+        <DashboardCreativeCard />
         {/* Welcome Header */}
-        <div className="bg-gradient-to-r border-2 border-red-500 hidden from-primary/5 via-primary/10 to-primary/5 rounded-2xl p-6 border border-primary/20">
+        <div className="bg-gradient-to-r border-red-500 hidden from-primary/5 via-primary/10 to-primary/5 rounded-2xl p-6 border border-primary/20">
           <div className="flex  flex-col sm:flex-row items-start sm:items-center justify-between space-y-4 sm:space-y-0">
             <div className="flex items-center space-x-4">
               {user.picture && (
@@ -170,20 +163,20 @@ export const DashboardPage: React.FC = () => {
           <div className="lg:col-span-2 space-y-6">
             {/* Usage Charts */}
             <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
-              <UsageChart 
-                data={usageData} 
-                title="Credits Usage" 
+              <UsageChart
+                data={usageData}
+                title="Credits Usage"
                 type="credits"
               />
-              <UsageChart 
-                data={usageData} 
-                title="Generations" 
+              <UsageChart
+                data={usageData}
+                title="Generations"
                 type="generations"
               />
             </div>
 
             {/* Activity Feed */}
-            <ActivityFeed 
+            <ActivityFeed
               activities={activities}
               title="Recent Activity"
               maxItems={5}
@@ -192,7 +185,7 @@ export const DashboardPage: React.FC = () => {
 
           {/* Right Column - Sidebar */}
           <div className="lg:col-span-1">
-            <SubscriptionCard/>
+            <SubscriptionCard />
           </div>
         </div>
 
@@ -213,14 +206,14 @@ export const DashboardPage: React.FC = () => {
               </div>
             </div>
             <div className="flex items-center space-x-3">
-              <Button 
-                variant="outline" 
+              <Button
+                variant="outline"
                 onClick={() => navigate('/help')}
                 className="border-primary/20 hover:bg-primary/5"
               >
                 Get Help
               </Button>
-              <Button 
+              <Button
                 onClick={handleBrowseTemplates}
                 className="bg-primary hover:bg-primary/90"
               >

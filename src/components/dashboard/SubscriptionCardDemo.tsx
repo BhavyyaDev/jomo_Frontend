@@ -1,26 +1,25 @@
-import React from 'react';
 import { Crown, Calendar } from 'lucide-react';
 
 // Mock Card Components
-const Card = ({ children, className = "" }) => (
+const Card = ({ children, className = "" }: { children: React.ReactNode; className?: string }) => (
   <div className={`rounded-xl border bg-card text-card-foreground shadow-sm ${className}`}>
     {children}
   </div>
 );
 
-const CardHeader = ({ children, className = "" }) => (
+const CardHeader = ({ children, className = "" }: { children: React.ReactNode; className?: string }) => (
   <div className={`flex flex-col space-y-1.5 p-6 ${className}`}>
     {children}
   </div>
 );
 
-const CardTitle = ({ children, className = "" }) => (
+const CardTitle = ({ children, className = "" }: { children: React.ReactNode; className?: string }) => (
   <h3 className={`text-2xl font-semibold leading-none tracking-tight ${className}`}>
     {children}
   </h3>
 );
 
-const CardContent = ({ children, className = "" }) => (
+const CardContent = ({ children, className = "" }: { children: React.ReactNode; className?: string }) => (
   <div className={`p-6 pt-0 ${className}`}>
     {children}
   </div>
@@ -54,7 +53,7 @@ const SubscriptionCard = () => {
         <div className="bg-gradient-to-r from-teal-50/80 via-teal-50/60 to-teal-50/40 dark:from-teal-950/60 dark:via-teal-900/40 dark:to-teal-950/20 rounded-lg p-4 border border-teal-200/40 dark:border-teal-800/40 relative overflow-hidden">
           {/* Subtle animated background */}
           <div className="absolute inset-0 bg-gradient-to-r from-transparent via-teal-100/30 dark:via-teal-800/30 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-          
+
           <div className="relative z-10">
             <div className="flex items-center justify-between mb-3">
               <span className="text-sm font-medium text-slate-900 dark:text-white capitalize flex items-center gap-2">
@@ -65,19 +64,19 @@ const SubscriptionCard = () => {
                 {subscription.status}
               </span>
             </div>
-            
+
             <div className="text-2xl font-bold text-teal-600 dark:text-teal-400 mb-1 flex items-baseline gap-1">
-              {subscription.creditsPerMonth} 
+              {subscription.creditsPerMonth}
               <span className="text-sm text-slate-600 dark:text-slate-400 font-normal">Credits</span>
             </div>
-            
+
             <div className="flex items-center justify-between text-xs text-slate-600 dark:text-slate-400">
               <span>Per month</span>
               <span className="flex items-center gap-1">
                 <Calendar className="w-3 h-3" />
-                Renews {new Date(subscription.currentPeriodEnd).toLocaleDateString('en-US', { 
-                  month: 'short', 
-                  day: 'numeric' 
+                Renews {new Date(subscription.currentPeriodEnd).toLocaleDateString('en-US', {
+                  month: 'short',
+                  day: 'numeric'
                 })}
               </span>
             </div>
@@ -93,10 +92,10 @@ const SubscriptionCard = () => {
             </span>
           </div>
           <div className="w-full bg-slate-200 dark:bg-slate-800 rounded-full h-2 overflow-hidden">
-            <div 
+            <div
               className="h-full bg-gradient-to-r from-teal-500 to-teal-600 dark:from-teal-400 dark:to-teal-500 transition-all duration-300 ease-out"
-              style={{ 
-                width: `${(subscription.creditsUsed / subscription.creditsPerMonth) * 100}%` 
+              style={{
+                width: `${(subscription.creditsUsed / subscription.creditsPerMonth) * 100}%`
               }}
             />
           </div>

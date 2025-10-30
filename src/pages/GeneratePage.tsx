@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useRecoilValue } from 'recoil';
-import { businessProfilesState, generationJobsState } from '../state/atoms';
+import { businessProfilesState } from '../state/atoms';
 import { activeGenerationJobsSelector, completedGenerationJobsSelector } from '../state/selectors';
 import { Layout } from '../components/layout';
 import { Button } from '../components/ui/Button';

@@ -16,7 +16,6 @@ interface EmbeddedTemplateSelectorProps {
 export const EmbeddedTemplateSelector: React.FC<EmbeddedTemplateSelectorProps> = ({
   selectedTemplateId,
   onSelect,
-  profileId
 }) => {
   const [templates, setTemplates] = useState<Template[]>([]);
   const [loading, setLoading] = useState(true);
@@ -30,7 +29,6 @@ export const EmbeddedTemplateSelector: React.FC<EmbeddedTemplateSelectorProps> =
 
   const categories = templateService.getCategories();
   const businessTypes = templateService.getBusinessTypes().slice(0, 8);
-  const colors = templateService.getColors().slice(0, 8);
 
   const observer = useRef<IntersectionObserver>();
   const lastTemplateElementRef = useCallback((node: HTMLDivElement) => {

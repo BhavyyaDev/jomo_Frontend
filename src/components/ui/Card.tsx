@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 export interface CardProps extends React.HTMLAttributes<HTMLDivElement> {
   variant?: 'default' | 'outlined' | 'elevated';
   padding?: 'none' | 'sm' | 'md' | 'lg';
+  isSelected?: boolean;
   children: ReactNode;
 }
 
@@ -12,6 +13,7 @@ const Card = forwardRef<HTMLDivElement, CardProps>(
     {
       variant = 'default',
       padding = 'md',
+      isSelected = false,
       className = '',
       children,
       ...props
@@ -22,6 +24,10 @@ const Card = forwardRef<HTMLDivElement, CardProps>(
       'rounded-lg bg-card text-card-foreground',
       'transition-all duration-200',
     ];
+
+    const highlightClasses = isSelected
+      ? 'ring-2 ring-primary ring-offset-2 ring-offset-background'
+      : '';
 
     const variantClasses = {
       default: 'border border-border',
@@ -38,6 +44,7 @@ const Card = forwardRef<HTMLDivElement, CardProps>(
 
     const classes = [
       ...baseClasses,
+      highlightClasses,
       variantClasses[variant],
       paddingClasses[padding],
       className,
