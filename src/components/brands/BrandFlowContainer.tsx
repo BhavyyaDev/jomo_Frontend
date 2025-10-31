@@ -14,6 +14,20 @@ import {
 import { saveDraft, loadDraft, clearDraft } from '../../utils/brandDraft';
 import { brandService } from '../../services/brandService';
 import { toast } from 'sonner';
+import { StepLayout } from './StepLayout';
+import { 
+    Step0_Welcome, 
+    Step1_NicheSelection, 
+    Step2_BusinessName, 
+    Step3_Tagline, 
+    Step4_Description 
+} from './steps';
+import { 
+    Sparkles, 
+    Briefcase, 
+    MessageSquare, 
+    FileText 
+} from 'lucide-react';
 
 interface BrandFlowContainerProps {
     mode: 'create' | 'edit';
@@ -344,6 +358,154 @@ const BrandFlowContainer: React.FC<BrandFlowContainerProps> = ({ mode }) => {
         }
     }, [formData, originalData, mode]);
 
+    // Render step function
+    const renderStep = () => {
+        // Determine if we can proceed based on validation
+        const errors = validateStep(currentStep, formData);
+        const canProceed = Object.keys(errors).length === 0;
+
+        // Step 0: Welcome (no StepLayout wrapper)
+        if (currentStep === 0) {
+            return (
+                <div className="min-h-screen bg-background flex items-center justify-center px-4 py-8">
+                    <Step0_Welcome onNext={handleNext} />
+                </div>
+            );
+        }
+
+        // Step 1: Niche Selection
+        if (currentStep === 1) {
+            return (
+                <StepLayout
+                    icon={<Briefcase className="w-8 h-8 text-primary" />}
+                    title="Select Your Niche"
+                    description="Choose the industry that best describes your business"
+                    currentStep={currentStep}
+                    totalSteps={13}
+                    onBack={handleBack}
+                    onNext={handleNext}
+                    canProceed={canProceed}
+                    allowJump={mode === 'edit'}
+                    onStepClick={mode === 'edit' ? navigateToStep : undefined}
+                >
+                    <Step1_NicheSelection
+                        value={formData.niche}
+                        onChange={(niche) => setFormData({ ...formData, niche })}
+                        onNext={handleNext}
+                    />
+                </StepLayout>
+            );
+        }
+
+        // Step 2: Business Name
+        if (currentStep === 2) {
+            return (
+                <StepLayout
+                    icon={<Sparkles className="w-8 h-8 text-primary" />}
+                    title="Business Name"
+                    description="What's your business called?"
+                    currentStep={currentStep}
+                    totalSteps={13}
+                    onBack={handleBack}
+                    onNext={handleNext}
+                    canProceed={canProceed}
+                    allowJump={mode === 'edit'}
+                    onStepClick={mode === 'edit' ? navigateToStep : undefined}
+                >
+                    <Step2_BusinessName
+                        value={formData.businessName}
+                        onChange={(businessName) => setFormData({ ...formData, businessName })}
+                        niche={formData.niche}
+                        error={validationErrors.businessName}
+                    />
+                </StepLayout>
+            );
+        }
+
+        // Step 3: Tagline
+        if (currentStep === 3) {
+            return (
+                <StepLayout
+                    icon={<MessageSquare className="w-8 h-8 text-primary" />}
+                    title="Tagline"
+                    description="Create a memorable tagline"
+                    currentStep={currentStep}
+                    totalSteps={13}
+                    onBack={handleBack}
+                    onNext={handleNext}
+                    canProceed={canProceed}
+                    allowJump={mode === 'edit'}
+                    onStepClick={mode === 'edit' ? navigateToStep : undefined}
+                >
+                    <Step3_Tagline
+                        value={formData.tagline}
+                        onChange={(tagline) => setFormData({ ...formData, tagline })}
+                        niche={formData.niche}
+                        businessName={formData.businessName}
+                        error={validationErrors.tagline}
+                    />
+                </StepLayout>
+            );
+        }
+
+        // Step 4: Description
+        if (currentStep === 4) {
+            return (
+                <StepLayout
+                    icon={<FileText className="w-8 h-8 text-primary" />}
+                    title="Description"
+                    description="Tell us about your business"
+                    currentStep={currentStep}
+                    totalSteps={13}
+                    onBack={handleBack}
+                    onNext={handleNext}
+                    canProceed={canProceed}
+                    allowJump={mode === 'edit'}
+                    onStepClick={mode === 'edit' ? navigateToStep : undefined}
+                >
+                    <Step4_Description
+                        value={formData.description}
+                        onChange={(description) => setFormData({ ...formData, description })}
+                        error={validationErrors.description}
+                    />
+                </StepLayout>
+            );
+        }
+
+        // Placeholder for remaining steps
+        return (
+            <div className="min-h-screen bg-background px-4 py-8">
+                <div className="max-w-4xl mx-auto">
+                    <div className="text-center mb-8">
+                        <h1 className="text-3xl font-bold mb-2">Step {currentStep}</h1>
+                        <p className="text-muted-foreground">This step is not yet implemented</p>
+                    </div>
+                    <div className="bg-muted/30 border border-border rounded-lg p-8 mb-8">
+                        <p className="text-center text-muted-foreground">
+                            Step {currentStep} component will be implemented in future tasks
+                        </p>
+                    </div>
+                    <div className="flex justify-between items-center">
+                        <button
+                            onClick={handleBack}
+                            disabled={currentStep === 0}
+                            className="px-6 py-2 bg-secondary text-secondary-foreground rounded-md hover:bg-secondary/80 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                        >
+                            Back
+                        </button>
+                        <button
+                            onClick={handleNext}
+                            disabled={currentStep >= 12}
+                            className="px-6 py-2 bg-primary text-primary-foreground rounded-md hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                        >
+                            Next
+                        </button>
+                    </div>
+                </div>
+            </div>
+        );
+    };
+
     return (
         <div className="min-h-screen bg-background">
             {/* Resume Draft Dialog */}
@@ -396,104 +558,17 @@ const BrandFlowContainer: React.FC<BrandFlowContainerProps> = ({ mode }) => {
                     </div>
                 </div>
             ) : (
-                <div className="max-w-4xl mx-auto px-4 py-8">
-                    <div className="text-center mb-8">
-                        <h1 className="text-3xl font-bold mb-2">
-                            {currentStep === 0 && 'Welcome'}
-                            {currentStep === 1 && 'Select Your Niche'}
-                            {currentStep === 2 && 'Business Name'}
-                            {currentStep === 3 && 'Tagline'}
-                            {currentStep === 4 && 'Description'}
-                            {currentStep === 5 && 'Logo Choice'}
-                            {currentStep === 6 && 'Logo Upload/Generate'}
-                            {currentStep === 7 && 'Color Palette Choice'}
-                            {currentStep === 8 && 'Color Palette'}
-                            {currentStep === 9 && 'Font Selection'}
-                            {currentStep === 10 && 'Products & Services'}
-                            {currentStep === 11 && 'Address (Optional)'}
-                            {currentStep === 12 && 'Preview & Submit'}
-                        </h1>
-                        <p className="text-muted-foreground">
-                            {currentStep === 0 && 'Let\'s create your brand profile in just a few steps'}
-                            {currentStep === 1 && 'Choose the industry that best describes your business'}
-                            {currentStep === 2 && 'What\'s your business called?'}
-                            {currentStep === 3 && 'Create a memorable tagline'}
-                            {currentStep === 4 && 'Tell us about your business'}
-                            {currentStep === 5 && 'Upload your logo or generate one with AI'}
-                            {currentStep === 6 && 'Upload or generate your brand logo'}
-                            {currentStep === 7 && 'Choose how to set your brand colors'}
-                            {currentStep === 8 && 'Select or customize your color palette'}
-                            {currentStep === 9 && 'Choose fonts for your brand'}
-                            {currentStep === 10 && 'Add your products and services'}
-                            {currentStep === 11 && 'Add your business address (optional)'}
-                            {currentStep === 12 && 'Review and create your brand profile'}
-                        </p>
-                    </div>
-
-                    {/* Step content placeholder */}
-                    <div className="bg-muted/30 border border-border rounded-lg p-8 mb-8">
-                        <p className="text-center text-muted-foreground mb-4">
-                            Step {currentStep} component will be rendered here
-                        </p>
-
-                        {/* Debug info */}
-                        <div className="space-y-2 text-sm">
-                            <p className="font-mono">Mode: {mode}</p>
-                            <p className="font-mono">Current Step: {currentStep}</p>
-                            <p className="font-mono">Brand ID: {brandId || 'N/A'}</p>
-                            <p className="font-mono">Is Dirty: {isDirty ? 'Yes' : 'No'}</p>
-                            <p className="font-mono">Is Loading: {isLoading ? 'Yes' : 'No'}</p>
-                            <p className="font-mono">Is Saving: {isSaving ? 'Yes' : 'No'}</p>
-                            {Object.keys(validationErrors).length > 0 && (
-                                <div className="mt-4 p-3 bg-destructive/10 border border-destructive rounded">
-                                    <p className="font-semibold text-destructive mb-2">Validation Errors:</p>
-                                    {Object.entries(validationErrors).map(([key, value]) => (
-                                        <p key={key} className="text-destructive text-xs">
-                                            {key}: {value}
-                                        </p>
-                                    ))}
-                                </div>
-                            )}
-                        </div>
-                    </div>
-
-                    {/* Navigation */}
-                    <div className="flex justify-between items-center">
-                        <button
-                            onClick={handleBack}
-                            disabled={currentStep === 0}
-                            className="px-6 py-2 bg-secondary text-secondary-foreground rounded-md hover:bg-secondary/80 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-                        >
-                            Back
-                        </button>
-
-                        <div className="flex gap-3">
-                            {currentStep === 11 && (
-                                <button
-                                    onClick={handleSkip}
-                                    className="px-6 py-2 bg-muted text-muted-foreground rounded-md hover:bg-muted/80 transition-colors"
-                                >
-                                    Skip
-                                </button>
-                            )}
-                            <button
-                                onClick={handleNext}
-                                disabled={currentStep >= 12 || isLoading}
-                                className="px-6 py-2 bg-primary text-primary-foreground rounded-md hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-                            >
-                                {currentStep === 12 ? 'Create Brand' : 'Next'}
-                            </button>
-                        </div>
-                    </div>
-
+                <>
+                    {renderStep()}
+                    
                     {/* Auto-save indicator */}
                     {isSaving && (
-                        <div className="fixed bottom-4 right-4 bg-background border border-border rounded-lg shadow-lg px-4 py-2 flex items-center gap-2">
+                        <div className="fixed bottom-4 right-4 bg-background border border-border rounded-lg shadow-lg px-4 py-2 flex items-center gap-2 z-50">
                             <div className="w-2 h-2 bg-primary rounded-full animate-pulse" />
                             <span className="text-sm text-muted-foreground">Saving draft...</span>
                         </div>
                     )}
-                </div>
+                </>
             )}
         </div>
     );
