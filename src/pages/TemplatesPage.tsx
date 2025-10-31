@@ -252,7 +252,7 @@ export const TemplatesPage: React.FC = () => {
         <div className='mx-auto max-w-7xl px-1 sm:px-4 md:px-3 lg:px-8'>
           {/* Compact Search Bar */}
           <div className='py-1 sm:py-4 md:py-3'>
-            <div className='flex items-center gap-2 sm:gap-4'>
+            <div className='flex items-center justify-between gap-2 sm:gap-4'>
               {/* Search Bar */}
               <div className='max-w-2xl flex-1'>
                 <TemplateSearch
