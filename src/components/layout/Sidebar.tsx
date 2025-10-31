@@ -11,7 +11,8 @@ import {
   ChevronLeft,
   ChevronRight,
   LogOut,
-  DollarSign
+  DollarSign,
+  Palette
 } from 'lucide-react';
 import { Button } from '../ui';
 import { creditBalanceState, subscriptionState } from '../../state/atoms';
@@ -35,6 +36,7 @@ interface NavItem {
 const navigation: NavItem[] = [
   // { name: 'Dashboard', href: '/dashboard', icon: Home },
   { name: 'Profiles', href: '/profiles', icon: User },
+  { name: 'Brands', href: '/brands', icon: Palette, badge: 'New' },
   { name: 'Generate', href: '/templates', icon: Zap },
   // { name: 'Generate', href: '/generate', icon: Zap, badge: 'New' },
   { name: 'Gallery', href: '/gallery', icon: Images },
@@ -148,7 +150,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose, profile: _pro
         <nav className="flex-1 px-4 py-2 space-y-1  overflow-y-auto">
           <div className="space-y-1 ">
             {filteredNavigation.map((item) => {
-              const isActive = location.pathname === item.href;
+              const isActive = location.pathname === item.href || location.pathname.startsWith(item.href + '/');
               const Icon = item.icon;
 
               return (

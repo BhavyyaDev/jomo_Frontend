@@ -14,6 +14,9 @@ import {
   GalleryPage,
   SubscriptionPage,
   AdminPage,
+  BrandsPage,
+  BrandFlowPage,
+  BrandViewPage,
 } from './pages';
 import { AdminGuard } from './components/AdminGuard';
 import LoadingStatesDemo from './components/examples/LoadingStatesDemo';
@@ -64,6 +67,32 @@ export const App: React.FC = () => {
           element={<AuthenticationGuard component={SubscriptionPage} />}
         />
         <Route path='/admin' element={<AdminGuard component={AdminPage} />} />
+
+        {/* Brand routes */}
+        <Route
+          path='/brands'
+          element={<AuthenticationGuard component={BrandsPage} />}
+        />
+        <Route
+          path='/brands/new'
+          element={<AuthenticationGuard component={BrandFlowPage} />}
+        />
+        <Route
+          path='/brands/new/:step'
+          element={<AuthenticationGuard component={BrandFlowPage} />}
+        />
+        <Route
+          path='/brands/:id'
+          element={<AuthenticationGuard component={BrandViewPage} />}
+        />
+        <Route
+          path='/brands/:id/edit'
+          element={<AuthenticationGuard component={BrandFlowPage} />}
+        />
+        <Route
+          path='/brands/:id/edit/:step'
+          element={<AuthenticationGuard component={BrandFlowPage} />}
+        />
 
         {/* Default redirect - redirect to login if not authenticated, otherwise to dashboard */}
         <Route
