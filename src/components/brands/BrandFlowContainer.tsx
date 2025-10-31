@@ -22,14 +22,17 @@ import {
     Step3_Tagline, 
     Step4_Description,
     Step5_LogoChoice,
-    Step6_LogoUploadOrGenerate
+    Step6_LogoUploadOrGenerate,
+    Step7_ColorPaletteChoice,
+    Step8_ColorPalette
 } from './steps';
 import { 
     Sparkles, 
     Briefcase, 
     MessageSquare, 
     FileText,
-    Image as ImageIcon
+    Image as ImageIcon,
+    Palette
 } from 'lucide-react';
 
 interface BrandFlowContainerProps {
@@ -526,6 +529,66 @@ const BrandFlowContainer: React.FC<BrandFlowContainerProps> = ({ mode }) => {
                         niche={formData.niche}
                         onLogoChange={(logo) => setFormData({ ...formData, logo })}
                         onLogoStyleChange={(logoStyle) => setFormData({ ...formData, logoStyle })}
+                    />
+                </StepLayout>
+            );
+        }
+
+        // Step 7: Color Palette Choice
+        if (currentStep === 7) {
+            return (
+                <StepLayout
+                    icon={<Palette className="w-8 h-8 text-primary" />}
+                    title="Color Palette"
+                    description="How would you like to choose your brand colors?"
+                    currentStep={currentStep}
+                    totalSteps={13}
+                    onBack={handleBack}
+                    onNext={handleNext}
+                    canProceed={canProceed}
+                    allowJump={mode === 'edit'}
+                    onStepClick={mode === 'edit' ? navigateToStep : undefined}
+                >
+                    <Step7_ColorPaletteChoice
+                        value={formData.colorPaletteChoice}
+                        onChange={(colorPaletteChoice) => setFormData({ ...formData, colorPaletteChoice })}
+                        onNext={handleNext}
+                    />
+                </StepLayout>
+            );
+        }
+
+        // Step 8: Color Palette Selection
+        if (currentStep === 8) {
+            return (
+                <StepLayout
+                    icon={<Palette className="w-8 h-8 text-primary" />}
+                    title={formData.colorPaletteChoice === 'custom' ? 'Choose Your Colors' : 'Select Color Palette'}
+                    description={
+                        formData.colorPaletteChoice === 'custom'
+                            ? 'Pick your brand colors'
+                            : 'Choose from AI-suggested color palettes'
+                    }
+                    currentStep={currentStep}
+                    totalSteps={13}
+                    onBack={handleBack}
+                    onNext={handleNext}
+                    canProceed={canProceed}
+                    allowJump={mode === 'edit'}
+                    onStepClick={mode === 'edit' ? navigateToStep : undefined}
+                >
+                    <Step8_ColorPalette
+                        colorPaletteChoice={formData.colorPaletteChoice}
+                        colorPalette={formData.colorPalette}
+                        onChange={(colorPalette) => setFormData({ ...formData, colorPalette })}
+                        businessName={formData.businessName}
+                        tagline={formData.tagline}
+                        niche={formData.niche}
+                        errors={{
+                            primary: validationErrors.primary,
+                            secondary: validationErrors.secondary,
+                            accent: validationErrors.accent,
+                        }}
                     />
                 </StepLayout>
             );
