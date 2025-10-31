@@ -8,18 +8,14 @@ interface TemplateCardProps {
   onSelect: (template: Template) => void;
   onUseTemplate?: (template: Template) => void;
   className?: string;
+  isMobile: boolean;
   profileId: string; // Add profileId prop
 }
 
 type ButtonState = 'idle' | 'generating' | 'queued';
 
 export const TemplateCard: React.FC<TemplateCardProps> = memo(
-  ({
-    template,
-    onSelect,
-    onUseTemplate,
-    className = '',
-  }) => {
+  ({ template, onSelect, onUseTemplate, className = '', isMobile }) => {
     const [buttonState, setButtonState] = useState<ButtonState>('idle');
     const { generatePoster } = useGenerationService();
 
@@ -86,16 +82,9 @@ export const TemplateCard: React.FC<TemplateCardProps> = memo(
             description: 'Unable to submit your request. Please try again.',
             duration: 5000,
           });
-
         }
       },
-      [
-        template.id,
-        template,
-        buttonState,
-        generatePoster,
-        onUseTemplate,
-      ]
+      [template.id, template, buttonState, generatePoster, onUseTemplate]
     );
 
     const handleDownload = (e: React.MouseEvent) => {
@@ -174,7 +163,7 @@ export const TemplateCard: React.FC<TemplateCardProps> = memo(
 
     const getButtonStyles = () => {
       const baseStyles =
-        'w-full font-bold py-4 px-6 rounded-xl text-lg transition-all duration-300 shadow-xl flex items-center justify-center gap-3';
+        'w-full font-bold py-2 px-6 rounded-xl text-lg transition-all duration-300 shadow-xl flex items-center justify-center gap-3';
 
       switch (buttonState) {
         case 'generating':
@@ -189,7 +178,7 @@ export const TemplateCard: React.FC<TemplateCardProps> = memo(
     return (
       <div
         className={`group cursor-pointer transition-all duration-300 hover:scale-[1.02] ${className}`}
-        onClick={handleCardClick}
+        onClick={isMobile ? handleCardClick : undefined}
         data-testid='template-card'
       >
         {/* Template Image Container - Natural aspect ratio */}
@@ -197,14 +186,38 @@ export const TemplateCard: React.FC<TemplateCardProps> = memo(
           <img
             src={template.thumbnail}
             alt={template.name}
-            className='h-auto w-full object-cover transition-transform duration-500 group-hover:scale-110'
+            className='h-auto w-full object-cover transition-transform duration-500 md:group-hover:scale-110'
             loading='lazy'
           />
 
+          {/* Mobile Overlay */}
+          {/* <div className='md:hidden'>
+            <div className='absolute bottom-3 right-3'>
+              <button
+                onClick={handleFavorite}
+                className='flex h-8 w-8 items-center justify-center rounded-full bg-black/30 backdrop-blur-sm transition-all duration-200 hover:scale-110 hover:bg-black/50'
+              >
+                <svg
+                  className='h-4 w-4 text-white'
+                  fill='none'
+                  stroke='currentColor'
+                  viewBox='0 0 24 24'
+                >
+                  <path
+                    strokeLinecap='round'
+                    strokeLinejoin='round'
+                    strokeWidth={2}
+                    d='M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z'
+                  />
+                </svg>
+              </button>
+            </div>
+          </div> */}
+
           {/* Hover Overlay */}
-          <div className='absolute inset-0 bg-black/50 opacity-0 transition-opacity duration-300 group-hover:opacity-100'>
+          <div className='absolute inset-0 hidden bg-black/50 opacity-0 transition-opacity duration-300 md:block md:opacity-0 md:group-hover:opacity-100'>
             {/* Action Buttons - Top Right */}
-            <div className='absolute right-4 top-4 flex gap-2'>
+            {/* <div className='absolute right-4 top-4 flex gap-2'>
               <button
                 onClick={handleFavorite}
                 className='flex h-10 w-10 items-center justify-center rounded-full bg-white/90 shadow-lg transition-all duration-200 hover:scale-110 hover:bg-white'
@@ -224,29 +237,10 @@ export const TemplateCard: React.FC<TemplateCardProps> = memo(
                   />
                 </svg>
               </button>
-              <button
-                onClick={handleDownload}
-                className='flex h-10 w-10 items-center justify-center rounded-full bg-white/90 shadow-lg transition-all duration-200 hover:scale-110 hover:bg-white'
-                title='Download'
-              >
-                <svg
-                  className='h-5 w-5 text-gray-700'
-                  fill='none'
-                  stroke='currentColor'
-                  viewBox='0 0 24 24'
-                >
-                  <path
-                    strokeLinecap='round'
-                    strokeLinejoin='round'
-                    strokeWidth={2}
-                    d='M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z'
-                  />
-                </svg>
-              </button>
-            </div>
+            </div> */}
 
             {/* Enhanced Generate Button */}
-            <div className='absolute bottom-6 left-6 right-6'>
+            <div className='absolute bottom-4 left-6 right-6'>
               <button
                 onClick={handleUseTemplate}
                 disabled={buttonState !== 'idle'}
