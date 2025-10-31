@@ -179,7 +179,7 @@ const { callApi } = useApiService(); // Use your custom API service
 
           {/* Main content */}
           <main className="flex-1 overflow-auto">
-            <div className="px-4 py-6 lg:px-8 max-w-[1600px] mx-auto">
+            <div className="px-4 py-1 md:py-6 lg:px-8 max-w-[1600px] mx-auto">
               {children}
             </div>
           </main>

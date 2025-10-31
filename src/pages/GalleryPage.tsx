@@ -10,16 +10,73 @@ import {
   galleryFiltersState,
   galleryLoadingState,
   selectedGalleryItemState,
-  galleryStatusCountsState
+  galleryStatusCountsState,
 } from '../state/atoms';
-import { useGalleryService, type GalleryFilters, type GalleryItem } from '../hooks/useGalleryService';
+import {
+  useGalleryService,
+  type GalleryFilters,
+  type GalleryItem,
+} from '../hooks/useGalleryService';
+import Masonry from 'react-masonry-css';
+
+const breakpointColumnsObj: Record<string, number> = {
+  default: 3,
+  1024: 3,
+  768: 2,
+  500: 2,
+};
+
+interface GalleryMasonryGridProps {
+  items: GalleryItem[];
+  onSelect: (item: GalleryItem) => void;
+  onDelete: (id: string) => void;
+  onRetry: (id: string) => void;
+  lastItemRefCallback: (node: HTMLDivElement) => void;
+}
+
+export const GalleryMasonryGrid: React.FC<GalleryMasonryGridProps> = ({
+  items,
+  onSelect,
+  onDelete,
+  onRetry,
+  lastItemRefCallback,
+}) => {
+  return (
+    <Masonry
+      breakpointCols={breakpointColumnsObj}
+      // This applies the horizontal gap *between columns*
+      className={`flex w-auto gap-2`}
+      // This applies the vertical gap *between items in a column*
+      columnClassName='space-y-2'
+    >
+      {items.map((item, index) => (
+        <div
+          key={item._id}
+          className='overflow-hidden'
+          ref={index === items.length - 1 ? lastItemRefCallback : undefined}
+        >
+          <GalleryCard
+            item={item}
+            onSelect={() => onSelect(item)}
+            onDelete={() => onDelete(item._id)}
+            onRetry={() => onRetry(item._id)}
+          />
+        </div>
+      ))}
+    </Masonry>
+  );
+};
 
 export const GalleryPage: React.FC = () => {
   const [galleryItems, setGalleryItems] = useRecoilState(galleryItemsState);
   const [filters, setFilters] = useRecoilState(galleryFiltersState);
   const [loading, setLoading] = useRecoilState(galleryLoadingState);
-  const [selectedItem, setSelectedItem] = useRecoilState(selectedGalleryItemState);
-  const [statusCounts, setStatusCounts] = useRecoilState(galleryStatusCountsState);
+  const [selectedItem, setSelectedItem] = useRecoilState(
+    selectedGalleryItemState
+  );
+  const [statusCounts, setStatusCounts] = useRecoilState(
+    galleryStatusCountsState
+  );
 
   const [currentPage, setCurrentPage] = useState(1);
   const [hasMore, setHasMore] = useState(true);
@@ -31,40 +88,47 @@ export const GalleryPage: React.FC = () => {
   const galleryService = useGalleryService();
 
   // Auto-refresh for pending/processing items
-  const [autoRefresh, setAutoRefresh] = useState(true);
+  const [autoRefresh, setAutoRefresh] = useState(false);
   const autoRefreshInterval = useRef<NodeJS.Timeout>();
 
   // Load gallery items with improved single API call
-  const loadGalleryItems = useCallback(async (
-    page: number = 1, 
-    reset: boolean = false,
-    showLoading: boolean = true
-  ) => {
-    if (page === 1 && showLoading) {
-      setLoading(true);
-    } else if (page > 1) {
-      setLoadingMore(true);
-    }
-
-    try {
-      const response = await galleryService.getGalleryItems(filters, page, 12);
-
-      if (reset || page === 1) {
-        setGalleryItems(response.data);
-      } else {
-        setGalleryItems(prev => [...prev, ...response.data]);
+  const loadGalleryItems = useCallback(
+    async (
+      page: number = 1,
+      reset: boolean = false,
+      showLoading: boolean = true
+    ) => {
+      if (page === 1 && showLoading) {
+        setLoading(true);
+      } else if (page > 1) {
+        setLoadingMore(true);
       }
 
-      setHasMore(response.hasMore);
-      setCurrentPage(page);
-      setStatusCounts(response.statusCounts); // Update status counts from single API call
-    } catch (error) {
-      console.error('Error loading gallery items:', error);
-    } finally {
-      setLoading(false);
-      setLoadingMore(false);
-    }
-  }, [filters, setGalleryItems, setLoading, setStatusCounts, galleryService]);
+      try {
+        const response = await galleryService.getGalleryItems(
+          filters,
+          page,
+          12
+        );
+
+        if (reset || page === 1) {
+          setGalleryItems(response.data);
+        } else {
+          setGalleryItems(prev => [...prev, ...response.data]);
+        }
+
+        setHasMore(response.hasMore);
+        setCurrentPage(page);
+        setStatusCounts(response.statusCounts); // Update status counts from single API call
+      } catch (error) {
+        console.error('Error loading gallery items:', error);
+      } finally {
+        setLoading(false);
+        setLoadingMore(false);
+      }
+    },
+    [filters, setGalleryItems, setLoading, setStatusCounts, galleryService]
+  );
 
   // Initial load and filter changes
   useEffect(() => {
@@ -73,7 +137,10 @@ export const GalleryPage: React.FC = () => {
 
   // Auto-refresh for pending/processing items
   useEffect(() => {
-    if (autoRefresh && (statusCounts.pending > 0 || statusCounts.processing > 0)) {
+    if (
+      autoRefresh &&
+      (statusCounts.pending > 0 || statusCounts.processing > 0)
+    ) {
       autoRefreshInterval.current = setInterval(() => {
         loadGalleryItems(1, true, false);
       }, 5000); // Refresh every 5 seconds
@@ -88,21 +155,29 @@ export const GalleryPage: React.FC = () => {
         clearInterval(autoRefreshInterval.current);
       }
     };
-  }, [autoRefresh, statusCounts.pending, statusCounts.processing, loadGalleryItems]);
+  }, [
+    autoRefresh,
+    statusCounts.pending,
+    statusCounts.processing,
+    loadGalleryItems,
+  ]);
 
   // Infinite scroll observer
-  const lastItemElementRefCallback = useCallback((node: HTMLDivElement) => {
-    if (loading || loadingMore) return;
-    if (observerRef.current) observerRef.current.disconnect();
+  const lastItemElementRefCallback = useCallback(
+    (node: HTMLDivElement) => {
+      if (loading || loadingMore) return;
+      if (observerRef.current) observerRef.current.disconnect();
 
-    observerRef.current = new IntersectionObserver(entries => {
-      if (entries[0].isIntersecting && hasMore) {
-        loadGalleryItems(currentPage + 1, false);
-      }
-    });
+      observerRef.current = new IntersectionObserver(entries => {
+        if (entries[0].isIntersecting && hasMore) {
+          loadGalleryItems(currentPage + 1, false);
+        }
+      });
 
-    if (node) observerRef.current.observe(node);
-  }, [loading, loadingMore, hasMore, currentPage, loadGalleryItems]);
+      if (node) observerRef.current.observe(node);
+    },
+    [loading, loadingMore, hasMore, currentPage, loadGalleryItems]
+  );
 
   const handleFiltersChange = (newFilters: GalleryFilters) => {
     setFilters(newFilters);
@@ -165,133 +240,155 @@ export const GalleryPage: React.FC = () => {
       pending: 'Pending',
       processing: 'Processing',
       completed: 'Completed',
-      failed: 'Failed'
+      failed: 'Failed',
     };
-    return count > 0 ? `${labels[status as keyof typeof labels]} (${count})` : labels[status as keyof typeof labels];
+    return count > 0
+      ? `${labels[status as keyof typeof labels]} (${count})`
+      : labels[status as keyof typeof labels];
   };
 
   return (
     <Layout>
       {/* Compact Header */}
-      <div className="bg-white dark:bg-teal-950 border-b border-gray-200 dark:border-gray-700 sticky top-0 z-10">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="py-4">
+      <div className='sticky -top-2 z-10 border-b border-gray-200 bg-white dark:border-gray-700 dark:bg-teal-950'>
+        <div className='mx-auto max-w-7xl px-4 sm:px-6 lg:px-8'>
+          <div className='py-4'>
             {/* Title Row */}
-            <div className="flex items-center justify-between mb-4">
+            <div className='mb-4 flex justify-between'>
               <div>
-                <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Gallery</h1>
-                <p className="text-sm text-gray-500 dark:text-gray-400">
-                  {statusCounts.total > 0 && `${galleryItems.length} of ${statusCounts.total} items`}
+                <h1 className='text-2xl font-bold text-gray-900 dark:text-white'>
+                  Gallery
+                </h1>
+                <p className='hidden text-sm text-gray-500 dark:text-gray-400 md:block'>
+                  {statusCounts.total > 0 &&
+                    `${galleryItems.length} of ${statusCounts.total} items`}
                 </p>
               </div>
-              
+
               {/* Controls */}
-              <div className="flex items-center gap-3">
-                <label className="flex items-center gap-2 text-sm">
+              <div className='flex gap-2'>
+                <label className='flex items-center gap-2 text-sm'>
                   <input
-                    type="checkbox"
+                    type='checkbox'
                     checked={autoRefresh}
-                    onChange={(e) => setAutoRefresh(e.target.checked)}
-                    className="rounded border-gray-300"
+                    onChange={e => setAutoRefresh(e.target.checked)}
+                    className='rounded border-gray-300'
                   />
-                  <span className="text-gray-600 dark:text-gray-400">Auto-refresh</span>
+                  <span className='text-xs text-gray-600 dark:text-gray-400'>
+                    Auto-refresh
+                  </span>
                 </label>
-                
+
                 <button
                   onClick={handleRefresh}
                   disabled={refreshing}
-                  className="flex items-center gap-2 px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors disabled:opacity-50"
+                  className='flex items-center gap-2 rounded-lg border border-gray-300 px-3 py-2 text-sm transition-colors hover:bg-gray-50 disabled:opacity-50 dark:border-gray-600 dark:hover:bg-gray-800'
                 >
-                  <svg 
-                    className={`w-4 h-4 ${refreshing ? 'animate-spin' : ''}`} 
-                    fill="none" 
-                    stroke="currentColor" 
-                    viewBox="0 0 24 24"
+                  <svg
+                    className={`h-4 w-4 ${refreshing ? 'animate-spin' : ''}`}
+                    fill='none'
+                    stroke='currentColor'
+                    viewBox='0 0 24 24'
                   >
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                    <path
+                      strokeLinecap='round'
+                      strokeLinejoin='round'
+                      strokeWidth={2}
+                      d='M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15'
+                    />
                   </svg>
-                  Refresh
+                  <span className='hidden md:block'>Refresh</span>
                 </button>
               </div>
             </div>
 
             {/* Filters and Sort Row */}
-            <div className="flex items-center justify-between">
+            <div className='flex items-center justify-between'>
               {/* Status Filter Pills */}
-              <div className="flex flex-wrap gap-2">
+              <div className='flex flex-wrap gap-2'>
                 <button
-                  onClick={() => handleFiltersChange({ ...filters, status: undefined })}
-                  className={`px-3 py-1.5 text-sm rounded-full transition-all ${
+                  onClick={() =>
+                    handleFiltersChange({ ...filters, status: undefined })
+                  }
+                  className={`rounded-full px-3 py-1.5 text-sm transition-all ${
                     !filters.status
                       ? 'bg-teal-500 text-white'
-                      : 'bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-700'
+                      : 'bg-gray-100 text-gray-600 hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-400 dark:hover:bg-gray-700'
                   }`}
                 >
                   {getStatusFilterLabel('all', statusCounts.total)}
                 </button>
-                
-                <button
-                  onClick={() => handleFiltersChange({ ...filters, status: 'completed' })}
-                  className={`px-3 py-1.5 text-sm rounded-full transition-all ${
+
+                {/* <button
+                  onClick={() =>
+                    handleFiltersChange({ ...filters, status: 'completed' })
+                  }
+                  className={`rounded-full px-3 py-1.5 text-sm transition-all ${
                     filters.status === 'completed'
                       ? 'bg-green-500 text-white'
-                      : 'bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 hover:bg-green-100 dark:hover:bg-green-900/20'
+                      : 'bg-gray-100 text-gray-600 hover:bg-green-100 dark:bg-gray-800 dark:text-gray-400 dark:hover:bg-green-900/20'
                   }`}
                 >
                   {getStatusFilterLabel('completed', statusCounts.completed)}
                 </button>
-                
+
                 <button
-                  onClick={() => handleFiltersChange({ ...filters, status: 'processing' })}
-                  className={`px-3 py-1.5 text-sm rounded-full transition-all ${
+                  onClick={() =>
+                    handleFiltersChange({ ...filters, status: 'processing' })
+                  }
+                  className={`rounded-full px-3 py-1.5 text-sm transition-all ${
                     filters.status === 'processing'
                       ? 'bg-blue-500 text-white'
-                      : 'bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 hover:bg-blue-100 dark:hover:bg-blue-900/20'
+                      : 'bg-gray-100 text-gray-600 hover:bg-blue-100 dark:bg-gray-800 dark:text-gray-400 dark:hover:bg-blue-900/20'
                   }`}
                 >
                   {getStatusFilterLabel('processing', statusCounts.processing)}
                 </button>
-                
+
                 <button
-                  onClick={() => handleFiltersChange({ ...filters, status: 'pending' })}
-                  className={`px-3 py-1.5 text-sm rounded-full transition-all ${
+                  onClick={() =>
+                    handleFiltersChange({ ...filters, status: 'pending' })
+                  }
+                  className={`rounded-full px-3 py-1.5 text-sm transition-all ${
                     filters.status === 'pending'
                       ? 'bg-yellow-500 text-white'
-                      : 'bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 hover:bg-yellow-100 dark:hover:bg-yellow-900/20'
+                      : 'bg-gray-100 text-gray-600 hover:bg-yellow-100 dark:bg-gray-800 dark:text-gray-400 dark:hover:bg-yellow-900/20'
                   }`}
                 >
                   {getStatusFilterLabel('pending', statusCounts.pending)}
-                </button>
-                
-                <button
-                  onClick={() => handleFiltersChange({ ...filters, status: 'failed' })}
-                  className={`px-3 py-1.5 text-sm rounded-full transition-all ${
+                </button> */}
+
+                {/* <button
+                  onClick={() =>
+                    handleFiltersChange({ ...filters, status: 'failed' })
+                  }
+                  className={`rounded-full px-3 py-1.5 text-sm transition-all ${
                     filters.status === 'failed'
                       ? 'bg-red-500 text-white'
-                      : 'bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 hover:bg-red-100 dark:hover:bg-red-900/20'
+                      : 'bg-gray-100 text-gray-600 hover:bg-red-100 dark:bg-gray-800 dark:text-gray-400 dark:hover:bg-red-900/20'
                   }`}
                 >
                   {getStatusFilterLabel('failed', statusCounts.failed)}
-                </button>
+                </button> */}
               </div>
-              
+
               {/* Sort Dropdown */}
               <select
                 value={`${filters.sortBy}-${filters.sortOrder}`}
-                onChange={(e) => {
+                onChange={e => {
                   const [sortBy, sortOrder] = e.target.value.split('-');
-                  handleFiltersChange({ 
-                    ...filters, 
-                    sortBy: sortBy as any, 
-                    sortOrder: sortOrder as any 
+                  handleFiltersChange({
+                    ...filters,
+                    sortBy: sortBy as any,
+                    sortOrder: sortOrder as any,
                   });
                 }}
-                className="px-3 py-1.5 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-teal-500 transition-colors"
+                className='rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-sm transition-colors focus:outline-none focus:ring-2 focus:ring-teal-500 dark:border-gray-600 dark:bg-gray-800'
               >
-                <option value="createdAt-desc">Newest First</option>
-                <option value="createdAt-asc">Oldest First</option>
-                <option value="updatedAt-desc">Recently Updated</option>
-                <option value="completedAt-desc">Recently Completed</option>
+                <option value='createdAt-desc'>Newest First</option>
+                <option value='createdAt-asc'>Oldest First</option>
+                <option value='updatedAt-desc'>Recently Updated</option>
+                <option value='completedAt-desc'>Recently Completed</option>
               </select>
             </div>
           </div>
@@ -299,40 +396,32 @@ export const GalleryPage: React.FC = () => {
       </div>
 
       {/* Gallery Content */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+      <div className='mx-auto max-w-7xl py-6 lg:px-8'>
         {loading ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className='grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3'>
             {Array.from({ length: 12 }).map((_, index) => (
               <div
                 key={index}
-                className="aspect-[4/5] bg-gray-200 dark:bg-gray-800 rounded-xl animate-pulse"
+                className='aspect-[4/5] animate-pulse rounded-xl bg-gray-200 dark:bg-gray-800'
               />
             ))}
           </div>
         ) : galleryItems.length > 0 ? (
           <>
             {/* Masonry Gallery for Images */}
-            <div className="columns-1 md:columns-2 lg:columns-3 gap-6 space-y-6">
-              {galleryItems.map((item, index) => (
-                <div
-                  key={item._id}
-                  ref={index === galleryItems.length - 1 ? lastItemElementRefCallback : undefined}
-                >
-                  <GalleryCard
-                    item={item}
-                    onSelect={handleItemSelect}
-                    onDelete={handleDelete}
-                    onRetry={handleRetry}
-                  />
-                </div>
-              ))}
-            </div>
+            <GalleryMasonryGrid
+              items={galleryItems}
+              onSelect={handleItemSelect}
+              onDelete={handleDelete}
+              onRetry={handleRetry}
+              lastItemRefCallback={lastItemElementRefCallback}
+            />
 
             {/* Loading More Indicator */}
             {loadingMore && (
-              <div className="flex justify-center py-8">
-                <div className="flex items-center gap-2 text-gray-500">
-                  <Spinner size="md" />
+              <div className='flex justify-center py-8'>
+                <div className='flex items-center gap-2 text-gray-500'>
+                  <Spinner size='md' />
                   <span>Loading more...</span>
                 </div>
               </div>
@@ -340,32 +429,39 @@ export const GalleryPage: React.FC = () => {
 
             {/* End of Results */}
             {!hasMore && galleryItems.length > 0 && (
-              <div className="text-center py-8">
-                <p className="text-gray-500 text-sm">You've reached the end</p>
+              <div className='py-8 text-center'>
+                <p className='text-sm text-gray-500'>You've reached the end</p>
               </div>
             )}
           </>
         ) : (
-          <div className="text-center py-16">
-            <div className="max-w-md mx-auto">
-              <div className="w-24 h-24 mx-auto mb-4 text-gray-300">
-                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+          <div className='py-16 text-center'>
+            <div className='mx-auto max-w-md'>
+              <div className='mx-auto mb-4 h-24 w-24 text-gray-300'>
+                <svg fill='none' stroke='currentColor' viewBox='0 0 24 24'>
+                  <path
+                    strokeLinecap='round'
+                    strokeLinejoin='round'
+                    strokeWidth={1.5}
+                    d='M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z'
+                  />
                 </svg>
               </div>
-              <h3 className="text-xl font-medium text-gray-900 dark:text-white mb-2">
+              <h3 className='mb-2 text-xl font-medium text-gray-900 dark:text-white'>
                 No posters found
               </h3>
-              <p className="text-gray-500 mb-6">
-                {filters.status 
+              <p className='mb-6 text-gray-500'>
+                {filters.status
                   ? `No ${filters.status} posters found. Try changing your filter.`
-                  : "Start creating posters to see them here."
-                }
+                  : 'Start creating posters to see them here.'}
               </p>
               <Button
-                variant="outline"
+                variant='outline'
                 onClick={() => {
-                  handleFiltersChange({ sortBy: 'createdAt', sortOrder: 'desc' });
+                  handleFiltersChange({
+                    sortBy: 'createdAt',
+                    sortOrder: 'desc',
+                  });
                 }}
               >
                 Clear Filters
