@@ -1,19 +1,17 @@
 import React from 'react';
 import { useParams } from 'react-router-dom';
+import { ErrorBoundary } from '../components/ui';
+import BrandFlowContainer from '../components/brands/BrandFlowContainer';
 
 export const BrandFlowPage: React.FC = () => {
-  const { id, step } = useParams();
+  const { id } = useParams<{ id: string }>();
+
+  // Determine mode based on URL
   const mode = id ? 'edit' : 'create';
 
   return (
-    <div className="p-8">
-      <h1 className="text-2xl font-bold">Brand Flow Page</h1>
-      <p className="text-muted-foreground">
-        Mode: {mode} | Step: {step || '0'} {id && `| ID: ${id}`}
-      </p>
-      <p className="text-sm text-muted-foreground mt-2">
-        Brand creation flow will be implemented here
-      </p>
-    </div>
+    <ErrorBoundary>
+      <BrandFlowContainer mode={mode} />
+    </ErrorBoundary>
   );
 };
