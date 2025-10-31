@@ -26,7 +26,8 @@ import {
     Step7_ColorPaletteChoice,
     Step8_ColorPalette,
     Step9_FontSelection,
-    Step10_ProductsServices
+    Step10_ProductsServices,
+    Step11_Address
 } from './steps';
 import { 
     Sparkles, 
@@ -36,7 +37,8 @@ import {
     Image as ImageIcon,
     Palette,
     Type,
-    Package
+    Package,
+    MapPin
 } from 'lucide-react';
 
 interface BrandFlowContainerProps {
@@ -642,6 +644,41 @@ const BrandFlowContainer: React.FC<BrandFlowContainerProps> = ({ mode }) => {
                         products={formData.products}
                         onChange={(products) => setFormData({ ...formData, products })}
                         niche={formData.niche}
+                    />
+                </StepLayout>
+            );
+        }
+
+        // Step 11: Address (Optional)
+        if (currentStep === 11) {
+            // Allow proceeding if address is not included OR if included and valid
+            const canProceedStep11 = !formData.includeAddress || canProceed;
+            
+            return (
+                <StepLayout
+                    icon={<MapPin className="w-8 h-8 text-primary" />}
+                    title="Business Address"
+                    description="Add your business location (optional)"
+                    currentStep={currentStep}
+                    totalSteps={13}
+                    onBack={handleBack}
+                    onNext={handleNext}
+                    canProceed={canProceedStep11}
+                    showSkip={!formData.includeAddress}
+                    onSkip={handleSkip}
+                    allowJump={mode === 'edit'}
+                    onStepClick={mode === 'edit' ? navigateToStep : undefined}
+                >
+                    <Step11_Address
+                        includeAddress={formData.includeAddress}
+                        address={formData.address}
+                        onChange={(data) => setFormData({ ...formData, ...data })}
+                        errors={{
+                            street: validationErrors.street,
+                            city: validationErrors.city,
+                            state: validationErrors.state,
+                            zipCode: validationErrors.zipCode,
+                        }}
                     />
                 </StepLayout>
             );
