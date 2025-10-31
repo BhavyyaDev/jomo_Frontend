@@ -25,7 +25,8 @@ import {
     Step6_LogoUploadOrGenerate,
     Step7_ColorPaletteChoice,
     Step8_ColorPalette,
-    Step9_FontSelection
+    Step9_FontSelection,
+    Step10_ProductsServices
 } from './steps';
 import { 
     Sparkles, 
@@ -34,7 +35,8 @@ import {
     FileText,
     Image as ImageIcon,
     Palette,
-    Type
+    Type,
+    Package
 } from 'lucide-react';
 
 interface BrandFlowContainerProps {
@@ -616,6 +618,30 @@ const BrandFlowContainer: React.FC<BrandFlowContainerProps> = ({ mode }) => {
                         onChange={(typography) => setFormData({ ...formData, typography })}
                         businessName={formData.businessName}
                         tagline={formData.tagline}
+                    />
+                </StepLayout>
+            );
+        }
+
+        // Step 10: Products & Services
+        if (currentStep === 10) {
+            return (
+                <StepLayout
+                    icon={<Package className="w-8 h-8 text-primary" />}
+                    title="Products & Services"
+                    description="What do you offer to your customers?"
+                    currentStep={currentStep}
+                    totalSteps={13}
+                    onBack={handleBack}
+                    onNext={handleNext}
+                    canProceed={canProceed}
+                    allowJump={mode === 'edit'}
+                    onStepClick={mode === 'edit' ? navigateToStep : undefined}
+                >
+                    <Step10_ProductsServices
+                        products={formData.products}
+                        onChange={(products) => setFormData({ ...formData, products })}
+                        niche={formData.niche}
                     />
                 </StepLayout>
             );
