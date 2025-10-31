@@ -20,13 +20,16 @@ import {
     Step1_NicheSelection, 
     Step2_BusinessName, 
     Step3_Tagline, 
-    Step4_Description 
+    Step4_Description,
+    Step5_LogoChoice,
+    Step6_LogoUploadOrGenerate
 } from './steps';
 import { 
     Sparkles, 
     Briefcase, 
     MessageSquare, 
-    FileText 
+    FileText,
+    Image as ImageIcon
 } from 'lucide-react';
 
 interface BrandFlowContainerProps {
@@ -467,6 +470,62 @@ const BrandFlowContainer: React.FC<BrandFlowContainerProps> = ({ mode }) => {
                         value={formData.description}
                         onChange={(description) => setFormData({ ...formData, description })}
                         error={validationErrors.description}
+                    />
+                </StepLayout>
+            );
+        }
+
+        // Step 5: Logo Choice
+        if (currentStep === 5) {
+            return (
+                <StepLayout
+                    icon={<ImageIcon className="w-8 h-8 text-primary" />}
+                    title="Logo"
+                    description="How would you like to add your logo?"
+                    currentStep={currentStep}
+                    totalSteps={13}
+                    onBack={handleBack}
+                    onNext={handleNext}
+                    canProceed={canProceed}
+                    allowJump={mode === 'edit'}
+                    onStepClick={mode === 'edit' ? navigateToStep : undefined}
+                >
+                    <Step5_LogoChoice
+                        value={formData.logoChoice}
+                        onChange={(logoChoice) => setFormData({ ...formData, logoChoice })}
+                        onNext={handleNext}
+                    />
+                </StepLayout>
+            );
+        }
+
+        // Step 6: Logo Upload or Generate
+        if (currentStep === 6) {
+            return (
+                <StepLayout
+                    icon={<ImageIcon className="w-8 h-8 text-primary" />}
+                    title={formData.logoChoice === 'upload' ? 'Upload Logo' : 'Generate Logo'}
+                    description={
+                        formData.logoChoice === 'upload'
+                            ? 'Upload your existing logo'
+                            : 'Let AI create a unique logo for you'
+                    }
+                    currentStep={currentStep}
+                    totalSteps={13}
+                    onBack={handleBack}
+                    onNext={handleNext}
+                    canProceed={canProceed}
+                    allowJump={mode === 'edit'}
+                    onStepClick={mode === 'edit' ? navigateToStep : undefined}
+                >
+                    <Step6_LogoUploadOrGenerate
+                        logoChoice={formData.logoChoice}
+                        logo={formData.logo}
+                        logoStyle={formData.logoStyle}
+                        businessName={formData.businessName}
+                        niche={formData.niche}
+                        onLogoChange={(logo) => setFormData({ ...formData, logo })}
+                        onLogoStyleChange={(logoStyle) => setFormData({ ...formData, logoStyle })}
                     />
                 </StepLayout>
             );
