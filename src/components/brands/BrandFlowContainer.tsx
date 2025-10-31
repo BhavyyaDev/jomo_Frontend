@@ -24,7 +24,8 @@ import {
     Step5_LogoChoice,
     Step6_LogoUploadOrGenerate,
     Step7_ColorPaletteChoice,
-    Step8_ColorPalette
+    Step8_ColorPalette,
+    Step9_FontSelection
 } from './steps';
 import { 
     Sparkles, 
@@ -32,7 +33,8 @@ import {
     MessageSquare, 
     FileText,
     Image as ImageIcon,
-    Palette
+    Palette,
+    Type
 } from 'lucide-react';
 
 interface BrandFlowContainerProps {
@@ -589,6 +591,31 @@ const BrandFlowContainer: React.FC<BrandFlowContainerProps> = ({ mode }) => {
                             secondary: validationErrors.secondary,
                             accent: validationErrors.accent,
                         }}
+                    />
+                </StepLayout>
+            );
+        }
+
+        // Step 9: Font Selection
+        if (currentStep === 9) {
+            return (
+                <StepLayout
+                    icon={<Type className="w-8 h-8 text-primary" />}
+                    title="Typography"
+                    description="Choose fonts that match your brand personality"
+                    currentStep={currentStep}
+                    totalSteps={13}
+                    onBack={handleBack}
+                    onNext={handleNext}
+                    canProceed={canProceed}
+                    allowJump={mode === 'edit'}
+                    onStepClick={mode === 'edit' ? navigateToStep : undefined}
+                >
+                    <Step9_FontSelection
+                        typography={formData.typography}
+                        onChange={(typography) => setFormData({ ...formData, typography })}
+                        businessName={formData.businessName}
+                        tagline={formData.tagline}
                     />
                 </StepLayout>
             );

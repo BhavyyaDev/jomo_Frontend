@@ -7,3 +7,4 @@ export { Step5_LogoChoice } from './Step5_LogoChoice';
 export { Step6_LogoUploadOrGenerate } from './Step6_LogoUploadOrGenerate';
 export { Step7_ColorPaletteChoice } from './Step7_ColorPaletteChoice';
 export { Step8_ColorPalette } from './Step8_ColorPalette';
+export { Step9_FontSelection } from './Step9_FontSelection';
