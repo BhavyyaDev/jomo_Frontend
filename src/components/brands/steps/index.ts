@@ -10,3 +10,4 @@ export { Step8_ColorPalette } from './Step8_ColorPalette';
 export { Step9_FontSelection } from './Step9_FontSelection';
 export { Step10_ProductsServices } from './Step10_ProductsServices';
 export { Step11_Address } from './Step11_Address';
+export { Step12_Preview } from './Step12_Preview';

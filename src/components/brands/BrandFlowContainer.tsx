@@ -27,7 +27,8 @@ import {
     Step8_ColorPalette,
     Step9_FontSelection,
     Step10_ProductsServices,
-    Step11_Address
+    Step11_Address,
+    Step12_Preview
 } from './steps';
 import { 
     Sparkles, 
@@ -38,7 +39,8 @@ import {
     Palette,
     Type,
     Package,
-    MapPin
+    MapPin,
+    Check
 } from 'lucide-react';
 
 interface BrandFlowContainerProps {
@@ -229,6 +231,62 @@ const BrandFlowContainer: React.FC<BrandFlowContainerProps> = ({ mode }) => {
         setValidationErrors({});
         handleNext();
     }, [handleNext, setValidationErrors]);
+
+    // Brand submission handler (subtask 10.7)
+    const handleSubmit = useCallback(async () => {
+        // Final validation before submission
+        const errors = validateStep(12, formData);
+        
+        if (Object.keys(errors).length > 0) {
+            setValidationErrors(errors);
+            toast.error('Please fix all errors before submitting');
+            
+            // Navigate to first step with errors
+            const errorSteps = [1, 2, 3, 4, 6, 8, 9, 10, 11];
+            for (const step of errorSteps) {
+                const stepErrors = validateStep(step, formData);
+                if (Object.keys(stepErrors).length > 0) {
+                    navigateToStep(step);
+                    break;
+                }
+            }
+            
+            throw new Error('Validation failed');
+        }
+
+        try {
+            let result;
+            
+            if (mode === 'edit' && brandId) {
+                // Update existing brand
+                result = await brandService.updateBrand(brandId, formData);
+                toast.success('Brand updated successfully!');
+            } else {
+                // Create new brand
+                result = await brandService.createBrand(formData);
+                toast.success('Brand created successfully!');
+            }
+
+            // Clear draft after successful submission
+            clearDraft();
+            setDraft(null);
+            setIsDirty(false);
+
+            // Wait 2 seconds for success animation, then navigate
+            setTimeout(() => {
+                navigate(`/brands/${result.id}`);
+            }, 2000);
+
+        } catch (error) {
+            console.error('Failed to submit brand:', error);
+            toast.error(
+                mode === 'edit' 
+                    ? 'Failed to update brand. Please try again.' 
+                    : 'Failed to create brand. Please try again.'
+            );
+            throw error;
+        }
+    }, [formData, mode, brandId, validateStep, setValidationErrors, navigateToStep, navigate, setDraft]);
 
     // Sync URL param with current step
     useEffect(() => {
@@ -679,6 +737,32 @@ const BrandFlowContainer: React.FC<BrandFlowContainerProps> = ({ mode }) => {
                             state: validationErrors.state,
                             zipCode: validationErrors.zipCode,
                         }}
+                    />
+                </StepLayout>
+            );
+        }
+
+        // Step 12: Preview & Submit
+        if (currentStep === 12) {
+            return (
+                <StepLayout
+                    icon={<Check className="w-8 h-8 text-primary" />}
+                    title="Preview Your Brand"
+                    description="Review your brand profile before submitting"
+                    currentStep={currentStep}
+                    totalSteps={13}
+                    onBack={handleBack}
+                    onNext={handleNext}
+                    canProceed={true}
+                    hideNavigation={true}
+                    allowJump={mode === 'edit'}
+                    onStepClick={mode === 'edit' ? navigateToStep : undefined}
+                >
+                    <Step12_Preview
+                        formData={formData}
+                        onNavigateToStep={navigateToStep}
+                        onSubmit={handleSubmit}
+                        mode={mode}
                     />
                 </StepLayout>
             );

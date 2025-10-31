@@ -19,6 +19,7 @@ export interface StepLayoutProps {
   children: ReactNode;
   allowJump?: boolean;
   onStepClick?: (step: number) => void;
+  hideNavigation?: boolean;
 }
 
 const StepLayout: React.FC<StepLayoutProps> = ({
@@ -36,6 +37,7 @@ const StepLayout: React.FC<StepLayoutProps> = ({
   children,
   allowJump = false,
   onStepClick,
+  hideNavigation = false,
 }) => {
   return (
     <div className="min-h-screen bg-background pb-20 lg:pb-8">
@@ -74,40 +76,42 @@ const StepLayout: React.FC<StepLayoutProps> = ({
       </div>
 
       {/* Step Navigation - Sticky on mobile */}
-      <div className="fixed bottom-0 left-0 right-0 p-4 bg-background/95 backdrop-blur-sm border-t border-border lg:relative lg:border-0 lg:bg-transparent lg:backdrop-blur-none">
-        <div className="flex justify-between items-center max-w-4xl mx-auto gap-3">
-          <Button
-            variant="outline"
-            onClick={onBack}
-            disabled={currentStep === 0}
-            icon={<ArrowLeft className="w-4 h-4" />}
-            className="h-11 sm:h-10"
-          >
-            <span className="hidden sm:inline">Back</span>
-          </Button>
-
-          <div className="flex gap-2 sm:gap-3">
-            {showSkip && (
-              <Button
-                variant="ghost"
-                onClick={onSkip}
-                className="h-11 sm:h-10"
-              >
-                Skip
-              </Button>
-            )}
+      {!hideNavigation && (
+        <div className="fixed bottom-0 left-0 right-0 p-4 bg-background/95 backdrop-blur-sm border-t border-border lg:relative lg:border-0 lg:bg-transparent lg:backdrop-blur-none">
+          <div className="flex justify-between items-center max-w-4xl mx-auto gap-3">
             <Button
-              onClick={onNext}
-              disabled={!canProceed || isLoading}
-              loading={isLoading}
-              icon={<ArrowRight className="w-4 h-4" />}
+              variant="outline"
+              onClick={onBack}
+              disabled={currentStep === 0}
+              icon={<ArrowLeft className="w-4 h-4" />}
               className="h-11 sm:h-10"
             >
-              {currentStep === totalSteps - 1 ? 'Preview' : 'Next'}
+              <span className="hidden sm:inline">Back</span>
             </Button>
+
+            <div className="flex gap-2 sm:gap-3">
+              {showSkip && (
+                <Button
+                  variant="ghost"
+                  onClick={onSkip}
+                  className="h-11 sm:h-10"
+                >
+                  Skip
+                </Button>
+              )}
+              <Button
+                onClick={onNext}
+                disabled={!canProceed || isLoading}
+                loading={isLoading}
+                icon={<ArrowRight className="w-4 h-4" />}
+                className="h-11 sm:h-10"
+              >
+                {currentStep === totalSteps - 1 ? 'Preview' : 'Next'}
+              </Button>
+            </div>
           </div>
         </div>
-      </div>
+      )}
     </div>
   );
 };
