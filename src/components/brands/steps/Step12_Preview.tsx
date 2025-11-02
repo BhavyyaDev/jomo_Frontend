@@ -3,24 +3,17 @@ import {
   Edit, 
   Check, 
   AlertCircle, 
-  Wand2, 
-  CheckCircle, 
   ArrowLeft,
   Palette,
   Type,
   Package,
-  MapPin,
-  Flashlight,
-  Zap
+  MapPin
 } from 'lucide-react';
-import { motion, AnimatePresence } from 'framer-motion';
 import { Card } from '../../ui/Card';
 import { Button } from '../../ui/Button';
 import { Modal } from '../../ui/Modal';
-import { ProductChiplet } from '../ProductChiplet';
 import { SocialMediaPreview } from '../SocialMediaPreview';
 import type { BrandFormData } from '../../../state/atoms';
-import { useNavigate } from 'react-router-dom';
 
 interface Step12_PreviewProps {
   formData: BrandFormData;
@@ -28,6 +21,7 @@ interface Step12_PreviewProps {
   onSubmit: () => Promise<void>;
   mode: 'create' | 'edit';
   isDirty?: boolean;
+  onCancel?: () => void;
 }
 
 const Step12_Preview: React.FC<Step12_PreviewProps> = ({
@@ -36,10 +30,10 @@ const Step12_Preview: React.FC<Step12_PreviewProps> = ({
   onSubmit,
   mode,
   isDirty = true,
+  onCancel,
 }) => {
   const [showConfirmDialog, setShowConfirmDialog] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const navigate = useNavigate();
 
   // Debug logging
   console.log('Step12_Preview render:', { mode, isDirty, isSubmitting, disabled: isSubmitting || (mode === 'edit' && !isDirty) });
@@ -62,8 +56,14 @@ const Step12_Preview: React.FC<Step12_PreviewProps> = ({
   };
 
   const handleBackToBrands = () => {
-    // window.location.href = '/brands';
-    navigate('/brands');
+    // Call the onCancel callback which will clear draft in edit mode
+    console.log('[Step12] handleBackToBrands called, onCancel exists:', !!onCancel);
+    if (onCancel) {
+      console.log('[Step12] Calling onCancel callback');
+      onCancel();
+    } else {
+      console.warn('[Step12] onCancel callback not provided!');
+    }
   };
 
   // const handleGeneratePoster = () => {

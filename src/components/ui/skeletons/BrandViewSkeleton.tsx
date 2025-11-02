@@ -4,7 +4,7 @@ import { Skeleton } from '../Skeleton';
 
 export const BrandViewSkeleton: React.FC = () => {
   return (
-    <div className="max-w-4xl mx-auto px-4 py-8 pb-24 lg:px-8 lg:pb-8">
+    <div className="max-w-7xl mx-auto px-4 py-8 pb-24 lg:px-8 lg:pb-8">
       {/* Header Actions Skeleton */}
       <div className="flex items-center justify-between mb-6">
         <Skeleton className="h-10 w-40" />

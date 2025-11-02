@@ -54,7 +54,11 @@ export const loadDraft = (): (BrandDraft & { expired: boolean }) | null => {
  */
 export const clearDraft = (): void => {
   try {
+    console.log('[Draft Utils] Clearing draft from localStorage');
+    const existingDraft = localStorage.getItem(STORAGE_KEY);
+    console.log('[Draft Utils] Existing draft before clear:', existingDraft);
     localStorage.removeItem(STORAGE_KEY);
+    console.log('[Draft Utils] Draft cleared successfully');
   } catch (error) {
     console.error('Failed to clear draft:', error);
   }

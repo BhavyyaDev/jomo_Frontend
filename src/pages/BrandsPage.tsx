@@ -63,7 +63,7 @@ export const BrandsPage: React.FC = () => {
 
   return (
     <Layout showBreadcrumbs={false} noPadding>
-      <div className="max-w-7xl mx-auto px-4 py-8 lg:px-8">
+      <div className="max-w-7xl mx-auto px-4 py-8 pb-20 lg:px-8">
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
           <div>
@@ -151,11 +151,10 @@ export const BrandsPage: React.FC = () => {
             {brands.map((brand) => (
               <Card
                 key={brand.id}
-                className={`cursor-pointer hover:shadow-lg transition-all group relative ${
-                  brand.id === activeProfileID 
-                    ? 'ring-2 ring-primary shadow-xl shadow-primary/20' 
+                className={`cursor-pointer hover:shadow-lg transition-all group relative ${brand.id === activeProfileID
+                    ? 'ring-2 ring-primary shadow-xl shadow-primary/20'
                     : ''
-                }`}
+                  }`}
                 onClick={() => handleViewBrand(brand.id)}
               >
                 <CardContent className="pt-6">

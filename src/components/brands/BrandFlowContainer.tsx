@@ -248,12 +248,35 @@ const BrandFlowContainer: React.FC<BrandFlowContainerProps> = ({ mode }) => {
     }, [currentStep, navigateToStep, setCurrentStep, setValidationErrors]);
 
     const handleCancel = useCallback(() => {
-        // Clear draft when canceling
-        if (mode === 'create') {
-            clearDraft();
-        }
+        // Clear draft when canceling in both create and edit modes
+        // This prevents draft from interfering with future brand creation
+        console.log('[Draft] handleCancel called - clearing draft and resetting state');
+        clearDraft();
+        
+        // Reset Recoil state to initial values
+        setFormData({
+            niche: '',
+            businessName: '',
+            tagline: '',
+            description: '',
+            logoChoice: '',
+            logo: undefined,
+            logoStyle: undefined,
+            colorPaletteChoice: '',
+            colorPalette: { primary: '', secondary: '', accent: '' },
+            typography: { primary: '', secondary: '' },
+            products: [],
+            includeAddress: false,
+            address: undefined,
+        });
+        setCurrentStep(0);
+        setOriginalData(null);
+        setIsDirty(false);
+        setValidationErrors({});
+        
+        console.log('[Draft] State reset complete, navigating to /brands');
         navigate('/brands');
-    }, [mode, navigate]);
+    }, [navigate, setFormData, setCurrentStep, setOriginalData, setIsDirty, setValidationErrors]);
 
     const handleSkip = useCallback(() => {
         // Skip to next step (used for optional steps like address)
@@ -390,7 +413,11 @@ const BrandFlowContainer: React.FC<BrandFlowContainerProps> = ({ mode }) => {
     useEffect(() => {
         if (mode === 'create') {
             const savedDraft = loadDraft();
-            if (savedDraft) {
+            
+            // Only load draft if it was created in 'create' mode
+            // This prevents edit mode drafts from interfering with new brand creation
+            if (savedDraft && savedDraft.mode === 'create') {
+                console.log('[Draft] Found create mode draft:', savedDraft);
                 const now = Date.now();
                 const draftAge = now - savedDraft.timestamp;
                 const twentyFourHours = 24 * 60 * 60 * 1000;
@@ -405,6 +432,10 @@ const BrandFlowContainer: React.FC<BrandFlowContainerProps> = ({ mode }) => {
                     setDraftToResume(savedDraft);
                     setShowResumeDraftDialog(true);
                 }
+            } else if (savedDraft && savedDraft.mode === 'edit') {
+                // Clear edit mode drafts when in create mode
+                console.log('[Draft] Clearing edit mode draft in create mode');
+                clearDraft();
             }
         }
     }, [mode]);
@@ -913,6 +944,7 @@ const BrandFlowContainer: React.FC<BrandFlowContainerProps> = ({ mode }) => {
                         onSubmit={handleSubmit}
                         mode={mode}
                         isDirty={isDirty}
+                        onCancel={handleCancel}
                     />
                 </StepLayout>
             );
