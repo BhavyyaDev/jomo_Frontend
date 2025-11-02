@@ -9,7 +9,9 @@ import {
   Palette,
   Type,
   Package,
-  MapPin
+  MapPin,
+  Flashlight,
+  Zap
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Card } from '../../ui/Card';
@@ -18,6 +20,7 @@ import { Modal } from '../../ui/Modal';
 import { ProductChiplet } from '../ProductChiplet';
 import { SocialMediaPreview } from '../SocialMediaPreview';
 import type { BrandFormData } from '../../../state/atoms';
+import { useNavigate } from 'react-router-dom';
 
 interface Step12_PreviewProps {
   formData: BrandFormData;
@@ -36,6 +39,7 @@ const Step12_Preview: React.FC<Step12_PreviewProps> = ({
 }) => {
   const [showConfirmDialog, setShowConfirmDialog] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const navigate = useNavigate();
 
   // Debug logging
   console.log('Step12_Preview render:', { mode, isDirty, isSubmitting, disabled: isSubmitting || (mode === 'edit' && !isDirty) });
@@ -57,17 +61,41 @@ const Step12_Preview: React.FC<Step12_PreviewProps> = ({
     }
   };
 
+  const handleBackToBrands = () => {
+    // window.location.href = '/brands';
+    navigate('/brands');
+  };
+
+  // const handleGeneratePoster = () => {
+  //   window.location.href = '/templates';
+  // };
+
   return (
-    <div className="max-w-4xl mx-auto space-y-6 sm:space-y-8 pb-28 lg:pb-8">
+    <div className="max-w-5xl mx-auto space-y-6 sm:space-y-8 pb-28 lg:pb-8">
+      {/* Navigation Buttons - Only show in edit mode */}
+      {mode === 'edit' && (
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+          <Button
+            variant="outline"
+            onClick={handleBackToBrands}
+            icon={<ArrowLeft className="w-4 h-4" />}
+            className="w-full sm:w-auto"
+          >
+            Back to Brands
+          </Button>
+          {/* <Button
+            onClick={handleGeneratePoster}
+            icon={<Zap className="w-4 h-4" />}
+            className="w-full sm:w-auto"
+          >
+            Generate Poster
+          </Button> */}
+        </div>
+      )}
+
       {/* Brand Kit Preview Section */}
-      <Card>
-        <div className="p-4 sm:p-6 space-y-4 sm:space-y-6">
-          <div className="border-b border-border pb-3 sm:pb-4">
-            <h3 className="text-lg sm:text-xl font-semibold text-foreground">Your Brand Kit</h3>
-            <p className="text-xs sm:text-sm text-muted-foreground mt-1">
-              Review your brand profile before {mode === 'edit' ? 'saving' : 'creating'}
-            </p>
-          </div>
+      <Card className="border-2 border-primary/20 shadow-lg">
+        <div className="bg-gradient-to-br from-primary/5 via-transparent to-primary/5 p-4 sm:p-6 md:p-8 space-y-6 sm:space-y-8">
 
           {/* Logo & Basic Info */}
           <div className="space-y-4">

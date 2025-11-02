@@ -6,9 +6,10 @@ import { Card, CardContent } from '../../ui/Card';
 
 interface Step0_WelcomeProps {
   onNext: () => void;
+  onCancel?: () => void;
 }
 
-const Step0_Welcome: React.FC<Step0_WelcomeProps> = ({ onNext }) => {
+const Step0_Welcome: React.FC<Step0_WelcomeProps> = ({ onNext, onCancel }) => {
   return (
     <div className="text-center max-w-2xl mx-auto">
       <motion.div
@@ -80,7 +81,18 @@ const Step0_Welcome: React.FC<Step0_WelcomeProps> = ({ onNext }) => {
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.5, duration: 0.4 }}
+        className="flex flex-col sm:flex-row gap-3 justify-center"
       >
+        {onCancel && (
+          <Button 
+            size="lg" 
+            variant="outline"
+            onClick={onCancel}
+            className="min-w-[200px]"
+          >
+            Back to Brands
+          </Button>
+        )}
         <Button 
           size="lg" 
           onClick={onNext} 

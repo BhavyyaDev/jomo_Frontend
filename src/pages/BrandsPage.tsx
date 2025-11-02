@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Layout } from '../components/layout';
-import { Card, CardContent, Button, Spinner } from '../components/ui';
+import { Card, CardContent, Button, BrandGridSkeleton } from '../components/ui';
 import { useProfileService } from '../hooks/useProfileService';
 import { Plus, Edit, Eye } from 'lucide-react';
 import type { BusinessProfile } from '../state/atoms';
@@ -11,9 +11,13 @@ export const BrandsPage: React.FC = () => {
   const profileService = useProfileService();
   const [brands, setBrands] = useState<BusinessProfile[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [activeProfileID, setActiveProfileID] = useState<string | null>(null);
 
   useEffect(() => {
     loadBrands();
+    // Load active profile ID from localStorage
+    const storedActiveID = localStorage.getItem('activeProfileID');
+    setActiveProfileID(storedActiveID);
   }, []);
 
   const loadBrands = async () => {
@@ -41,12 +45,18 @@ export const BrandsPage: React.FC = () => {
     navigate(`/brands/${brandId}/edit`);
   };
 
+  const handleActivateBrand = (brandId: string, e: React.MouseEvent) => {
+    e.stopPropagation();
+    setActiveProfileID(brandId);
+    localStorage.setItem('activeProfileID', brandId);
+  };
+
+  const activeBrand = brands.find(brand => brand.id === activeProfileID);
+
   if (isLoading) {
     return (
       <Layout showBreadcrumbs={false} noPadding>
-        <div className="flex items-center justify-center min-h-[400px]">
-          <Spinner size="lg" />
-        </div>
+        <BrandGridSkeleton count={6} showActiveCard={!!activeProfileID} />
       </Layout>
     );
   }
@@ -70,6 +80,46 @@ export const BrandsPage: React.FC = () => {
             Create New Brand
           </Button>
         </div>
+
+        {/* Active Brand Display */}
+        {activeBrand && (
+          <Card className="mb-6 border-2 border-primary bg-primary/5">
+            <CardContent className="py-4">
+              <div className="flex items-center gap-4">
+                <div className="relative">
+                  {activeBrand.logo ? (
+                    <img
+                      src={activeBrand.logo}
+                      alt={`${activeBrand.name} logo`}
+                      className="w-16 h-16 object-cover rounded-lg border-2 border-primary shadow-lg"
+                    />
+                  ) : (
+                    <div
+                      className="w-16 h-16 rounded-lg flex items-center justify-center text-white text-2xl font-bold border-2 border-primary shadow-lg"
+                      style={{ backgroundColor: activeBrand.colorPalette.primary }}
+                    >
+                      {activeBrand.name.charAt(0).toUpperCase()}
+                    </div>
+                  )}
+                  <div className="absolute -top-1 -right-1 w-4 h-4 bg-primary rounded-full animate-pulse" />
+                </div>
+                <div className="flex-1">
+                  <div className="flex items-center gap-2 mb-1">
+                    <span className="text-xs font-semibold text-primary uppercase tracking-wide">
+                      Current Active Profile
+                    </span>
+                  </div>
+                  <h3 className="text-lg font-bold text-foreground">
+                    {activeBrand.name}
+                  </h3>
+                  <p className="text-sm text-muted-foreground">
+                    {activeBrand.tagline}
+                  </p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        )}
 
         {/* Empty State */}
         {brands.length === 0 ? (
@@ -101,10 +151,21 @@ export const BrandsPage: React.FC = () => {
             {brands.map((brand) => (
               <Card
                 key={brand.id}
-                className="cursor-pointer hover:shadow-lg transition-all group"
+                className={`cursor-pointer hover:shadow-lg transition-all group relative ${
+                  brand.id === activeProfileID 
+                    ? 'ring-2 ring-primary shadow-xl shadow-primary/20' 
+                    : ''
+                }`}
                 onClick={() => handleViewBrand(brand.id)}
               >
                 <CardContent className="pt-6">
+                  {/* Active Badge */}
+                  {brand.id === activeProfileID && (
+                    <div className="absolute top-2 right-2 flex items-center gap-1 bg-primary text-primary-foreground px-2 py-1 rounded-full text-xs font-semibold">
+                      <div className="w-2 h-2 bg-white rounded-full animate-pulse" />
+                      Active
+                    </div>
+                  )}
                   {/* Logo */}
                   <div className="flex items-center justify-center mb-4">
                     {brand.logo ? (
@@ -151,24 +212,55 @@ export const BrandsPage: React.FC = () => {
 
                   {/* Action Buttons */}
                   <div className="flex gap-2">
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      className="flex-1"
-                      onClick={() => handleViewBrand(brand.id)}
-                      icon={<Eye className="w-4 h-4" />}
-                    >
-                      View
-                    </Button>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      className="flex-1"
-                      onClick={(e) => handleEditBrand(brand.id, e)}
-                      icon={<Edit className="w-4 h-4" />}
-                    >
-                      Edit
-                    </Button>
+                    {brand.id === activeProfileID ? (
+                      <>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          className="flex-1"
+                          onClick={() => handleViewBrand(brand.id)}
+                          icon={<Eye className="w-4 h-4" />}
+                        >
+                          View
+                        </Button>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          className="flex-1"
+                          onClick={(e) => handleEditBrand(brand.id, e)}
+                          icon={<Edit className="w-4 h-4" />}
+                        >
+                          Edit
+                        </Button>
+                      </>
+                    ) : (
+                      <>
+                        <Button
+                          variant="primary"
+                          size="sm"
+                          className="flex-1"
+                          onClick={(e) => handleActivateBrand(brand.id, e)}
+                        >
+                          Activate
+                        </Button>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => handleViewBrand(brand.id)}
+                          icon={<Eye className="w-4 h-4" />}
+                        >
+                          View
+                        </Button>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={(e) => handleEditBrand(brand.id, e)}
+                          icon={<Edit className="w-4 h-4" />}
+                        >
+                          Edit
+                        </Button>
+                      </>
+                    )}
                   </div>
                 </CardContent>
               </Card>

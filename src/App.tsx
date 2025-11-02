@@ -31,7 +31,6 @@ export const App: React.FC = () => {
 
   return (
     <div className='bg-gradient-theme min-h-screen'>
-      <Toaster />
       <Routes>
         {/* Public routes */}
         <Route path='/login' element={<LoginPage />} />
@@ -111,8 +110,17 @@ export const App: React.FC = () => {
         />
       </Routes>
 
-      {/* Sonner's Toaster component */}
-      <Toaster richColors theme='system' position='top-right' />
+      {/* Toast notifications - white background, black text, top-right */}
+      <Toaster
+        position='top-right'
+        toastOptions={{
+          style: {
+            background: 'white',
+            color: 'black',
+            border: '1px solid #e5e7eb',
+          },
+        }}
+      />
     </div>
   );
 };

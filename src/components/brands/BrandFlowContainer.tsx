@@ -16,6 +16,7 @@ import { brandService } from '../../services/brandService';
 import { useProfileService } from '../../hooks/useProfileService';
 import { toast } from 'sonner';
 import { StepLayout } from './StepLayout';
+import { BrandFlowSkeleton } from '../ui/skeletons/BrandFlowSkeleton';
 import {
     Step0_Welcome,
     Step1_NicheSelection,
@@ -240,8 +241,19 @@ const BrandFlowContainer: React.FC<BrandFlowContainerProps> = ({ mode }) => {
             const prevStep = currentStep - 1;
             setCurrentStep(prevStep);
             navigateToStep(prevStep);
+        } else {
+            // At step 0, cancel and go back to brands list
+            handleCancel();
         }
     }, [currentStep, navigateToStep, setCurrentStep, setValidationErrors]);
+
+    const handleCancel = useCallback(() => {
+        // Clear draft when canceling
+        if (mode === 'create') {
+            clearDraft();
+        }
+        navigate('/brands');
+    }, [mode, navigate]);
 
     const handleSkip = useCallback(() => {
         // Skip to next step (used for optional steps like address)
@@ -575,7 +587,7 @@ const BrandFlowContainer: React.FC<BrandFlowContainerProps> = ({ mode }) => {
         if (currentStep === 0) {
             return (
                 <div className="min-h-screen bg-background flex items-center justify-center px-4 py-8">
-                    <Step0_Welcome onNext={handleNext} />
+                    <Step0_Welcome onNext={handleNext} onCancel={mode === 'create' ? handleCancel : undefined} />
                 </div>
             );
         }
@@ -985,12 +997,7 @@ const BrandFlowContainer: React.FC<BrandFlowContainerProps> = ({ mode }) => {
 
             {/* Loading state */}
             {isLoading ? (
-                <div className="min-h-screen flex items-center justify-center">
-                    <div className="text-center">
-                        <div className="w-16 h-16 border-4 border-primary border-t-transparent rounded-full animate-spin mx-auto mb-4" />
-                        <p className="text-muted-foreground">Loading brand data...</p>
-                    </div>
-                </div>
+                <BrandFlowSkeleton />
             ) : (
                 <>
                     {renderStep()}

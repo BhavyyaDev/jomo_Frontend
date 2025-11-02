@@ -4,7 +4,6 @@ import { useAuth0 } from '@auth0/auth0-react';
 import { useAuth } from '../../contexts/AuthProvider';
 import { useRecoilValue } from 'recoil';
 import {
-  User,
   Zap,
   Images,
   X,
@@ -12,7 +11,6 @@ import {
   ChevronRight,
   LogOut,
   DollarSign,
-  Palette
 } from 'lucide-react';
 import { Button } from '../ui';
 import { creditBalanceState, subscriptionState } from '../../state/atoms';
@@ -33,10 +31,16 @@ interface NavItem {
   badge?: string;
 }
 
+// Custom Brand Icon Component
+const BrandIcon: React.FC<{ className?: string }> = ({ className }) => (
+  <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01" />
+  </svg>
+);
+
 const navigation: NavItem[] = [
   // { name: 'Dashboard', href: '/dashboard', icon: Home },
-  { name: 'Profiles', href: '/profiles', icon: User },
-  { name: 'Brands', href: '/brands', icon: Palette, badge: 'New' },
+  { name: 'Brands', href: '/brands', icon: BrandIcon },
   { name: 'Generate', href: '/templates', icon: Zap },
   // { name: 'Generate', href: '/generate', icon: Zap, badge: 'New' },
   { name: 'Gallery', href: '/gallery', icon: Images },
