@@ -98,7 +98,7 @@ const Step3_Tagline: React.FC<Step3_TaglineProps> = ({
 
         {isLoading ? (
           <SkeletonSuggestions count={5} />
-        ) : (
+        ) : suggestions && suggestions.length > 0 ? (
           <motion.div
             variants={containerVariants}
             initial="hidden"
@@ -117,6 +117,8 @@ const Step3_Tagline: React.FC<Step3_TaglineProps> = ({
               </motion.div>
             ))}
           </motion.div>
+        ) : (
+          <p className="text-sm text-muted-foreground">No suggestions available</p>
         )}
       </div>
     </div>

@@ -2,12 +2,13 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Layout } from '../components/layout';
 import { Card, CardContent, Button, Spinner } from '../components/ui';
-import { brandService } from '../services/brandService';
+import { useProfileService } from '../hooks/useProfileService';
 import { Plus, Edit, Eye } from 'lucide-react';
 import type { BusinessProfile } from '../state/atoms';
 
 export const BrandsPage: React.FC = () => {
   const navigate = useNavigate();
+  const profileService = useProfileService();
   const [brands, setBrands] = useState<BusinessProfile[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
@@ -18,7 +19,7 @@ export const BrandsPage: React.FC = () => {
   const loadBrands = async () => {
     setIsLoading(true);
     try {
-      const fetchedBrands = await brandService.getBrands();
+      const fetchedBrands = await profileService.getProfiles();
       setBrands(fetchedBrands);
     } catch (error) {
       console.error('Failed to load brands:', error);
@@ -42,7 +43,7 @@ export const BrandsPage: React.FC = () => {
 
   if (isLoading) {
     return (
-      <Layout showBreadcrumbs={false}>
+      <Layout showBreadcrumbs={false} noPadding>
         <div className="flex items-center justify-center min-h-[400px]">
           <Spinner size="lg" />
         </div>
@@ -51,8 +52,8 @@ export const BrandsPage: React.FC = () => {
   }
 
   return (
-    <Layout showBreadcrumbs={false}>
-      <div className="max-w-7xl mx-auto px-4 py-8">
+    <Layout showBreadcrumbs={false} noPadding>
+      <div className="max-w-7xl mx-auto px-4 py-8 lg:px-8">
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
           <div>

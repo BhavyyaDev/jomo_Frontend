@@ -13,13 +13,14 @@ import {
 } from '../../state/atoms';
 import { saveDraft, loadDraft, clearDraft } from '../../utils/brandDraft';
 import { brandService } from '../../services/brandService';
+import { useProfileService } from '../../hooks/useProfileService';
 import { toast } from 'sonner';
 import { StepLayout } from './StepLayout';
-import { 
-    Step0_Welcome, 
-    Step1_NicheSelection, 
-    Step2_BusinessName, 
-    Step3_Tagline, 
+import {
+    Step0_Welcome,
+    Step1_NicheSelection,
+    Step2_BusinessName,
+    Step3_Tagline,
     Step4_Description,
     Step5_LogoChoice,
     Step6_LogoUploadOrGenerate,
@@ -30,17 +31,18 @@ import {
     Step11_Address,
     Step12_Preview
 } from './steps';
-import { 
-    Sparkles, 
-    Briefcase, 
-    MessageSquare, 
+import {
+    Sparkles,
+    Briefcase,
+    MessageSquare,
     FileText,
     Image as ImageIcon,
     Palette,
     Type,
     Package,
     MapPin,
-    Check
+    Check,
+    Wand2
 } from 'lucide-react';
 
 interface BrandFlowContainerProps {
@@ -50,6 +52,7 @@ interface BrandFlowContainerProps {
 const BrandFlowContainer: React.FC<BrandFlowContainerProps> = ({ mode }) => {
     const navigate = useNavigate();
     const { step: stepParam, id: brandId } = useParams<{ step?: string; id?: string }>();
+    const profileService = useProfileService();
 
     // Recoil state
     const [formData, setFormData] = useRecoilState(brandFormState);
@@ -64,9 +67,11 @@ const BrandFlowContainer: React.FC<BrandFlowContainerProps> = ({ mode }) => {
     const [originalData, setOriginalData] = useState<BrandFormData | null>(null);
     const [showResumeDraftDialog, setShowResumeDraftDialog] = useState(false);
     const [draftToResume, setDraftToResume] = useState<BrandDraft | null>(null);
+    const [showMagicLoading, setShowMagicLoading] = useState(false);
+    const [showSuccessAnimation, setShowSuccessAnimation] = useState(false);
 
     // Step validation system (subtask 3.4)
-    const validateStep = useCallback((step: number, data: BrandFormData): Record<string, string> => {
+    const validateStep = useCallback((step: number, data: BrandFormData, skipNiche: boolean = false): Record<string, string> => {
         const errors: Record<string, string> = {};
 
         switch (step) {
@@ -74,7 +79,8 @@ const BrandFlowContainer: React.FC<BrandFlowContainerProps> = ({ mode }) => {
                 break;
 
             case 1: // Niche Selection
-                if (!data.niche) {
+                // Skip niche validation if requested (used in edit mode)
+                if (!skipNiche && !data.niche) {
                     errors.niche = 'Please select a business niche';
                 }
                 break;
@@ -167,16 +173,17 @@ const BrandFlowContainer: React.FC<BrandFlowContainerProps> = ({ mode }) => {
 
             case 12: // Preview - final validation
                 // Validate all required fields
+                // Note: Skip niche validation in edit mode as it's not stored in the profile
                 const allErrors = {
-                    ...validateStep(1, data),
-                    ...validateStep(2, data),
-                    ...validateStep(3, data),
-                    ...validateStep(4, data),
-                    ...validateStep(6, data),
-                    ...validateStep(8, data),
-                    ...validateStep(9, data),
-                    ...validateStep(10, data),
-                    ...validateStep(11, data),
+                    ...validateStep(1, data, skipNiche), // Skip niche if requested
+                    ...validateStep(2, data, skipNiche),
+                    ...validateStep(3, data, skipNiche),
+                    ...validateStep(4, data, skipNiche),
+                    ...validateStep(6, data, skipNiche),
+                    ...validateStep(8, data, skipNiche),
+                    ...validateStep(9, data, skipNiche),
+                    ...validateStep(10, data, skipNiche),
+                    ...validateStep(11, data, skipNiche),
                 };
                 return allErrors;
         }
@@ -188,6 +195,8 @@ const BrandFlowContainer: React.FC<BrandFlowContainerProps> = ({ mode }) => {
     const navigateToStep = useCallback((step: number) => {
         const basePath = mode === 'edit' ? `/brands/${brandId}/edit` : '/brands/new';
         navigate(`${basePath}/${step}`);
+        // Scroll to top when navigating between steps
+        window.scrollTo({ top: 0, behavior: 'smooth' });
     }, [mode, brandId, navigate]);
 
     const handleNext = useCallback(() => {
@@ -210,10 +219,19 @@ const BrandFlowContainer: React.FC<BrandFlowContainerProps> = ({ mode }) => {
 
         // Clear validation errors and proceed
         setValidationErrors({});
-        const nextStep = currentStep + 1;
+
+        // In edit mode, skip directly to preview (step 12) after editing any step
+        // except when already on preview or welcome screen
+        let nextStep;
+        if (mode === 'edit' && currentStep > 0 && currentStep < 12) {
+            nextStep = 12; // Jump to preview
+        } else {
+            nextStep = currentStep + 1; // Normal flow
+        }
+
         setCurrentStep(nextStep);
         navigateToStep(nextStep);
-    }, [currentStep, formData, validateStep, setValidationErrors, setCurrentStep, navigateToStep]);
+    }, [currentStep, formData, validateStep, setValidationErrors, setCurrentStep, navigateToStep, mode]);
 
     const handleBack = useCallback(() => {
         if (currentStep > 0) {
@@ -234,43 +252,92 @@ const BrandFlowContainer: React.FC<BrandFlowContainerProps> = ({ mode }) => {
 
     // Brand submission handler (subtask 10.7)
     const handleSubmit = useCallback(async () => {
+        // Scroll to top of page
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+
+        // Show magic loading
+        setShowMagicLoading(true);
+
         // Final validation before submission
-        const errors = validateStep(12, formData);
-        
+        // In edit mode, skip niche validation as it's not stored in the profile
+        const skipNicheValidation = mode === 'edit';
+        const errors = validateStep(12, formData, skipNicheValidation);
+
         if (Object.keys(errors).length > 0) {
+            setShowMagicLoading(false);
             setValidationErrors(errors);
             toast.error('Please fix all errors before submitting');
-            
+
             // Navigate to first step with errors
-            const errorSteps = [1, 2, 3, 4, 6, 8, 9, 10, 11];
+            // Skip step 1 (niche) in edit mode
+            const errorSteps = mode === 'edit' ? [2, 3, 4, 6, 8, 9, 10, 11] : [1, 2, 3, 4, 6, 8, 9, 10, 11];
             for (const step of errorSteps) {
-                const stepErrors = validateStep(step, formData);
+                const stepErrors = validateStep(step, formData, skipNicheValidation);
                 if (Object.keys(stepErrors).length > 0) {
                     navigateToStep(step);
                     break;
                 }
             }
-            
+
             throw new Error('Validation failed');
         }
 
         try {
             let result;
-            
+
+            // Convert BrandFormData to profile format
+            const profileData = brandService.convertToProfileFormat(formData);
+
             if (mode === 'edit' && brandId) {
                 // Update existing brand
-                result = await brandService.updateBrand(brandId, formData);
-                toast.success('Brand updated successfully!');
+                result = await profileService.updateProfile(brandId, profileData);
             } else {
                 // Create new brand
-                result = await brandService.createBrand(formData);
-                toast.success('Brand created successfully!');
+                result = await profileService.createProfile(profileData);
             }
+
+            // Show success animation
+            setShowMagicLoading(false);
+            setShowSuccessAnimation(true);
+            toast.success(mode === 'edit' ? 'Brand updated successfully!' : 'Brand created successfully!');
 
             // Clear draft after successful submission
             clearDraft();
             setDraft(null);
             setIsDirty(false);
+
+            // Reset form state to initial values
+            setFormData({
+                niche: '',
+                businessName: '',
+                tagline: '',
+                description: '',
+                logoChoice: '',
+                logo: undefined,
+                logoStyle: undefined,
+                colorPaletteChoice: '',
+                colorPalette: {
+                    primary: '#3B82F6',
+                    secondary: '#64748b',
+                    accent: '#f59e0b',
+                },
+                typography: {
+                    primary: 'Inter',
+                    secondary: 'Roboto',
+                },
+                products: [],
+                includeAddress: false,
+                address: undefined,
+            });
+
+            // Reset original data (used for dirty checking in edit mode)
+            setOriginalData(null);
+
+            // Reset step to 0
+            setCurrentStep(0);
+
+            // Clear validation errors
+            setValidationErrors({});
 
             // Wait 2 seconds for success animation, then navigate
             setTimeout(() => {
@@ -278,10 +345,12 @@ const BrandFlowContainer: React.FC<BrandFlowContainerProps> = ({ mode }) => {
             }, 2000);
 
         } catch (error) {
+            setShowMagicLoading(false);
+            setShowSuccessAnimation(false);
             console.error('Failed to submit brand:', error);
             toast.error(
-                mode === 'edit' 
-                    ? 'Failed to update brand. Please try again.' 
+                mode === 'edit'
+                    ? 'Failed to update brand. Please try again.'
                     : 'Failed to create brand. Please try again.'
             );
             throw error;
@@ -332,16 +401,33 @@ const BrandFlowContainer: React.FC<BrandFlowContainerProps> = ({ mode }) => {
     useEffect(() => {
         const loadExistingBrand = async () => {
             if (mode === 'edit' && brandId) {
+                // Only load if we haven't loaded yet (originalData is null)
+                if (originalData !== null) return;
+                
                 setIsLoading(true);
+                // Set step to 12 immediately before loading to prevent glitch
+                if (!stepParam) {
+                    setCurrentStep(12);
+                }
+
                 try {
-                    const brand = await brandService.getBrand(brandId);
+                    const brand = await profileService.getProfile(brandId);
                     const brandFormData = brandService.convertFromProfileFormat(brand);
 
                     // Set form data and original data for dirty checking
+                    // Create a deep copy for originalData to avoid reference issues
                     setFormData(brandFormData);
-                    setOriginalData(brandFormData);
+                    setOriginalData(JSON.parse(JSON.stringify(brandFormData)));
+                    
+                    console.log('Brand loaded, originalData set:', { 
+                        tagline: brandFormData.tagline,
+                        hasOriginalData: true 
+                    });
 
-                    toast.success('Brand loaded successfully');
+                    // Navigate to step 12 after data is loaded only if no step specified
+                    if (!stepParam) {
+                        navigateToStep(12);
+                    }
                 } catch (error) {
                     console.error('Failed to load brand:', error);
                     toast.error('Failed to load brand. Please try again.');
@@ -375,10 +461,41 @@ const BrandFlowContainer: React.FC<BrandFlowContainerProps> = ({ mode }) => {
         clearDraft();
         setDraftToResume(null);
         setShowResumeDraftDialog(false);
+
+        // Reset form state to initial values
+        setFormData({
+            niche: '',
+            businessName: '',
+            tagline: '',
+            description: '',
+            logoChoice: '',
+            logo: undefined,
+            logoStyle: undefined,
+            colorPaletteChoice: '',
+            colorPalette: {
+                primary: '#3B82F6',
+                secondary: '#64748b',
+                accent: '#f59e0b',
+            },
+            typography: {
+                primary: 'Inter',
+                secondary: 'Roboto',
+            },
+            products: [],
+            includeAddress: false,
+            address: undefined,
+        });
+
+        // Reset other states
+        setOriginalData(null);
+        setIsDirty(false);
+        setDraft(null);
+        setValidationErrors({});
+
         setCurrentStep(0);
         navigateToStep(0);
         toast.info('Starting fresh brand creation');
-    }, [setCurrentStep, navigateToStep]);
+    }, [setCurrentStep, navigateToStep, setFormData, setOriginalData, setIsDirty, setDraft, setValidationErrors]);
 
     // Auto-save with debouncing (subtask 3.3)
     useEffect(() => {
@@ -387,6 +504,10 @@ const BrandFlowContainer: React.FC<BrandFlowContainerProps> = ({ mode }) => {
 
         // Don't save if we're showing the resume dialog
         if (showResumeDraftDialog) return;
+
+        // Don't save draft for step 0 (welcome) to avoid bad UX
+        // Start saving from step 1 (niche) onwards to ensure validation passes
+        if (currentStep < 1) return;
 
         // Debounce the save operation (1 second delay)
         const timer = setTimeout(() => {
@@ -413,8 +534,22 @@ const BrandFlowContainer: React.FC<BrandFlowContainerProps> = ({ mode }) => {
 
     // Track dirty state when form data changes
     useEffect(() => {
+        console.log('Dirty check effect running:', { 
+            mode, 
+            hasOriginalData: !!originalData,
+            tagline: formData.tagline,
+            originalTagline: originalData?.tagline
+        });
+        
         if (originalData && mode === 'edit') {
             const hasChanges = JSON.stringify(formData) !== JSON.stringify(originalData);
+            console.log('Dirty check:', { 
+                hasChanges, 
+                mode, 
+                hasOriginalData: !!originalData,
+                formDataTagline: formData.tagline,
+                originalDataTagline: originalData.tagline
+            });
             setIsDirty(hasChanges);
         } else if (mode === 'create') {
             // In create mode, consider dirty if any meaningful data is entered
@@ -425,6 +560,8 @@ const BrandFlowContainer: React.FC<BrandFlowContainerProps> = ({ mode }) => {
                 formData.niche !== '' ||
                 formData.products.length > 0;
             setIsDirty(hasData);
+        } else {
+            console.log('Dirty check skipped:', { mode, hasOriginalData: !!originalData });
         }
     }, [formData, originalData, mode]);
 
@@ -711,7 +848,7 @@ const BrandFlowContainer: React.FC<BrandFlowContainerProps> = ({ mode }) => {
         if (currentStep === 11) {
             // Allow proceeding if address is not included OR if included and valid
             const canProceedStep11 = !formData.includeAddress || canProceed;
-            
+
             return (
                 <StepLayout
                     icon={<MapPin className="w-8 h-8 text-primary" />}
@@ -763,6 +900,7 @@ const BrandFlowContainer: React.FC<BrandFlowContainerProps> = ({ mode }) => {
                         onNavigateToStep={navigateToStep}
                         onSubmit={handleSubmit}
                         mode={mode}
+                        isDirty={isDirty}
                     />
                 </StepLayout>
             );
@@ -803,7 +941,7 @@ const BrandFlowContainer: React.FC<BrandFlowContainerProps> = ({ mode }) => {
     };
 
     return (
-        <div className="min-h-screen bg-background">
+        <div className="relative min-h-screen">
             {/* Resume Draft Dialog */}
             {showResumeDraftDialog && draftToResume && (
                 <div className="fixed inset-0 z-50 bg-background/80 backdrop-blur-sm flex items-center justify-center p-4">
@@ -856,7 +994,7 @@ const BrandFlowContainer: React.FC<BrandFlowContainerProps> = ({ mode }) => {
             ) : (
                 <>
                     {renderStep()}
-                    
+
                     {/* Auto-save indicator */}
                     {isSaving && (
                         <div className="fixed bottom-4 right-4 bg-background border border-border rounded-lg shadow-lg px-4 py-2 flex items-center gap-2 z-50">
@@ -866,6 +1004,99 @@ const BrandFlowContainer: React.FC<BrandFlowContainerProps> = ({ mode }) => {
                     )}
                 </>
             )}
+
+            {/* Magical Loading Experience */}
+            {showMagicLoading && (
+                <div className="absolute inset-0 z-50 flex items-center justify-center backdrop-blur-xl">
+                    <div className="text-center px-4">
+                        {/* Animated Magic Wand Icon with Sparkles */}
+                        <div className="mb-8 relative inline-block">
+                            <div className="absolute inset-0 bg-teal-400/20 blur-3xl scale-150"></div>
+                            <div className="relative flex items-center justify-center">
+                                <Wand2
+                                    className="w-20 h-20 text-teal-400 drop-shadow-[0_0_20px_rgba(20,184,166,0.6)] animate-[gentleRotate_3s_ease-in-out_infinite]"
+                                    strokeWidth={2.5}
+                                />
+                            </div>
+                        </div>
+
+                        <style>{`
+                        @keyframes gentleRotate {
+                        0%, 100% { transform: rotate(-5deg); }
+                        50% { transform: rotate(5deg); }
+                        }
+                        @keyframes twinkle {
+                        0%, 100% { transform: scale(1); opacity: 1; }
+                        50% { transform: scale(1.2); opacity: 0.7; }
+                        }
+                    `}</style>
+
+                        {/* Text */}
+                        <h2 className="text-3xl font-bold mb-3 bg-gradient-to-r from-white to-slate-300 bg-clip-text text-transparent">
+                            {mode === "edit"
+                                ? "Updating your brand..."
+                                : "Creating your brand magic..."}
+                        </h2>
+                        <p className="text-slate-400 mb-8 text-base">Stay tuned!</p>
+
+                        {/* Loading Dots */}
+                        <div className="flex justify-center gap-2">
+                            {[0, 1, 2].map((i) => (
+                                <div
+                                    key={i}
+                                    className="w-2.5 h-2.5 rounded-full bg-teal-400 animate-bounce shadow-[0_0_10px_rgba(20,184,166,0.5)]"
+                                    style={{
+                                        animationDelay: `${i * 0.15}s`,
+                                    }}
+                                />
+                            ))}
+                        </div>
+                    </div>
+                </div>
+            )}
+
+
+            {/* Success Animation */}
+            {showSuccessAnimation && (
+                <div className="absolute inset-0 z-50 flex items-center justify-center backdrop-blur-xl">
+                    <div className="text-center px-4">
+                        {/* Success Check Icon */}
+                        <div className="mb-8 relative inline-block">
+                            <div className="absolute inset-0 bg-green-500/30 blur-3xl scale-150"></div>
+                            <div
+                                className="relative flex items-center justify-center w-24 h-24 rounded-full bg-green-500/20 border-3 border-green-500 shadow-[0_0_30px_rgba(34,197,94,0.4)] animate-[scaleIn_0.5s_ease-out]"
+                            >
+                                <Check
+                                    className="text-green-500 w-12 h-12 drop-shadow-[0_0_10px_rgba(34,197,94,0.6)]"
+                                    strokeWidth={3}
+                                />
+                            </div>
+                        </div>
+
+                        {/* Text */}
+                        <h2 className="text-3xl font-bold mb-3 bg-gradient-to-r from-white to-slate-300 bg-clip-text text-transparent">
+                            {mode === "edit" ? "Brand Updated!" : "Brand Created Successfully!"}
+                        </h2>
+                        <p className="text-slate-400 text-base">
+                            Redirecting to your brand profile...
+                        </p>
+                    </div>
+
+                    <style>{`
+                    @keyframes scaleIn {
+                        from {
+                        transform: scale(0);
+                        opacity: 0;
+                        }
+                        to {
+                        transform: scale(1);
+                        opacity: 1;
+                        }
+                    }
+                    `}</style>
+                </div>
+            )}
+
         </div>
     );
 };

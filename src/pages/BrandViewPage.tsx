@@ -1,14 +1,17 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { Layout } from '../components/layout';
-import { Card, CardContent, CardHeader, CardTitle, Button, Spinner } from '../components/ui';
+import { Card, CardContent, Button, Spinner } from '../components/ui';
+import { useProfileService } from '../hooks/useProfileService';
 import { brandService } from '../services/brandService';
+import { SocialMediaPreview } from '../components/brands/SocialMediaPreview';
 import { ArrowLeft, Edit } from 'lucide-react';
 import type { BusinessProfile } from '../state/atoms';
 
 export const BrandViewPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
+  const profileService = useProfileService();
   const [brand, setBrand] = useState<BusinessProfile | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -23,7 +26,7 @@ export const BrandViewPage: React.FC = () => {
     setIsLoading(true);
     setError(null);
     try {
-      const fetchedBrand = await brandService.getBrand(brandId);
+      const fetchedBrand = await profileService.getProfile(brandId);
       setBrand(fetchedBrand);
     } catch (err) {
       console.error('Failed to load brand:', err);
@@ -45,7 +48,7 @@ export const BrandViewPage: React.FC = () => {
 
   if (isLoading) {
     return (
-      <Layout showBreadcrumbs={false}>
+      <Layout showBreadcrumbs={false} noPadding>
         <div className="flex items-center justify-center min-h-[400px]">
           <Spinner size="lg" />
         </div>
@@ -55,8 +58,8 @@ export const BrandViewPage: React.FC = () => {
 
   if (error || !brand) {
     return (
-      <Layout showBreadcrumbs={false}>
-        <div className="max-w-4xl mx-auto px-4 py-8">
+      <Layout showBreadcrumbs={false} noPadding>
+        <div className="max-w-4xl mx-auto px-4 py-8 lg:px-8">
           <Card className="text-center py-12">
             <CardContent>
               <h2 className="text-xl font-semibold text-foreground mb-2">
@@ -76,8 +79,8 @@ export const BrandViewPage: React.FC = () => {
   }
 
   return (
-    <Layout showBreadcrumbs={false}>
-      <div className="max-w-4xl mx-auto px-4 py-8">
+    <Layout showBreadcrumbs={false} noPadding>
+      <div className="max-w-4xl mx-auto px-4 py-8 pb-24 lg:px-8 lg:pb-8">
         {/* Header Actions */}
         <div className="flex items-center justify-between mb-6">
           <Button
@@ -97,90 +100,125 @@ export const BrandViewPage: React.FC = () => {
 
         {/* Brand Kit Preview */}
         <Card className="mb-6">
-          <CardHeader>
-            <CardTitle>Brand Profile</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-6">
+          <div className="p-4 sm:p-6 md:p-8 space-y-6 sm:space-y-8">
+            <div className="border-b border-border pb-4 sm:pb-6">
+              <h2 className="text-2xl sm:text-3xl font-bold text-foreground">Your Brand Kit</h2>
+              <p className="text-sm text-muted-foreground mt-1">Complete brand profile overview</p>
+            </div>
+
             {/* Logo & Basic Info */}
-            <div className="flex flex-col sm:flex-row items-start gap-6">
-              {brand.logo && (
-                <img
-                  src={brand.logo}
-                  alt={`${brand.name} logo`}
-                  className="w-24 h-24 rounded-lg object-cover border-2 border-border"
-                />
-              )}
-              <div className="flex-1">
-                <h2 className="text-2xl font-bold text-foreground mb-1">{brand.name}</h2>
-                <p className="text-lg text-muted-foreground mb-2">{brand.tagline}</p>
-                <p className="text-sm text-muted-foreground">{brand.description}</p>
+            <div className="space-y-4">
+              <div className="flex flex-col sm:flex-row items-start gap-4 sm:gap-6">
+                {brand.logo && (
+                  <img
+                    src={brand.logo}
+                    alt={`${brand.name} logo`}
+                    className="w-24 h-24 sm:w-32 sm:h-32 rounded-lg object-cover border-2 border-border flex-shrink-0"
+                  />
+                )}
+                <div className="flex-1 min-w-0 w-full">
+                  <h3 className="text-2xl sm:text-3xl font-bold text-foreground mb-2 break-words">{brand.name}</h3>
+                  <p className="text-lg sm:text-xl text-muted-foreground mb-3 break-words">{brand.tagline}</p>
+                  <p className="text-sm sm:text-base text-muted-foreground break-words leading-relaxed">{brand.description}</p>
+                </div>
               </div>
             </div>
 
             {/* Color Palette */}
-            <div>
-              <h3 className="font-semibold text-foreground mb-3">Color Palette</h3>
-              <div className="flex flex-wrap gap-4">
-                <div className="flex-1 min-w-[120px]">
+            <div className="border-t border-border pt-6 sm:pt-8">
+              <div className="flex items-center gap-2 mb-4 sm:mb-6">
+                <svg className="w-5 h-5 sm:w-6 sm:h-6 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01" />
+                </svg>
+                <h3 className="text-lg sm:text-xl font-semibold text-foreground">Color Palette</h3>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6">
+                <div className="space-y-3">
                   <div
-                    className="w-full h-20 rounded-lg mb-2 border border-border"
+                    className="w-full h-24 sm:h-32 rounded-lg border-2 border-border shadow-sm"
                     style={{ backgroundColor: brand.colorPalette.primary }}
                   />
-                  <p className="text-xs font-medium text-foreground">Primary</p>
-                  <p className="text-xs text-muted-foreground font-mono">{brand.colorPalette.primary}</p>
+                  <div>
+                    <p className="text-sm font-semibold text-foreground mb-1">Primary</p>
+                    <p className="text-sm text-muted-foreground font-mono">{brand.colorPalette.primary}</p>
+                  </div>
                 </div>
-                <div className="flex-1 min-w-[120px]">
+                <div className="space-y-3">
                   <div
-                    className="w-full h-20 rounded-lg mb-2 border border-border"
+                    className="w-full h-24 sm:h-32 rounded-lg border-2 border-border shadow-sm"
                     style={{ backgroundColor: brand.colorPalette.secondary }}
                   />
-                  <p className="text-xs font-medium text-foreground">Secondary</p>
-                  <p className="text-xs text-muted-foreground font-mono">{brand.colorPalette.secondary}</p>
+                  <div>
+                    <p className="text-sm font-semibold text-foreground mb-1">Secondary</p>
+                    <p className="text-sm text-muted-foreground font-mono">{brand.colorPalette.secondary}</p>
+                  </div>
                 </div>
-                <div className="flex-1 min-w-[120px]">
+                <div className="space-y-3">
                   <div
-                    className="w-full h-20 rounded-lg mb-2 border border-border"
+                    className="w-full h-24 sm:h-32 rounded-lg border-2 border-border shadow-sm"
                     style={{ backgroundColor: brand.colorPalette.accent }}
                   />
-                  <p className="text-xs font-medium text-foreground">Accent</p>
-                  <p className="text-xs text-muted-foreground font-mono">{brand.colorPalette.accent}</p>
+                  <div>
+                    <p className="text-sm font-semibold text-foreground mb-1">Accent</p>
+                    <p className="text-sm text-muted-foreground font-mono">{brand.colorPalette.accent}</p>
+                  </div>
                 </div>
               </div>
             </div>
 
             {/* Typography */}
-            <div>
-              <h3 className="font-semibold text-foreground mb-3">Typography</h3>
-              <div className="space-y-2">
-                <div>
-                  <p className="text-xs text-muted-foreground mb-1">Primary Font (Headings)</p>
-                  <p
-                    className="text-xl font-bold text-foreground"
-                    style={{ fontFamily: brand.typography.primary }}
-                  >
-                    {brand.typography.primary}
-                  </p>
-                </div>
-                <div>
-                  <p className="text-xs text-muted-foreground mb-1">Secondary Font (Body)</p>
-                  <p
-                    className="text-sm text-foreground"
-                    style={{ fontFamily: brand.typography.secondary }}
-                  >
-                    {brand.typography.secondary}
-                  </p>
+            <div className="border-t border-border pt-6 sm:pt-8">
+              <div className="flex items-center gap-2 mb-4 sm:mb-6">
+                <svg className="w-5 h-5 sm:w-6 sm:h-6 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129" />
+                </svg>
+                <h3 className="text-lg sm:text-xl font-semibold text-foreground">Typography</h3>
+              </div>
+              
+              {/* Typography Card - Similar to font selection */}
+              <div className="bg-muted/30 border-2 border-primary rounded-lg p-4 sm:p-6">
+                <div className="space-y-4">
+                  <div className="text-center sm:text-left">
+                    <p className="text-xs sm:text-sm text-muted-foreground mb-2">Selected Font Pair</p>
+                    <h4 
+                      style={{ fontFamily: brand.typography.primary }} 
+                      className="text-2xl sm:text-3xl md:text-4xl font-bold text-foreground mb-2"
+                    >
+                      {brand.name}
+                    </h4>
+                    <p 
+                      style={{ fontFamily: brand.typography.secondary }} 
+                      className="text-sm sm:text-base text-muted-foreground"
+                    >
+                      {brand.tagline}
+                    </p>
+                  </div>
+                  
+                  <div className="border-t border-border pt-4 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-sm">
+                    <div>
+                      <p className="text-muted-foreground mb-1">Heading: {brand.typography.primary}</p>
+                    </div>
+                    <div>
+                      <p className="text-muted-foreground mb-1">Body: {brand.typography.secondary}</p>
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
 
             {/* Products & Services */}
-            <div>
-              <h3 className="font-semibold text-foreground mb-3">Products & Services</h3>
-              <div className="flex flex-wrap gap-2">
+            <div className="border-t border-border pt-6 sm:pt-8">
+              <div className="flex items-center gap-2 mb-4 sm:mb-6">
+                <svg className="w-5 h-5 sm:w-6 sm:h-6 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+                </svg>
+                <h3 className="text-lg sm:text-xl font-semibold text-foreground">Products & Services</h3>
+              </div>
+              <div className="flex flex-wrap gap-2 sm:gap-3">
                 {brand.products.map((product, index) => (
                   <span
                     key={index}
-                    className="inline-flex items-center px-3 py-1 rounded-full text-sm bg-primary/10 text-primary border border-primary/20"
+                    className="inline-flex items-center px-3 sm:px-4 py-1.5 sm:py-2 rounded-full text-sm sm:text-base bg-primary/10 text-primary border border-primary/20"
                   >
                     {product}
                   </span>
@@ -190,9 +228,15 @@ export const BrandViewPage: React.FC = () => {
 
             {/* Address */}
             {brand.address && (
-              <div>
-                <h3 className="font-semibold text-foreground mb-3">Business Address</h3>
-                <div className="text-sm text-muted-foreground">
+              <div className="border-t border-border pt-6 sm:pt-8">
+                <div className="flex items-center gap-2 mb-4 sm:mb-6">
+                  <svg className="w-5 h-5 sm:w-6 sm:h-6 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                  </svg>
+                  <h3 className="text-lg sm:text-xl font-semibold text-foreground">Business Address</h3>
+                </div>
+                <div className="text-sm sm:text-base text-muted-foreground space-y-1">
                   <p>{brand.address.street}</p>
                   <p>
                     {brand.address.city}, {brand.address.state} {brand.address.zipCode}
@@ -201,44 +245,11 @@ export const BrandViewPage: React.FC = () => {
                 </div>
               </div>
             )}
-          </CardContent>
+          </div>
         </Card>
 
-        {/* Sample Social Media Post Preview */}
-        <Card>
-          <CardHeader>
-            <CardTitle>Sample Social Media Post</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div
-              className="aspect-square rounded-lg p-8 flex flex-col justify-center items-center text-center"
-              style={{
-                backgroundColor: brand.colorPalette.primary,
-                color: '#ffffff'
-              }}
-            >
-              {brand.logo && (
-                <img
-                  src={brand.logo}
-                  alt="Logo"
-                  className="w-20 h-20 mb-4 rounded-lg"
-                />
-              )}
-              <h2
-                className="text-3xl font-bold mb-2"
-                style={{ fontFamily: brand.typography.primary }}
-              >
-                {brand.name}
-              </h2>
-              <p
-                className="text-lg opacity-90"
-                style={{ fontFamily: brand.typography.secondary }}
-              >
-                {brand.tagline}
-              </p>
-            </div>
-          </CardContent>
-        </Card>
+        {/* Social Media Preview */}
+        <SocialMediaPreview formData={brandService.convertFromProfileFormat(brand)} />
       </div>
     </Layout>
   );

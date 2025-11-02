@@ -40,7 +40,7 @@ const StepLayout: React.FC<StepLayoutProps> = ({
   hideNavigation = false,
 }) => {
   return (
-    <div className="min-h-screen bg-background pb-20 lg:pb-8">
+    <div className="min-h-screen bg-background pb-32 lg:pb-8">
       <ProgressIndicator
         current={currentStep}
         total={totalSteps}
@@ -75,18 +75,18 @@ const StepLayout: React.FC<StepLayoutProps> = ({
         </motion.div>
       </div>
 
-      {/* Step Navigation - Sticky on mobile */}
+      {/* Step Navigation - Sticky on mobile with safe area padding */}
       {!hideNavigation && (
-        <div className="fixed bottom-0 left-0 right-0 p-4 bg-background/95 backdrop-blur-sm border-t border-border lg:relative lg:border-0 lg:bg-transparent lg:backdrop-blur-none">
+        <div className="fixed bottom-0 left-0 right-0 p-4 pb-20 sm:pb-6 bg-background/95 backdrop-blur-sm border-t border-border z-50 lg:relative lg:border-0 lg:bg-transparent lg:backdrop-blur-none lg:p-0 lg:z-auto safe-area-inset-bottom">
           <div className="flex justify-between items-center max-w-4xl mx-auto gap-3">
             <Button
               variant="outline"
               onClick={onBack}
               disabled={currentStep === 0}
               icon={<ArrowLeft className="w-4 h-4" />}
-              className="h-11 sm:h-10"
+              className="h-11 sm:h-10 flex-shrink-0"
             >
-              <span className="hidden sm:inline">Back</span>
+              Back
             </Button>
 
             <div className="flex gap-2 sm:gap-3">
@@ -104,7 +104,7 @@ const StepLayout: React.FC<StepLayoutProps> = ({
                 disabled={!canProceed || isLoading}
                 loading={isLoading}
                 icon={<ArrowRight className="w-4 h-4" />}
-                className="h-11 sm:h-10"
+                className="h-11 sm:h-10 min-w-[100px] sm:min-w-[120px]"
               >
                 {currentStep === totalSteps - 1 ? 'Preview' : 'Next'}
               </Button>

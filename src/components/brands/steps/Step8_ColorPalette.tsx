@@ -92,10 +92,21 @@ const Step8_ColorPalette: React.FC<Step8_ColorPaletteProps> = ({
                 <button
                   type="button"
                   onClick={() => openColorPicker(colorType)}
-                  className="w-20 h-20 rounded-lg border-2 border-border hover:scale-105 transition-transform flex-shrink-0"
+                  className="relative w-20 h-20 rounded-lg border-2 border-border hover:scale-105 active:scale-95 transition-transform flex-shrink-0 group cursor-pointer"
                   style={{ backgroundColor: colorPalette[colorType] }}
                   aria-label={`Open color picker for ${colorType} color`}
-                />
+                >
+                  {/* Always visible edit icon on mobile, hover on desktop */}
+                  <div className="absolute inset-0 flex items-center justify-center bg-black/10 sm:bg-black/0 sm:group-hover:bg-black/20 transition-colors rounded-lg">
+                    <svg className="w-6 h-6 text-white opacity-60 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+                    </svg>
+                  </div>
+                  {/* Tooltip only on desktop */}
+                  <span className="hidden sm:block absolute -bottom-6 left-1/2 -translate-x-1/2 text-xs text-muted-foreground whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity">
+                    Click to edit
+                  </span>
+                </button>
                 <div className="flex-1">
                   <Input
                     value={colorPalette[colorType]}

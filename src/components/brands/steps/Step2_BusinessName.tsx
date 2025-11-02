@@ -96,7 +96,7 @@ const Step2_BusinessName: React.FC<Step2_BusinessNameProps> = ({
 
         {isLoading ? (
           <SkeletonSuggestions count={5} />
-        ) : (
+        ) : suggestions && suggestions.length > 0 ? (
           <motion.div
             variants={containerVariants}
             initial="hidden"
@@ -115,6 +115,8 @@ const Step2_BusinessName: React.FC<Step2_BusinessNameProps> = ({
               </motion.div>
             ))}
           </motion.div>
+        ) : (
+          <p className="text-sm text-muted-foreground">No suggestions available</p>
         )}
       </div>
     </div>

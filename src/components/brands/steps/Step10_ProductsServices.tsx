@@ -90,7 +90,7 @@ const Step10_ProductsServices: React.FC<Step10_ProductsServicesProps> = ({
   };
 
   // Filter out already added products from suggestions
-  const availableSuggestions = suggestions.filter(s => !products.includes(s));
+  const availableSuggestions = (suggestions || []).filter(s => !products.includes(s));
 
   return (
     <div className="max-w-4xl mx-auto space-y-8">

@@ -6,6 +6,7 @@ import { Button } from '../../ui/Button';
 import { toast } from 'sonner';
 import handleImageKitUpload from '../../../utils/imageKit';
 import { brandService } from '../../../services/brandService';
+import { useApiService } from '../../../services/apiService';
 import type { ImageUploadResult } from '../../../types/profile';
 
 interface Step6_LogoUploadOrGenerateProps {
@@ -36,6 +37,7 @@ const Step6_LogoUploadOrGenerate: React.FC<Step6_LogoUploadOrGenerateProps> = ({
   onLogoChange,
   onLogoStyleChange,
 }) => {
+  const { callApi } = useApiService();
   const [isUploading, setIsUploading] = useState(false);
   const [isGenerating, setIsGenerating] = useState(false);
 
@@ -48,14 +50,8 @@ const Step6_LogoUploadOrGenerate: React.FC<Step6_LogoUploadOrGenerateProps> = ({
 
     setIsUploading(true);
     try {
-      // Use the existing ImageKit upload utility
-      const logoUrl = await handleImageKitUpload(result.imageFile, async (url: string) => {
-        const response = await fetch(url);
-        if (!response.ok) {
-          throw new Error('API call failed');
-        }
-        return response.json();
-      });
+      // Use the existing ImageKit upload utility with callApi
+      const logoUrl = await handleImageKitUpload(result.imageFile, callApi);
 
       if (logoUrl) {
         onLogoChange(logoUrl);

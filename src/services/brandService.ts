@@ -230,9 +230,11 @@ class BrandService {
 
   async getColorPalettes(niche: string): Promise<ColorPalette[]> {
     try {
-      const response = await fetch(
-        `${this.baseUrl}/api/suggestions/color-palettes?niche=${niche}`
-      );
+      const response = await fetch(`${this.baseUrl}/api/suggestions/color-palettes`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ niche }),
+      });
 
       if (!response.ok) throw new Error('API failed');
 
@@ -247,7 +249,10 @@ class BrandService {
 
   async getFontPairs(): Promise<FontPair[]> {
     try {
-      const response = await fetch(`${this.baseUrl}/api/suggestions/font-pairs`);
+      const response = await fetch(`${this.baseUrl}/api/suggestions/font-pairs`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+      });
 
       if (!response.ok) throw new Error('API failed');
 
@@ -262,9 +267,11 @@ class BrandService {
 
   async getProductSuggestions(niche: string): Promise<string[]> {
     try {
-      const response = await fetch(
-        `${this.baseUrl}/api/suggestions/products?niche=${niche}`
-      );
+      const response = await fetch(`${this.baseUrl}/api/suggestions/products`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ niche }),
+      });
 
       if (!response.ok) throw new Error('API failed');
 
@@ -279,7 +286,7 @@ class BrandService {
 
   async generateLogo(request: LogoGenerationRequest): Promise<string> {
     try {
-      const response = await fetch(`${this.baseUrl}/api/generate/logo`, {
+      const response = await fetch(`${this.baseUrl}/api/suggestions/generate/logo`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(request),
@@ -293,6 +300,12 @@ class BrandService {
       console.error('Logo generation failed', error);
       throw error; // Don't fallback for logo generation
     }
+  }
+
+  // Upload logo using ImageKit (same approach as ProfileForm)
+  async uploadLogo(file: File, callApi: Function): Promise<string | null> {
+    const handleImageKitUpload = (await import('../utils/imageKit')).default;
+    return handleImageKitUpload(file, callApi);
   }
 
   // Brand CRUD operations (reuse existing profile service)
@@ -315,7 +328,7 @@ class BrandService {
   }
 
   // Data conversion methods
-  private convertToProfileFormat(data: Partial<BrandFormData>): any {
+  convertToProfileFormat(data: Partial<BrandFormData>): any {
     return {
       name: data.businessName,
       tagline: data.tagline,

@@ -112,7 +112,7 @@ export const App: React.FC = () => {
       </Routes>
 
       {/* Sonner's Toaster component */}
-      <Toaster richColors theme='system' />
+      <Toaster richColors theme='system' position='top-right' />
     </div>
   );
 };
