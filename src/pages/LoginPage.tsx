@@ -307,12 +307,12 @@ export const LoginPage: React.FC = () => {
                 </p>
                 <div className="flex items-center gap-5 text-center">
                   <div>
-                    <div className="text-lg sm:text-xl font-bold text-teal-300">500+</div>
+                    <div className="text-lg sm:text-xl font-bold text-teal-300">10k+</div>
                     <div className="text-[10px] sm:text-xs text-white/60 uppercase tracking-wide">Templates</div>
                   </div>
                   <div className="w-px h-8 bg-white/20"></div>
                   <div>
-                    <div className="text-lg sm:text-xl font-bold text-teal-300">15+</div>
+                    <div className="text-lg sm:text-xl font-bold text-teal-300">25+</div>
                     <div className="text-[10px] sm:text-xs text-white/60 uppercase tracking-wide">Festivals</div>
                   </div>
                   <div className="w-px h-8 bg-white/20"></div>
