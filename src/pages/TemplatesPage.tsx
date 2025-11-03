@@ -234,6 +234,7 @@ export const TemplatesPage: React.FC = () => {
   };
 
   const handleTagToggle = (tag: string) => {
+    if (tag === 'women\'s day') tag = 'womans day';
     const currentTags = filters.tags || [];
     const newTags = currentTags.includes(tag)
       ? currentTags.filter(t => t !== tag)
@@ -392,7 +393,7 @@ export const TemplatesPage: React.FC = () => {
                       'https://dalovinium-templates-bucket.s3.us-east-2.amazonaws.com/f4a8485f-35cd-50ff-8057-98c62375a916.png',
                   },
                   {
-                    name: 'Eid',
+                    name: 'Eid Ul Fitr',
                     image:
                       'https://dalovinium-templates-bucket.s3.amazonaws.com/3dff79f8-d906-5fc4-8223-c0afdfb3efe9.png',
                   },
@@ -402,7 +403,7 @@ export const TemplatesPage: React.FC = () => {
                       'https://dalovinium-templates-bucket.s3.us-east-2.amazonaws.com/43cdf4f6-60dd-5172-926c-fc4a1f3b4563.png',
                   },
                   {
-                    name: "Women's Day",
+                    name: "women\'s day",
                     image:
                       'https://dalovinium-templates-bucket.s3.amazonaws.com/48969fe6-f545-50be-b88c-79b8075b599e.png',
                   },
