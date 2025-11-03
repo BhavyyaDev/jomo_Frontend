@@ -1,5 +1,5 @@
 import { useAuth0 } from '@auth0/auth0-react';
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
 // import { Toaster } from 'react-hot-toast';
 import { PageLoader } from './components/PageLoader';
@@ -25,6 +25,18 @@ import { Toaster } from 'sonner';
 
 export const App: React.FC = () => {
   const { isLoading, isAuthenticated } = useAuth0();
+
+  // Initialize theme on app load
+  useEffect(() => {
+    const savedTheme = localStorage.getItem('theme') || 'light';
+    const root = window.document.documentElement;
+    
+    // Check system preference if no saved theme
+    const theme = savedTheme || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    
+    root.classList.remove('light', 'dark');
+    root.classList.add(theme);
+  }, []);
 
   if (isLoading) {
     return <PageLoader />;

@@ -1,21 +1,24 @@
 import React, { useState } from 'react';
-import { NavLink, useLocation } from 'react-router-dom';
+import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth0 } from '@auth0/auth0-react';
 import { useAuth } from '../../contexts/AuthProvider';
 import { useRecoilValue } from 'recoil';
+import { createPortal } from 'react-dom';
 import {
   Zap,
   Images,
   X,
   ChevronLeft,
   ChevronRight,
-  LogOut,
   DollarSign,
+  Sun,
+  Moon,
 } from 'lucide-react';
 import { Button } from '../ui';
 import { creditBalanceState, subscriptionState } from '../../state/atoms';
 import { LogoutButton } from '../LogoutButton';
 import { SubscriptionBadge } from '../SubscriptionBadge';
+import { useTheme } from '../../hooks/useTheme';
 
 interface SidebarProps {
   isOpen: boolean;
@@ -59,11 +62,23 @@ const bottomNavigation: NavItem[] = [
 
 export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose, profile: _profile }) => {
   const location = useLocation();
+  const navigate = useNavigate();
   const { user: auth0User } = useAuth0();
   const { user } = useAuth();
   const creditBalance = useRecoilValue(creditBalanceState);
   const subscription = useRecoilValue(subscriptionState);
   const [isCollapsed, setIsCollapsed] = useState(false);
+  const [showProfileMenu, setShowProfileMenu] = useState(false);
+  const [hoveredItem, setHoveredItem] = useState<string | null>(null);
+  const [tooltipPosition, setTooltipPosition] = useState({ top: 0, left: 0 });
+  const { theme, toggleTheme } = useTheme();
+
+  // Auto-collapse sidebar on subscription page
+  React.useEffect(() => {
+    if (location.pathname === '/subscription') {
+      setIsCollapsed(true);
+    }
+  }, [location.pathname]);
 
   // Check if user is admin
   const isAdmin = user?.role === 'admin';
@@ -96,6 +111,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose, profile: _pro
           lg:translate-x-0 lg:static lg:z-auto
           ${isOpen ? 'translate-x-0' : '-translate-x-full'}
           shadow-xl lg:shadow-none
+          flex flex-col
         `}
       >
         {/* Sidebar header */}
@@ -137,9 +153,17 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose, profile: _pro
         {/* Credits display */}
         {!isCollapsed && (
           <div className="p-4">
-            <div className="bg-gradient-to-r from-primary/10 to-primary/5 rounded-xl p-3 border border-primary/20">
+            <button
+              onClick={() => {
+                navigate('/subscription?tab=plans');
+                if (window.innerWidth < 1024) {
+                  onClose();
+                }
+              }}
+              className="w-full bg-gradient-to-r from-primary/10 to-primary/5 rounded-xl p-3 border border-primary/20 hover:from-primary/15 hover:to-primary/10 transition-all duration-200 cursor-pointer"
+            >
               <div className="flex items-center justify-between">
-                <div>
+                <div className="text-left">
                   <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Credits</p>
                   <p className="text-2xl font-bold text-primary">{creditBalance}</p>
                 </div>
@@ -149,7 +173,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose, profile: _pro
                   </svg>
                 </div>
               </div>
-            </div>
+            </button>
           </div>
         )}
 
@@ -170,6 +194,18 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose, profile: _pro
                       onClose();
                     }
                   }}
+                  onMouseEnter={(e) => {
+                    if (isCollapsed) {
+                      const rect = e.currentTarget.getBoundingClientRect();
+                      setTooltipPosition({ top: rect.top + rect.height / 2, left: rect.right });
+                      setHoveredItem(item.name);
+                    }
+                  }}
+                  onMouseLeave={() => {
+                    if (isCollapsed) {
+                      setHoveredItem(null);
+                    }
+                  }}
                   className={`
                     group flex items-center px-3 py-2.5 rounded-xl text-sm font-medium
                     transition-all duration-200 relative
@@ -179,7 +215,6 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose, profile: _pro
                     }
                     ${isCollapsed ? 'justify-center' : 'space-x-3'}
                   `}
-                  title={isCollapsed ? item.name : undefined}
                 >
                   <Icon className={`flex-shrink-0 ${isCollapsed ? 'h-5 w-5' : 'h-5 w-5'}`} />
                   {!isCollapsed && (
@@ -192,8 +227,6 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose, profile: _pro
                       )}
                     </>
                   )}
-
-
                 </NavLink>
               );
             })}
@@ -216,17 +249,23 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose, profile: _pro
                   }}
                   className={`
                     group flex items-center px-3 py-2.5 rounded-xl text-sm font-medium
-                    transition-all duration-200
+                    transition-all duration-200 relative
                     ${isActive
                       ? 'bg-gradient-to-r from-primary to-primary/90 text-primary-foreground shadow-lg shadow-primary/25'
                       : 'text-muted-foreground hover:text-foreground hover:bg-muted/50'
                     }
                     ${isCollapsed ? 'justify-center' : 'space-x-3'}
                   `}
-                  title={isCollapsed ? item.name : undefined}
                 >
                   <Icon className={`flex-shrink-0 ${isCollapsed ? 'h-5 w-5' : 'h-5 w-5'}`} />
                   {!isCollapsed && <span>{item.name}</span>}
+
+                  {/* Custom tooltip for collapsed state */}
+                  {isCollapsed && (
+                    <span className="absolute left-full ml-2 px-2 py-1 bg-gray-900 dark:bg-gray-800 text-white text-xs rounded whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-[100000]">
+                      {item.name}
+                    </span>
+                  )}
                 </NavLink>
               );
             })}
@@ -234,11 +273,15 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose, profile: _pro
         </nav>
 
         {/* Sidebar footer */}
-        <div className="p-4 border-t border-border/50 ">
+        <div className="p-4 border-t border-border/50">
           {!isCollapsed ? (
             <div className="space-y-3">
-              {/* User info */}
-              <div className="flex items-center space-x-3 p-3 bg-muted/30 rounded-xl">
+              {/* User info - clickable */}
+              <button
+                onClick={() => setShowProfileMenu(!showProfileMenu)}
+                className="w-full flex items-center space-x-3 p-3 bg-muted/30 hover:bg-muted/50 rounded-xl transition-colors relative"
+                id="profile-button"
+              >
                 {auth0User?.picture && (
                   <div className="relative inline-block">
                     <img
@@ -246,20 +289,20 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose, profile: _pro
                       alt="Profile"
                       className="w-8 h-8 rounded-full ring-2 ring-primary/20"
                     />
-                    <SubscriptionBadge 
+                    <SubscriptionBadge
                       tier={
-                        subscription?.plan === 'basic' 
-                          ? 'pro' 
-                          : subscription?.plan === 'pro'
+                        subscription?.plan === 'basic'
                           ? 'pro'
-                          : (subscription?.plan as 'free' | 'pro' | 'max' | 'enterprise') || 'free'
-                      } 
-                      size="sm" 
+                          : subscription?.plan === 'pro'
+                            ? 'pro'
+                            : (subscription?.plan as 'free' | 'pro' | 'max' | 'enterprise') || 'free'
+                      }
+                      size="sm"
                       showTooltip={true}
                     />
                   </div>
                 )}
-                <div className="flex-1 min-w-0">
+                <div className="flex-1 min-w-0 text-left">
                   <p className="text-sm font-medium text-foreground truncate">
                     {auth0User?.name}
                   </p>
@@ -267,46 +310,181 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose, profile: _pro
                     {auth0User?.email}
                   </p>
                 </div>
-              </div>
-
-              {/* Logout button */}
-              <LogoutButton className="w-full bg-destructive/10 hover:bg-destructive/20 text-destructive border-destructive/20" />
+              </button>
             </div>
           ) : (
             <div className="flex flex-col items-center space-y-3">
-              {auth0User?.picture && (
-                <div className="relative inline-block">
-                  <img
-                    src={auth0User.picture}
-                    alt="Profile"
-                    className="w-8 h-8 rounded-full ring-2 ring-primary/20"
-                    title={auth0User.name}
-                  />
-                  <SubscriptionBadge 
-                    tier={
-                      subscription?.plan === 'basic' 
-                        ? 'pro' 
-                        : subscription?.plan === 'pro'
-                        ? 'pro'
-                        : (subscription?.plan as 'free' | 'pro' | 'max' | 'enterprise') || 'free'
-                    } 
-                    size="sm" 
-                    showTooltip={true}
-                  />
-                </div>
-              )}
-              <Button
-                variant="ghost"
-                size="sm"
-                className="p-2 text-destructive border-2 border-white hover:text-destructive hover:bg-destructive/10"
-                title="Logout"
+              {/* Profile icon - clickable */}
+              <button
+                onClick={() => setShowProfileMenu(!showProfileMenu)}
+                onMouseEnter={(e) => {
+                  const rect = e.currentTarget.getBoundingClientRect();
+                  setTooltipPosition({ top: rect.top + rect.height / 2, left: rect.right });
+                  setHoveredItem('profile');
+                }}
+                onMouseLeave={() => {
+                  setHoveredItem(null);
+                }}
+                className="relative inline-block hover:opacity-80 transition-opacity"
+                id="profile-button-collapsed"
               >
-                <LogOut className="h-4 w-4 " />
-              </Button>
+                {auth0User?.picture && (
+                  <>
+                    <img
+                      src={auth0User.picture}
+                      alt="Profile"
+                      className="w-8 h-8 rounded-full ring-2 ring-primary/20"
+                    />
+                    <SubscriptionBadge
+                      tier={
+                        subscription?.plan === 'basic'
+                          ? 'pro'
+                          : subscription?.plan === 'pro'
+                            ? 'pro'
+                            : (subscription?.plan as 'free' | 'pro' | 'max' | 'enterprise') || 'free'
+                      }
+                      size="sm"
+                      showTooltip={false}
+                    />
+                  </>
+                )}
+              </button>
             </div>
           )}
         </div>
+
       </aside>
+
+      {/* Tooltip for collapsed sidebar - rendered via portal */}
+      {isCollapsed && hoveredItem && createPortal(
+        <div
+          style={{
+            position: 'fixed',
+            top: `${tooltipPosition.top}px`,
+            left: `${tooltipPosition.left + 8}px`,
+            transform: 'translateY(-50%)',
+            zIndex: 100002,
+          }}
+          className="px-2 py-1 bg-gray-900 dark:bg-gray-800 text-white text-xs rounded whitespace-nowrap pointer-events-none shadow-lg"
+        >
+          {hoveredItem === 'profile' ? auth0User?.name : hoveredItem}
+        </div>,
+        document.body
+      )}
+
+      {/* Profile menu popover - rendered via portal to escape sidebar stacking context */}
+      {showProfileMenu && createPortal(
+        <>
+          <div
+            style={{
+              position: 'fixed',
+              inset: 0,
+              zIndex: 100000,
+              backgroundColor: 'transparent',
+
+            }}
+            onClick={() => setShowProfileMenu(false)}
+          />
+          {!isCollapsed ? (
+            <div
+              style={{
+                position: 'fixed',
+                bottom: '80px',
+                left: '16px',
+                width: '224px',
+                zIndex: 100001,
+                borderRadius: '12px',
+                overflow: 'hidden',
+                boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.3), 0 10px 10px -5px rgba(0, 0, 0, 0.2)'
+              }}
+              className="bg-card border border-border"
+            >
+              {/* Theme toggle */}
+              <button
+                onClick={() => {
+                  toggleTheme();
+                  setShowProfileMenu(false);
+                }}
+                className="w-full flex items-center gap-3 px-4 py-3 hover:bg-muted/50 transition-colors"
+              >
+                {theme === 'dark' ? (
+                  <>
+                    <Sun className="h-4 w-4 text-yellow-500" />
+                    <span className="text-sm font-medium">Light Mode</span>
+                  </>
+                ) : (
+                  <>
+                    <Moon className="h-4 w-4 text-slate-700" />
+                    <span className="text-sm font-medium">Dark Mode</span>
+                  </>
+                )}
+              </button>
+
+              {/* Divider */}
+              <div className="border-t border-border" />
+
+              {/* Logout button */}
+              <div className="p-2">
+                <LogoutButton className="w-full bg-destructive/10 hover:bg-destructive/20 text-destructive border-destructive/20" />
+              </div>
+            </div>
+          ) : (
+            <div
+              style={{
+                position: 'fixed',
+                bottom: '65px',
+                left: '10px',
+                width: '224px',
+                zIndex: 100001,
+                borderRadius: '12px',
+                overflow: 'hidden',
+                boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.3), 0 10px 10px -5px rgba(0, 0, 0, 0.2)'
+              }}
+              className="bg-card border border-border"
+            >
+              {/* User info */}
+              <div className="px-4 py-3 border-b border-border">
+                <p className="text-sm font-medium text-foreground truncate">
+                  {auth0User?.name}
+                </p>
+                <p className="text-xs text-muted-foreground truncate">
+                  {auth0User?.email}
+                </p>
+              </div>
+
+              {/* Theme toggle */}
+              <button
+                onClick={() => {
+                  toggleTheme();
+                  setShowProfileMenu(false);
+                }}
+                className="w-full flex items-center gap-3 px-4 py-3 hover:bg-muted/50 transition-colors"
+              >
+                {theme === 'dark' ? (
+                  <>
+                    <Sun className="h-4 w-4 text-yellow-500" />
+                    <span className="text-sm font-medium">Light Mode</span>
+                  </>
+                ) : (
+                  <>
+                    <Moon className="h-4 w-4 text-slate-700" />
+                    <span className="text-sm font-medium">Dark Mode</span>
+                  </>
+                )}
+              </button>
+
+              {/* Divider */}
+              <div className="border-t border-border" />
+
+              {/* Logout button */}
+              <div className="p-2">
+                <LogoutButton className="w-full bg-destructive/10 hover:bg-destructive/20 text-destructive border-destructive/20" />
+              </div>
+            </div>
+          )}
+        </>,
+        document.body
+      )}
     </>
   );
 };

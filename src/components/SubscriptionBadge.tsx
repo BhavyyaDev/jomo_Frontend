@@ -122,7 +122,7 @@ export const SubscriptionBadge: React.FC<SubscriptionBadgeProps> = ({
             duration-200
             pointer-events-none
             shadow-lg
-            z-10
+            z-[100000]
           "
           role="tooltip"
         >

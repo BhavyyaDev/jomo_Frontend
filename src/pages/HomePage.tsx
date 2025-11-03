@@ -299,7 +299,7 @@ export const HomePage: React.FC = () => {
                 {/* Text content */}
                 <div className="max-w-md z-10">
                   <h2 className="text-base sm:text-lg md:text-3xl font-bold text-white mb-1.5 md:mb-2 leading-tight">
-                    Create festival posters{' '} <br className="md:hidden" /> 
+                    Create festival posters{' '} <br className="md:hidden" />
                     <span className="bg-gradient-to-r from-teal-300 to-cyan-300 bg-clip-text text-transparent">
                       in 3 easy steps
                     </span>
@@ -416,7 +416,7 @@ export const HomePage: React.FC = () => {
             </div>
           </div>
 
-          {/* Section 3: Explore Categories - Stacked Images (Always animated on mobile) */}
+          {/* Section 3: Explore Categories - Stacked Images with horizontal layout on desktop */}
           <div className="space-y-4">
             <div className="flex items-center justify-between">
               <h2 className="text-xl md:text-2xl font-bold text-foreground">Explore templates</h2>
@@ -428,33 +428,25 @@ export const HomePage: React.FC = () => {
                   onClick={() => navigate(`/templates?tags=${encodeURIComponent(category.tag)}`)}
                   className="group relative overflow-hidden rounded-xl md:rounded-2xl transition-all duration-300"
                 >
-                  {/* Mobile: Vertical layout with title, images, description */}
-                  <div className={`${category.bgColor} p-3 md:p-4 h-48 md:h-40 flex flex-col md:flex-row md:items-center md:justify-between`}>
-                    {/* Title at top on mobile */}
-                    <div className="text-left md:flex-1 md:pr-2">
-                      <h3 className="font-bold text-white text-base md:text-lg mb-1">
+                  {/* Mobile: Vertical layout */}
+                  <div className={`${category.bgColor} p-3 h-48 flex flex-col md:hidden`}>
+                    <div className="text-left">
+                      <h3 className="font-bold text-white text-base mb-1">
                         {category.name}
                       </h3>
-                      <p className="text-white/80 text-xs mb-1 md:mb-2 hidden md:block">
-                        {category.subtitle}
-                      </p>
                     </div>
 
-                    {/* Stacked Images - Always spread on mobile, hover on desktop */}
-                    <div className="relative w-full h-24 md:w-32 md:h-32 flex-shrink-0 my-2 md:my-0">
+                    <div className="relative w-full h-24 flex-shrink-0 my-2">
                       {category.images.map((img, idx) => {
-                        // Mobile: always spread, Desktop: spread on hover
                         const mobileTransform = `rotate(${(idx - 1) * 15}deg) translateX(${(idx - 1) * 8}px)`;
-                        const desktopTransform = `rotate(${(idx - 1) * 12}deg)`;
-
                         return (
                           <div
                             key={idx}
-                            className="absolute w-16 h-24 md:w-24 md:h-32 rounded-lg overflow-hidden shadow-lg transition-all duration-500"
+                            className="absolute w-16 h-24 rounded-lg overflow-hidden shadow-lg transition-all duration-500"
                             style={{
                               left: '50%',
                               bottom: '0',
-                              transform: `translateX(-50%) ${isMobile ? mobileTransform : desktopTransform}`,
+                              transform: `translateX(-50%) ${mobileTransform}`,
                               zIndex: idx === 1 ? 3 : (idx === 0 ? 2 : 1),
                               transformOrigin: 'bottom center',
                             }}
@@ -467,30 +459,68 @@ export const HomePage: React.FC = () => {
                           </div>
                         );
                       })}
-                      {/* Desktop hover effect */}
-                      <style>{`
-                        @media (min-width: 768px) {
-                          .group:hover .absolute:nth-child(1) {
-                            transform: translateX(-50%) rotate(-18deg) translateX(-12px) !important;
-                          }
-                          .group:hover .absolute:nth-child(2) {
-                            transform: translateX(-50%) rotate(0deg) !important;
-                          }
-                          .group:hover .absolute:nth-child(3) {
-                            transform: translateX(-50%) rotate(18deg) translateX(12px) !important;
-                          }
-                        }
-                      `}</style>
                     </div>
 
-                    {/* Description and count at bottom on mobile */}
                     <div className="text-left">
-                      <p className="text-white/80 text-xs mb-1 md:hidden">
+                      <p className="text-white/80 text-xs mb-1">
                         {category.subtitle}
                       </p>
                       <p className="text-white/90 text-xs font-semibold">
                         {category.count} templates
                       </p>
+                    </div>
+                  </div>
+
+                  {/* Desktop: Horizontal layout with stacked images on right */}
+                  <div className={`${category.bgColor} p-4 h-40 hidden md:flex items-center relative overflow-hidden`}>
+                    {/* Left side - Text content with more space */}
+                    <div className="text-left z-10 flex-1 pr-6">
+                      <h3 className="font-bold text-white text-lg mb-1">
+                        {category.name}
+                      </h3>
+                      <p className="text-white/90 text-sm mb-1">
+                        {category.subtitle}
+                      </p>
+                      <p className="text-white font-semibold text-sm">
+                        {category.count} templates
+                      </p>
+                    </div>
+
+                    {/* Right side - Stacked images positioned at right edge */}
+                    <div className="absolute right-5 top-1/2 -translate-y-1/2 w-28 h-36">
+                      {category.images.map((img, idx) => {
+                        return (
+                          <div
+                            key={idx}
+                            className="absolute w-24 h-32 rounded-lg overflow-hidden shadow-2xl transition-all duration-500"
+                            style={{
+                              right: '0',
+                              top: '50%',
+                              transform: `translateY(-50%) rotate(${(idx - 1) * 12}deg)`,
+                              zIndex: idx === 1 ? 3 : (idx === 0 ? 2 : 1),
+                              transformOrigin: 'center center',
+                            }}
+                          >
+                            <img
+                              src={img}
+                              alt={`${category.name} ${idx + 1}`}
+                              className="w-full h-full object-cover"
+                            />
+                          </div>
+                        );
+                      })}
+                      {/* Desktop hover effect */}
+                      <style>{`
+                        .group:hover .absolute:nth-child(1) {
+                          transform: translateY(-50%) rotate(-20deg) translateX(-16px) !important;
+                        }
+                        .group:hover .absolute:nth-child(2) {
+                          transform: translateY(-50%) rotate(0deg) !important;
+                        }
+                        .group:hover .absolute:nth-child(3) {
+                          transform: translateY(-50%) rotate(20deg) translateX(16px) !important;
+                        }
+                      `}</style>
                     </div>
                   </div>
                 </button>
