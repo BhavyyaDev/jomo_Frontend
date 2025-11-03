@@ -11,7 +11,7 @@ export const LoginPage: React.FC = () => {
   const location = useLocation();
   
   // Get the intended destination from location state
-  const from = (location.state as any)?.from?.pathname || '/dashboard';
+  const from = (location.state as any)?.from?.pathname || '/home';
 
   // Redirect if already authenticated
   if (isAuthenticated) {

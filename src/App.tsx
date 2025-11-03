@@ -17,6 +17,7 @@ import {
   BrandsPage,
   BrandFlowPage,
   BrandViewPage,
+  HomePage,
 } from './pages';
 import { AdminGuard } from './components/AdminGuard';
 import LoadingStatesDemo from './components/examples/LoadingStatesDemo';
@@ -37,6 +38,10 @@ export const App: React.FC = () => {
         <Route path='/callback' element={<CallbackPage />} />
 
         {/* Protected routes */}
+        <Route
+          path='/home'
+          element={<AuthenticationGuard component={HomePage} />}
+        />
         <Route
           path='/dashboard'
           element={<AuthenticationGuard component={DashboardPage} />}
@@ -93,19 +98,19 @@ export const App: React.FC = () => {
           element={<AuthenticationGuard component={BrandFlowPage} />}
         />
 
-        {/* Default redirect - redirect to login if not authenticated, otherwise to dashboard */}
+        {/* Default redirect - redirect to login if not authenticated, otherwise to home */}
         <Route
           path='/'
           element={
-            <Navigate to={isAuthenticated ? '/dashboard' : '/login'} replace />
+            <Navigate to={isAuthenticated ? '/home' : '/login'} replace />
           }
         />
 
-        {/* Catch all route - redirect to login if not authenticated, otherwise to dashboard */}
+        {/* Catch all route - redirect to login if not authenticated, otherwise to home */}
         <Route
           path='*'
           element={
-            <Navigate to={isAuthenticated ? '/dashboard' : '/login'} replace />
+            <Navigate to={isAuthenticated ? '/home' : '/login'} replace />
           }
         />
       </Routes>
