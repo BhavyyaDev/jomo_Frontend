@@ -16,7 +16,7 @@ export const GalleryDetailModal: React.FC<GalleryDetailModalProps> = ({
   onClose,
   onDelete,
   onRetry,
-  onDownload
+  onDownload,
 }) => {
   const [imageLoaded, setImageLoaded] = useState(false);
   const [imageDimensions, setImageDimensions] = useState<{
@@ -109,30 +109,32 @@ export const GalleryDetailModal: React.FC<GalleryDetailModalProps> = ({
         className='fixed inset-0 z-50 flex items-center justify-center bg-black/90 p-4 backdrop-blur-sm'
         onClick={handleBackdropClick}
       >
-        <div className='relative flex flex-col items-center'>
-          {/* Close Button */}
-          <button
-            onClick={onClose}
-            className='absolute -top-16 right-0 z-10 rounded-full p-3 text-white/80 transition-colors hover:bg-white/10 hover:text-white'
+        {/* Close Button (Moved and Repositioned) */}
+        <button
+          title='close'
+          onClick={onClose}
+          className='absolute right-6 top-6 z-20 rounded-full p-3 text-white/80 transition-colors hover:bg-white/10 hover:text-white'
+        >
+          <svg
+            className='h-7 w-7'
+            fill='none'
+            stroke='currentColor'
+            viewBox='0 0 24 24'
           >
-            <svg
-              className='h-7 w-7'
-              fill='none'
-              stroke='currentColor'
-              viewBox='0 0 24 24'
-            >
-              <path
-                strokeLinecap='round'
-                strokeLinejoin='round'
-                strokeWidth={2}
-                d='M6 18L18 6M6 6l12 12'
-              />
-            </svg>
-          </button>
+            <path
+              strokeLinecap='round'
+              strokeLinejoin='round'
+              strokeWidth={2}
+              d='M6 18L18 6M6 6l12 12'
+            />
+          </svg>
+        </button>
 
-          {/* Image Container with Natural Dimensions */}
+        {/* Main Content Wrapper */}
+        <div className='relative flex max-h-full w-full max-w-full flex-col items-center'>
+          {/* Image Container with Natural Dimensions (NOW RESPONSIVE) */}
           <div
-            className='relative overflow-hidden rounded-xl bg-white shadow-2xl'
+            className='relative max-h-[60vh] w-full max-w-5xl overflow-hidden rounded-xl bg-transparent shadow-2xl'
             style={getModalImageStyles()}
           >
             {!imageLoaded && (
@@ -144,18 +146,47 @@ export const GalleryDetailModal: React.FC<GalleryDetailModalProps> = ({
             <img
               src={item.result.imageUrl}
               alt='Generated Poster'
-              className={`h-full w-full object-contain transition-opacity duration-500 ${
+              className={`object-fit h-full w-full transition-opacity duration-500 ${
                 imageLoaded ? 'opacity-100' : 'opacity-0'
               }`}
               onLoad={handleImageLoad}
             />
 
-            {/* Floating Action Bar */}
-            <div className='absolute bottom-4 left-1/2 -translate-x-1/2 transform'>
-              <div className='flex gap-2'>
+            {/* Image Info Overlay (Top) - Unchanged */}
+            {imageDimensions && (
+              <div className='absolute left-3 top-3 rounded-full bg-black/60 px-2 py-1 text-[0.3rem] text-white backdrop-blur-md md:px-4 md:py-2 md:text-[0.6rem] md:text-xs'>
+                {imageDimensions.width} × {imageDimensions.height}
+              </div>
+            )}
+          </div>
+
+          {/* Action Bar (MOVED HERE - below the image) */}
+          <div className='mt-4'>
+            <div className='flex gap-2'>
+              <button
+                onClick={handleDownload}
+                className='flex items-center gap-2 rounded-full bg-teal-500 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-teal-600'
+              >
+                <svg
+                  className='h-4 w-4'
+                  fill='none'
+                  stroke='currentColor'
+                  viewBox='0 0 24 24'
+                >
+                  <path
+                    strokeLinecap='round'
+                    strokeLinejoin='round'
+                    strokeWidth={2}
+                    d='M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z'
+                  />
+                </svg>
+                Download
+              </button>
+
+              {onDelete && (
                 <button
-                  onClick={handleDownload}
-                  className='flex items-center gap-2 rounded-full bg-teal-500 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-teal-600'
+                  onClick={() => onDelete(item._id)}
+                  className='flex items-center gap-2 rounded-full border border-red-400/30 bg-red-500 px-4 py-2 text-sm font-medium text-red-100 transition-colors hover:bg-red-500/30'
                 >
                   <svg
                     className='h-4 w-4'
@@ -167,42 +198,13 @@ export const GalleryDetailModal: React.FC<GalleryDetailModalProps> = ({
                       strokeLinecap='round'
                       strokeLinejoin='round'
                       strokeWidth={2}
-                      d='M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z'
+                      d='M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16'
                     />
                   </svg>
-                  Download
+                  Delete
                 </button>
-
-                {onDelete && (
-                  <button
-                    onClick={() => onDelete(item._id)}
-                    className='flex items-center gap-2 rounded-full border border-red-400/30 bg-red-500 px-4 py-2 text-sm font-medium text-red-100 transition-colors hover:bg-red-500/30'
-                  >
-                    <svg
-                      className='h-4 w-4'
-                      fill='none'
-                      stroke='currentColor'
-                      viewBox='0 0 24 24'
-                    >
-                      <path
-                        strokeLinecap='round'
-                        strokeLinejoin='round'
-                        strokeWidth={2}
-                        d='M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16'
-                      />
-                    </svg>
-                    Delete
-                  </button>
-                )}
-              </div>
+              )}
             </div>
-
-            {/* Image Info Overlay (Top) */}
-            {imageDimensions && (
-              <div className='absolute left-4 top-4 rounded-full bg-black/60 px-4 py-2 text-[0.5rem] text-white backdrop-blur-md md:text-xs'>
-                {imageDimensions.width} × {imageDimensions.height}
-              </div>
-            )}
           </div>
         </div>
       </div>
@@ -341,6 +343,7 @@ export const GalleryDetailModal: React.FC<GalleryDetailModalProps> = ({
         <div className='flex flex-shrink-0 items-center justify-between border-b border-gray-700 px-6 py-4'>
           <h2 className='text-xl font-semibold text-white'>Poster Details</h2>
           <button
+            title='close'
             onClick={onClose}
             className='rounded-full p-2 text-gray-400 transition-colors hover:bg-gray-700 hover:text-white'
           >
@@ -424,7 +427,7 @@ export const GalleryDetailModal: React.FC<GalleryDetailModalProps> = ({
             </div>
 
             {/* Actions: Retry and Delete */}
-            <div className='mt-auto flex w-full flex-col gap-3 mb-6 md:mb-0 border-t border-gray-700/50 pt-6 sm:flex-row'>
+            <div className='mb-6 mt-auto flex w-full flex-col gap-3 border-t border-gray-700/50 pt-6 sm:flex-row md:mb-0'>
               {item.status === 'failed' && onRetry && (
                 <button
                   onClick={() => onRetry(item._id)}

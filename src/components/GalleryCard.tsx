@@ -147,22 +147,6 @@ export const GalleryCard: React.FC<GalleryCardProps> = ({
           
           {/* Shimmer Effect on Hover */}
           <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-1000 ease-in-out" />
-          
-          {/* Enhanced Info Overlay */}
-          <div className="absolute hidden md:block bottom-0 left-0 right-0 p-6 text-white transform translate-y-4 group-hover:translate-y-0 transition-all duration-500">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-lg font-bold mb-1">{formatId(item._id)}</p>
-                <p className="text-sm opacity-90">{formatDate(item.createdAt)}</p>
-                <p className="text-xs opacity-75 mt-1">{item.templateId.name}</p>
-              </div>
-              
-              {/* Status Badge */}
-              <div className="bg-green-500/90 backdrop-blur-sm text-white px-3 py-1.5 rounded-full text-xs font-medium border border-green-400/30">
-                ✓ Completed
-              </div>
-            </div>
-          </div>
 
           {/* Corner Accent */}
           <div className="absolute top-4 right-4 w-3 h-3 bg-green-400 rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-500 shadow-lg shadow-green-400/50" />
