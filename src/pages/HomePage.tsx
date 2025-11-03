@@ -642,7 +642,7 @@ export const HomePage: React.FC = () => {
                                 className={`absolute w-16 h-24 md:w-28 md:h-32 rounded-lg overflow-hidden shadow-2xl transition-all duration-500 card-${idx}`}
                                 style={{
                                   left: isMobile ? '50%' : undefined,
-                                  right: isMobile ? undefined : '15%',
+                                  right: isMobile ? undefined : '12%',
                                   top: '50%',
                                   transform: isMobile
                                     ? `translate(calc(-50% + ${mobileOffset}px), -50%) rotate(${mobileRotation}deg)`
