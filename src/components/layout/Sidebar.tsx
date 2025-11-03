@@ -144,9 +144,9 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose, profile: _pro
             </Button>
 
             {/* Mobile close */}
-            <Button variant="ghost" size="sm" onClick={onClose} className="lg:hidden p-1.5 h-auto">
-              <X className="h-4 w-4" />
-            </Button>
+            {/* <Button variant="ghost" size="sm" onClick={onClose} className="lg:hidden p-1.5 h-auto"> */}
+              {/* <X className="h-4 w-4" /> */}
+            {/* </Button> */}
           </div>
         </div>
 

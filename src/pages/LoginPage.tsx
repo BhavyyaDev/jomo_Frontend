@@ -29,9 +29,9 @@ export const LoginPage: React.FC = () => {
       </div>
 
       {/* Main Card Container - Full width with no max-width */}
-      <div className="w-full bg-card shadow-2xl overflow-hidden flex flex-col lg:flex-row min-h-screen">
+      <div className="w-full bg-card lg:rounded-none rounded-none sm:rounded-3xl shadow-2xl overflow-hidden flex flex-col lg:flex-row min-h-screen">
 
-        {/* Left Side - Festival Poster Showcase */}
+        {/* Desktop Left Side - Festival Poster Showcase */}
         <div className="hidden lg:flex w-1/2 relative overflow-hidden order-1">
           {/* Two-color gradient background - Teal to Black */}
           <div className="absolute inset-0 bg-gradient-to-r from-black via-primary/80 to-black"></div>
@@ -199,11 +199,19 @@ export const LoginPage: React.FC = () => {
             .animate-scroll-right {
               animation: scroll-right 20s linear infinite;
             }
+
+            .animate-scroll-left-fast {
+              animation: scroll-left 12s linear infinite;
+            }
+
+            .animate-scroll-right-fast {
+              animation: scroll-right 12s linear infinite;
+            }
           `}</style>
         </div>
 
         {/* Right Side - Sign In Form */}
-        <div className="w-full lg:w-1/2 p-8 lg:p-16 flex flex-col order-2">
+        <div className="w-full lg:w-1/2 p-6 sm:p-8 lg:p-16 flex flex-col order-2">
           {/* Logo */}
           <div className="mb-8">
             <div className="inline-flex items-center space-x-2">
@@ -217,13 +225,104 @@ export const LoginPage: React.FC = () => {
           </div>
 
           {/* Welcome Text */}
-          <div className="mb-8 flex-grow flex flex-col justify-center">
-            <h1 className="text-3xl lg:text-4xl font-bold text-foreground mb-3">
+          <div className="mb-6 sm:mb-8 flex-grow flex flex-col justify-center">
+            <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-foreground mb-2 sm:mb-3">
               Welcome to Jomobit
             </h1>
-            <p className="text-muted-foreground mb-8">
+            <p className="text-sm sm:text-base text-muted-foreground mb-6 sm:mb-8">
               Start your experience with Jomobit by signing in or signing up.
             </p>
+
+            {/* Mobile Banner Card - Shows between welcome and login button */}
+            <div className="lg:hidden relative overflow-hidden rounded-2xl mb-6 sm:mb-8 h-80 sm:h-96">
+              {/* Background gradient */}
+              <div className="absolute inset-0 bg-gradient-to-r from-black via-primary/80 to-black"></div>
+
+              {/* Animated Images - 2 Rows */}
+              <div className="absolute inset-0 overflow-hidden opacity-80 flex flex-col justify-center gap-3 py-4">
+                {/* Row 1 - Scroll Right - Faster */}
+                <div className="flex animate-scroll-right-fast">
+                  {[...Array(3)].map((_, setIdx) => (
+                    <div key={setIdx} className="flex gap-2 px-1">
+                      {[
+                        'https://dalovinium-templates-bucket.s3.amazonaws.com/fa2339a5-c58f-5ff2-bf3c-d007b59de14f.png',
+                        'https://dalovinium-templates-bucket.s3.us-east-2.amazonaws.com/f4a8485f-35cd-50ff-8057-98c62375a916.png',
+                        'https://dalovinium-templates-bucket.s3.amazonaws.com/3dff79f8-d906-5fc4-8223-c0afdfb3efe9.png',
+                        'https://dalovinium-templates-bucket.s3.us-east-2.amazonaws.com/43cdf4f6-60dd-5172-926c-fc4a1f3b4563.png',
+                      ].map((img, idx) => (
+                        <div
+                          key={`${setIdx}-${idx}`}
+                          className="relative rounded-lg overflow-hidden shadow-xl flex-shrink-0"
+                          style={{ width: '100px', height: '140px' }}
+                        >
+                          <img
+                            src={img}
+                            alt=""
+                            className="w-full h-full object-cover"
+                          />
+                        </div>
+                      ))}
+                    </div>
+                  ))}
+                </div>
+
+                {/* Row 2 - Scroll Left - Faster */}
+                <div className="flex animate-scroll-left-fast">
+                  {[...Array(3)].map((_, setIdx) => (
+                    <div key={setIdx} className="flex gap-2 px-1">
+                      {[
+                        'https://dalovinium-templates-bucket.s3.amazonaws.com/48969fe6-f545-50be-b88c-79b8075b599e.png',
+                        'https://dalovinium-templates-bucket.s3.us-east-2.amazonaws.com/fe153a5c-af7b-5df3-af52-553e0045fda7.png',
+                        'https://dalovinium-templates-bucket.s3.amazonaws.com/fa2339a5-c58f-5ff2-bf3c-d007b59de14f.png',
+                        'https://dalovinium-templates-bucket.s3.us-east-2.amazonaws.com/f4a8485f-35cd-50ff-8057-98c62375a916.png',
+                      ].map((img, idx) => (
+                        <div
+                          key={`${setIdx}-${idx}`}
+                          className="relative rounded-lg overflow-hidden shadow-xl flex-shrink-0"
+                          style={{ width: '100px', height: '140px' }}
+                        >
+                          <img
+                            src={img}
+                            alt=""
+                            className="w-full h-full object-cover"
+                          />
+                        </div>
+                      ))}
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Content overlay with padding */}
+              <div className="relative h-full flex flex-col justify-end bg-gradient-to-t from-black/95 via-black/70 to-transparent p-5">
+                <h2 className="text-xl sm:text-2xl font-bold text-white mb-2 leading-tight">
+                  Create <span className="italic font-light">festival</span>{' '}
+                  <span className="bg-gradient-to-r from-teal-300 to-cyan-300 bg-clip-text text-transparent">
+                    posters
+                  </span>
+                </h2>
+                <p className="text-xs sm:text-sm text-white/80 mb-4">
+                  <span className="italic">Transform</span> celebrations with{' '}
+                  <span className="text-teal-300 font-medium">AI-powered</span> generation
+                </p>
+                <div className="flex items-center gap-5 text-center">
+                  <div>
+                    <div className="text-lg sm:text-xl font-bold text-teal-300">500+</div>
+                    <div className="text-[10px] sm:text-xs text-white/60 uppercase tracking-wide">Templates</div>
+                  </div>
+                  <div className="w-px h-8 bg-white/20"></div>
+                  <div>
+                    <div className="text-lg sm:text-xl font-bold text-teal-300">15+</div>
+                    <div className="text-[10px] sm:text-xs text-white/60 uppercase tracking-wide">Festivals</div>
+                  </div>
+                  <div className="w-px h-8 bg-white/20"></div>
+                  <div>
+                    <div className="text-lg sm:text-xl font-bold text-teal-300">3</div>
+                    <div className="text-[10px] sm:text-xs text-white/60 uppercase tracking-wide">Steps</div>
+                  </div>
+                </div>
+              </div>
+            </div>
 
             {/* Error message */}
             {error && (
@@ -262,7 +361,7 @@ export const LoginPage: React.FC = () => {
               <div className="absolute inset-0 flex items-center">
                 <div className="w-full border-t border-border"></div>
               </div>
-              <div className="relative flex justify-center text-sm">
+              <div className="relative flex justify-center text-xs md:text-sm lg:text-sm">
                 <span className="px-3 bg-card text-muted-foreground">
                   Secure authentication powered by Auth0
                 </span>
@@ -271,9 +370,9 @@ export const LoginPage: React.FC = () => {
           </div>
 
           {/* Footer */}
-          <div className="mt-8 text-center text-xs text-muted-foreground">
-            <p>
-              Copyright · Jomobit. All Rights Reserved{' '}
+          <div className="mt-6 sm:mt-8 text-center text-[10px] sm:text-xs text-muted-foreground">
+            <p className="leading-relaxed">
+              Copyright · Jomobit. All Rights Reserved{' '}<br></br>
               <a href="#" className="text-primary hover:text-primary/80 transition-colors">
                 Terms & Condition
               </a>{' '}
