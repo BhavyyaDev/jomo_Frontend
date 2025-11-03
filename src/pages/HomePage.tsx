@@ -360,8 +360,8 @@ export const HomePage: React.FC = () => {
                     <button
                       key={festival.id}
                       onClick={() => navigate(`/templates?tags=${encodeURIComponent(festival.tag)}`)}
-                      onMouseEnter={() => setIsHovered(true)}
-                      onMouseLeave={() => setIsHovered(false)}
+                      onMouseEnter={() => !isMobile && setIsHovered(true)}
+                      onMouseLeave={() => !isMobile && setIsHovered(false)}
                       className="flex-shrink-0 rounded-xl overflow-hidden relative"
                       style={{
                         width: isMobile ? '200px' : '256px',
@@ -384,9 +384,9 @@ export const HomePage: React.FC = () => {
                             width: '100%',
                             height: '100%',
                             objectFit: 'cover',
-                            transform: isHovered ? 'scale(1.1)' : 'scale(1)',
+                            transform: !isMobile && isHovered ? 'scale(1.1)' : 'scale(1)',
                             transformOrigin: 'center center',
-                            transition: 'transform 500ms ease-out',
+                            transition: isMobile ? 'none' : 'transform 500ms ease-out',
                           }}
                         />
                       </div>
@@ -395,7 +395,7 @@ export const HomePage: React.FC = () => {
                         className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"
                         style={{
                           opacity: isMobile ? 1 : (isHovered ? 1 : 0),
-                          transition: 'opacity 300ms ease-out',
+                          transition: isMobile ? 'none' : 'opacity 300ms ease-out',
                         }}
                       />
                       {/* Text label - Always visible on mobile */}
@@ -403,7 +403,7 @@ export const HomePage: React.FC = () => {
                         className="absolute bottom-2 md:bottom-3 left-2 md:left-3 text-white font-semibold text-sm md:text-base z-10"
                         style={{
                           opacity: isMobile ? 1 : (isHovered ? 1 : 0),
-                          transition: 'opacity 300ms ease-out',
+                          transition: isMobile ? 'none' : 'opacity 300ms ease-out',
                           transform: 'none',
                         }}
                       >
@@ -426,7 +426,7 @@ export const HomePage: React.FC = () => {
                 <button
                   key={category.id}
                   onClick={() => navigate(`/templates?tags=${encodeURIComponent(category.tag)}`)}
-                  className="group relative overflow-hidden rounded-xl md:rounded-2xl transition-all duration-300"
+                  className={`${isMobile ? '' : 'group'} relative overflow-hidden rounded-xl md:rounded-2xl transition-all duration-300`}
                 >
                   {/* Mobile: Vertical layout */}
                   <div className={`${category.bgColor} p-3 h-48 flex flex-col md:hidden`}>
@@ -529,7 +529,7 @@ export const HomePage: React.FC = () => {
               {/* Explore All Card - Large with Button at Bottom Right */}
               <button
                 onClick={() => navigate('/templates')}
-                className="group relative overflow-hidden rounded-xl md:rounded-2xl"
+                className={`${isMobile ? '' : 'group'} relative overflow-hidden rounded-xl md:rounded-2xl`}
               >
                 {/* Two-color gradient background - Teal to Black */}
                 <div className="absolute inset-0 bg-gradient-to-r from-black via-teal-950 to-black"></div>
@@ -618,7 +618,7 @@ export const HomePage: React.FC = () => {
                   {/* First card - Colored category card with vertical layout (always animated on mobile) */}
                   <button
                     onClick={() => navigate(`/templates?tags=${encodeURIComponent(row.festival.tag)}`)}
-                    className="flex-shrink-0 w-36 md:w-48 rounded-xl md:rounded-2xl overflow-hidden group relative transition-all duration-300"
+                    className={`flex-shrink-0 w-36 md:w-48 rounded-xl md:rounded-2xl overflow-hidden ${isMobile ? '' : 'group'} relative transition-all duration-300`}
                   >
                     <div className={`${row.festival.bgColor} p-3 md:p-4 h-56 md:h-64 flex flex-col justify-between`}>
                       {/* Top - Festival name */}
@@ -635,21 +635,20 @@ export const HomePage: React.FC = () => {
                             const zIndex = idx === 1 ? 3 : (idx === 0 ? 2 : 1);
                             const mobileRotation = (idx - 1) * 15;
                             const mobileOffset = (idx - 1) * 24;
-                            const desktopRotation = (idx - 1) * 8;
-                            const desktopOffset = (idx - 1) * 20;
 
                             return (
                               <div
                                 key={idx}
-                                className={`absolute w-16 h-24 md:w-24 md:h-32 rounded-lg overflow-hidden shadow-lg transition-all duration-500 card-${idx}`}
+                                className={`absolute w-16 h-24 md:w-28 md:h-32 rounded-lg overflow-hidden shadow-2xl transition-all duration-500 card-${idx}`}
                                 style={{
-                                  left: '50%',
-                                  bottom: '0',
+                                  left: isMobile ? '50%' : undefined,
+                                  right: isMobile ? undefined : '15%',
+                                  top: '50%',
                                   transform: isMobile
-                                    ? `translateX(calc(-50% + ${mobileOffset}px)) rotate(${mobileRotation}deg)`
-                                    : `translateX(calc(-50% + ${desktopOffset}px)) rotate(${desktopRotation}deg)`,
+                                    ? `translate(calc(-50% + ${mobileOffset}px), -50%) rotate(${mobileRotation}deg)`
+                                    : `translateY(-50%) rotate(${(idx - 1) * 12}deg)`,
                                   zIndex: zIndex,
-                                  transformOrigin: 'bottom center',
+                                  transformOrigin: 'center center',
                                 }}
                               >
                                 <img
@@ -660,17 +659,17 @@ export const HomePage: React.FC = () => {
                               </div>
                             );
                           })}
-                          {/* Desktop hover effect only */}
+                          {/* Desktop hover effect only - Flower animation */}
                           <style>{`
                             @media (min-width: 768px) {
                               .group:hover .card-0 {
-                                transform: translateX(calc(-50% + -24px)) rotate(-15deg) !important;
+                                transform: translateY(-50%) rotate(-20deg) translateX(-16px) !important;
                               }
                               .group:hover .card-1 {
-                                transform: translateX(-50%) rotate(0deg) !important;
+                                transform: translateY(-50%) rotate(0deg) !important;
                               }
                               .group:hover .card-2 {
-                                transform: translateX(calc(-50% + 24px)) rotate(15deg) !important;
+                                transform: translateY(-50%) rotate(20deg) translateX(16px) !important;
                               }
                             }
                           `}</style>
@@ -694,21 +693,21 @@ export const HomePage: React.FC = () => {
                     <button
                       key={template.id}
                       onClick={() => navigate(`/templates?tags=${encodeURIComponent(row.festival.tag)}`)}
-                      className="flex-shrink-0 w-36 md:w-48 h-56 md:h-64 rounded-xl overflow-hidden group relative transition-all duration-300"
+                      className={`flex-shrink-0 w-36 md:w-48 h-56 md:h-64 rounded-xl overflow-hidden ${isMobile ? '' : 'group'} relative transition-all duration-300`}
                     >
                       <img
                         src={template.image}
                         alt={template.name}
-                        className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
+                        className={`w-full h-full object-cover ${isMobile ? '' : 'transition-transform duration-500 group-hover:scale-110'}`}
                       />
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
+                      {/* <div className={`absolute inset-0 bg-gradient-to-t from-black/60 to-transparent ${isMobile ? 'opacity-0' : 'opacity-0 group-hover:opacity-100 transition-opacity'}`} /> */}
                     </button>
                   ))}
 
                   {/* Last card - Explore All style */}
                   <button
                     onClick={() => navigate(`/templates?tags=${encodeURIComponent(row.festival.tag)}`)}
-                    className="flex-shrink-0 w-36 md:w-48 rounded-xl overflow-hidden group relative"
+                    className={`flex-shrink-0 w-36 md:w-48 rounded-xl overflow-hidden ${isMobile ? '' : 'group'} relative`}
                   >
                     {/* Two-color gradient background */}
                     <div className="absolute inset-0 bg-gradient-to-r from-black via-teal-950 to-black"></div>
