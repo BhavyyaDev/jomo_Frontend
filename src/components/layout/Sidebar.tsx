@@ -281,7 +281,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose, profile: _pro
                         ? 'pro'
                         : (subscription?.plan as 'free' | 'pro' | 'max' | 'enterprise') || 'free'
                     } 
-                    size="sm" 
+                    size="lg" 
                     showTooltip={true}
                   />
                 </div>
