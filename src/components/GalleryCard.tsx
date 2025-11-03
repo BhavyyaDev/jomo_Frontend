@@ -108,6 +108,39 @@ export const GalleryCard: React.FC<GalleryCardProps> = ({
     return `#${id.slice(-6).toUpperCase()}`;
   };
 
+  const handleDownload = () => {
+    if (!item?.result?.imageUrl) return; // Safety check
+
+    const imageUrl = item.result.imageUrl;
+    // Ensure the filename extension is .png
+    const filename = `poster-${item._id.slice(-6)}.png`;
+
+    // 1. Create a URL object
+    const url = new URL(imageUrl);
+
+    // 2. Add the ImageKit parameters
+    url.searchParams.append('ik-attachment', 'true');
+    url.searchParams.append('ik-filename', filename);
+
+    // 3. --- THIS IS THE FIX ---
+    // The correct parameter is 'tr' (for transform)
+    // and the value is 'f-png' (for format-png).
+    url.searchParams.append('tr', 'f-png');
+
+    // 4. Create a temporary link
+    const link = document.createElement('a');
+    link.href = url.href;
+
+    // 5. Add the 'download' attribute as a fallback
+    // This tells the browser what to name the file, reinforcing 'ik-filename'.
+    link.download = filename;
+
+    // 6. Trigger the download and clean up
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+
   const handleImageLoad = (e: React.SyntheticEvent<HTMLImageElement>) => {
     setImageLoaded(true);
     const img = e.target as HTMLImageElement;
@@ -119,37 +152,67 @@ export const GalleryCard: React.FC<GalleryCardProps> = ({
 
   // Completed Card with Image
   if (item.status === 'completed' && item.result?.imageUrl) {
-    
     return (
-      <div 
-        className="group relative cursor-pointer transition-all duration-500 hover:scale-[1.02] hover:shadow-2xl break-inside-avoid"
+      <div
+        className='group relative cursor-pointer break-inside-avoid transition-all duration-500 hover:scale-[1.02] hover:shadow-2xl'
         onClick={() => onSelect?.(item)}
-        style={{ aspectRatio: imageDimensions ? `${imageDimensions.width}/${imageDimensions.height}` : '1/1' }}
+        style={{
+          aspectRatio: imageDimensions
+            ? `${imageDimensions.width}/${imageDimensions.height}`
+            : '1/1',
+        }}
       >
         {/* Image */}
-        <div className="relative w-full h-full rounded-xl overflow-hidden bg-gray-100">
+        <div className='relative h-full w-full overflow-hidden rounded-xl bg-gray-100'>
           {!imageLoaded && (
-            <div className="absolute inset-0 flex items-center justify-center">
-              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-teal-500"></div>
+            <div className='absolute inset-0 flex items-center justify-center'>
+              <div className='h-8 w-8 animate-spin rounded-full border-b-2 border-teal-500'></div>
             </div>
           )}
           <img
             src={item.result.imageUrl}
             alt={item.templateId.name}
-            className={`w-full h-full object-cover transition-all duration-500 ${
+            className={`h-full w-full object-cover transition-all duration-500 ${
               imageLoaded ? 'opacity-100' : 'opacity-0'
             }`}
             onLoad={handleImageLoad}
           />
-          
+
+          {/* --- MODIFIED DOWNLOAD BUTTON --- */}
+          <button
+            onClick={e => {
+              e.stopPropagation();
+              handleDownload();
+            }}
+            title='Download Image'
+            // --- THIS LINE IS CHANGED ---
+            className='absolute right-3 top-3 z-10 flex h-8 w-8 items-center justify-center rounded-full bg-black/40 text-white opacity-100 backdrop-blur-sm transition-all duration-300 md:opacity-0 md:hover:scale-110 md:hover:bg-black/60 md:group-hover:opacity-100'
+          >
+            <svg
+              className='h-4 w-4'
+              xmlns='http://www.w3.org/2000/svg'
+              fill='none'
+              viewBox='0 0 24 24'
+              strokeWidth='2'
+              stroke='currentColor'
+            >
+              <path
+                strokeLinecap='round'
+                strokeLinejoin='round'
+                d='M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3'
+              />
+            </svg>
+          </button>
+          {/* --- END BUTTON --- */}
+
           {/* Enhanced Gradient Overlay */}
-          <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-all duration-500" />
-          
+          <div className='absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent opacity-0 transition-all duration-500 group-hover:opacity-100' />
+
           {/* Shimmer Effect on Hover */}
-          <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-1000 ease-in-out" />
+          <div className='absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/20 to-transparent transition-transform duration-1000 ease-in-out group-hover:translate-x-full' />
 
           {/* Corner Accent */}
-          <div className="absolute top-4 right-4 w-3 h-3 bg-green-400 rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-500 shadow-lg shadow-green-400/50" />
+          <div className='absolute right-4 top-4 h-3 w-3 rounded-full bg-green-400 opacity-0 shadow-lg shadow-green-400/50 transition-opacity duration-500 group-hover:opacity-100' />
         </div>
       </div>
     );
