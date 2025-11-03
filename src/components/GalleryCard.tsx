@@ -313,7 +313,7 @@ export const GalleryCard: React.FC<GalleryCardProps> = ({
           </div>
 
           {/* Action Buttons (Unchanged, layout is hover-based for desktop) */}
-          <div className='hidden md:flex gap-3 opacity-0 transition-opacity duration-300 group-hover:opacity-100'>
+          {/* <div className='hidden md:flex gap-3 opacity-0 transition-opacity duration-300 group-hover:opacity-100'>
             {onRetry && (
               <button
                 onClick={e => {
@@ -336,7 +336,7 @@ export const GalleryCard: React.FC<GalleryCardProps> = ({
                 Delete
               </button>
             )}
-          </div>
+          </div> */}
         </div>
       </PixelCard>
     );
