@@ -16,7 +16,7 @@ const BrandIcon: React.FC<{ className?: string }> = ({ className }) => (
 );
 
 const primaryNavigation: NavItem[] = [
-  { name: 'Home', href: '/dashboard', icon: Home },
+  { name: 'Home', href: '/home', icon: Home },
   { name: 'Brands', href: '/brands', icon: BrandIcon },
   { name: 'Generate', href: '/templates', icon: Zap },
   { name: 'Gallery', href: '/gallery', icon: Images },

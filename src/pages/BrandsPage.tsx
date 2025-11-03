@@ -5,6 +5,7 @@ import { Card, CardContent, Button, BrandGridSkeleton } from '../components/ui';
 import { useProfileService } from '../hooks/useProfileService';
 import { Plus, Edit, Eye } from 'lucide-react';
 import type { BusinessProfile } from '../state/atoms';
+import { toast } from 'react-hot-toast';
 
 export const BrandsPage: React.FC = () => {
   const navigate = useNavigate();
@@ -47,11 +48,23 @@ export const BrandsPage: React.FC = () => {
 
   const handleActivateBrand = (brandId: string, e: React.MouseEvent) => {
     e.stopPropagation();
+    if (brandId === activeProfileID) {
+      toast.error('This brand is already active');
+      return;
+    }
     setActiveProfileID(brandId);
     localStorage.setItem('activeProfileID', brandId);
+    toast.success('Brand activated successfully');
   };
 
   const activeBrand = brands.find(brand => brand.id === activeProfileID);
+  
+  // Sort brands to show active brand first
+  const sortedBrands = [...brands].sort((a, b) => {
+    if (a.id === activeProfileID) return -1;
+    if (b.id === activeProfileID) return 1;
+    return 0;
+  });
 
   if (isLoading) {
     return (
@@ -63,12 +76,12 @@ export const BrandsPage: React.FC = () => {
 
   return (
     <Layout showBreadcrumbs={false} noPadding>
-      <div className="max-w-7xl mx-auto px-4 py-8 pb-20 lg:px-8">
+      <div className="max-w-7xl mx-auto px-3 md:px-4 py-6 md:py-8 pb-20 lg:px-8">
         {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 md:gap-4 mb-6 md:mb-8">
           <div>
-            <h1 className="text-3xl font-bold text-foreground">My Brands</h1>
-            <p className="text-muted-foreground mt-1">
+            <h1 className="text-2xl md:text-3xl font-bold text-foreground">My Brands</h1>
+            <p className="text-sm md:text-base text-muted-foreground mt-1">
               Manage your brand profiles and create new ones
             </p>
           </div>
@@ -76,6 +89,7 @@ export const BrandsPage: React.FC = () => {
             onClick={handleCreateNew}
             icon={<Plus className="w-4 h-4" />}
             size="lg"
+            className="w-full sm:w-auto"
           >
             Create New Brand
           </Button>
@@ -83,36 +97,36 @@ export const BrandsPage: React.FC = () => {
 
         {/* Active Brand Display */}
         {activeBrand && (
-          <Card className="mb-6 border-2 border-primary bg-primary/5">
-            <CardContent className="py-4">
-              <div className="flex items-center gap-4">
+          <Card className="mb-4 md:mb-6 border-2 border-primary bg-primary/5">
+            <CardContent className="py-3 md:py-4">
+              <div className="flex items-center gap-3 md:gap-4">
                 <div className="relative">
                   {activeBrand.logo ? (
                     <img
                       src={activeBrand.logo}
                       alt={`${activeBrand.name} logo`}
-                      className="w-16 h-16 object-cover rounded-lg border-2 border-primary shadow-lg"
+                      className="w-12 h-12 md:w-16 md:h-16 object-cover rounded-lg border-2 border-primary shadow-lg"
                     />
                   ) : (
                     <div
-                      className="w-16 h-16 rounded-lg flex items-center justify-center text-white text-2xl font-bold border-2 border-primary shadow-lg"
+                      className="w-12 h-12 md:w-16 md:h-16 rounded-lg flex items-center justify-center text-white text-xl md:text-2xl font-bold border-2 border-primary shadow-lg"
                       style={{ backgroundColor: activeBrand.colorPalette.primary }}
                     >
                       {activeBrand.name.charAt(0).toUpperCase()}
                     </div>
                   )}
-                  <div className="absolute -top-1 -right-1 w-4 h-4 bg-primary rounded-full animate-pulse" />
+                  <div className="absolute -top-1 -right-1 w-3 h-3 md:w-4 md:h-4 bg-primary rounded-full animate-pulse" />
                 </div>
-                <div className="flex-1">
+                <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 mb-1">
-                    <span className="text-xs font-semibold text-primary uppercase tracking-wide">
+                    <span className="text-[10px] md:text-xs font-semibold text-primary uppercase tracking-wide">
                       Current Active Profile
                     </span>
                   </div>
-                  <h3 className="text-lg font-bold text-foreground">
+                  <h3 className="text-base md:text-lg font-bold text-foreground truncate">
                     {activeBrand.name}
                   </h3>
-                  <p className="text-sm text-muted-foreground">
+                  <p className="text-xs md:text-sm text-muted-foreground truncate">
                     {activeBrand.tagline}
                   </p>
                 </div>
@@ -146,9 +160,9 @@ export const BrandsPage: React.FC = () => {
             </CardContent>
           </Card>
         ) : (
-          /* Brand Grid */
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {brands.map((brand) => (
+          /* Brand Grid - 2 columns on mobile */
+          <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 md:gap-6">
+            {sortedBrands.map((brand) => (
               <Card
                 key={brand.id}
                 className={`cursor-pointer hover:shadow-lg transition-all group relative ${brand.id === activeProfileID
@@ -157,25 +171,25 @@ export const BrandsPage: React.FC = () => {
                   }`}
                 onClick={() => handleViewBrand(brand.id)}
               >
-                <CardContent className="pt-6">
+                <CardContent className="pt-3 md:pt-6 px-2 md:px-6 pb-3 md:pb-6">
                   {/* Active Badge */}
                   {brand.id === activeProfileID && (
-                    <div className="absolute top-2 right-2 flex items-center gap-1 bg-primary text-primary-foreground px-2 py-1 rounded-full text-xs font-semibold">
-                      <div className="w-2 h-2 bg-white rounded-full animate-pulse" />
-                      Active
+                    <div className="absolute top-1.5 right-1.5 md:top-2 md:right-2 flex items-center gap-1 bg-primary text-primary-foreground px-1.5 md:px-2 py-0.5 md:py-1 rounded-full text-[10px] md:text-xs font-semibold">
+                      <div className="w-1.5 h-1.5 md:w-2 md:h-2 bg-white rounded-full animate-pulse" />
+                      <span className="hidden md:inline">Active</span>
                     </div>
                   )}
                   {/* Logo */}
-                  <div className="flex items-center justify-center mb-4">
+                  <div className="flex items-center justify-center mb-2 md:mb-4">
                     {brand.logo ? (
                       <img
                         src={brand.logo}
                         alt={`${brand.name} logo`}
-                        className="w-20 h-20 object-cover rounded-lg border-2 border-border"
+                        className="w-12 h-12 md:w-20 md:h-20 object-cover rounded-lg border-2 border-border"
                       />
                     ) : (
                       <div
-                        className="w-20 h-20 rounded-lg flex items-center justify-center text-white text-2xl font-bold"
+                        className="w-12 h-12 md:w-20 md:h-20 rounded-lg flex items-center justify-center text-white text-lg md:text-2xl font-bold"
                         style={{ backgroundColor: brand.colorPalette.primary }}
                       >
                         {brand.name.charAt(0).toUpperCase()}
@@ -183,84 +197,77 @@ export const BrandsPage: React.FC = () => {
                     )}
                   </div>
 
-                  {/* Brand Info */}
-                  <div className="text-center mb-4">
-                    <h3 className="text-lg font-bold text-foreground mb-1 line-clamp-1">
+                  {/* Brand Info - Full text, no trimming */}
+                  <div className="mb-2 md:mb-4">
+                    <h3 className="text-xs md:text-lg font-bold text-foreground mb-1 text-center break-words">
                       {brand.name}
                     </h3>
-                    <p className="text-sm text-muted-foreground line-clamp-2">
+                    <p className="text-[10px] md:text-sm text-muted-foreground text-center break-words">
                       {brand.tagline}
                     </p>
                   </div>
 
-                  {/* Color Palette Preview */}
-                  <div className="flex gap-2 mb-4">
+                  {/* Color Palette Preview with borders */}
+                  <div className="flex gap-1 md:gap-2 mb-2 md:mb-4">
                     <div
-                      className="flex-1 h-8 rounded"
+                      className="flex-1 h-5 md:h-8 rounded border border-gray-200 dark:border-gray-700"
                       style={{ backgroundColor: brand.colorPalette.primary }}
                     />
                     <div
-                      className="flex-1 h-8 rounded"
+                      className="flex-1 h-5 md:h-8 rounded border border-gray-200 dark:border-gray-700"
                       style={{ backgroundColor: brand.colorPalette.secondary }}
                     />
                     <div
-                      className="flex-1 h-8 rounded"
+                      className="flex-1 h-5 md:h-8 rounded border border-gray-200 dark:border-gray-700"
                       style={{ backgroundColor: brand.colorPalette.accent }}
                     />
                   </div>
 
-                  {/* Action Buttons */}
-                  <div className="flex gap-2">
-                    {brand.id === activeProfileID ? (
-                      <>
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          className="flex-1"
-                          onClick={() => handleViewBrand(brand.id)}
-                          icon={<Eye className="w-4 h-4" />}
-                        >
-                          View
-                        </Button>
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          className="flex-1"
-                          onClick={(e) => handleEditBrand(brand.id, e)}
-                          icon={<Edit className="w-4 h-4" />}
-                        >
-                          Edit
-                        </Button>
-                      </>
-                    ) : (
-                      <>
-                        <Button
-                          variant="primary"
-                          size="sm"
-                          className="flex-1"
-                          onClick={(e) => handleActivateBrand(brand.id, e)}
-                        >
-                          Activate
-                        </Button>
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={() => handleViewBrand(brand.id)}
-                          icon={<Eye className="w-4 h-4" />}
-                        >
-                          View
-                        </Button>
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={(e) => handleEditBrand(brand.id, e)}
-                          icon={<Edit className="w-4 h-4" />}
-                        >
-                          Edit
-                        </Button>
-                      </>
-                    )}
+                  {/* View/Edit Buttons Row */}
+                  <div className="flex gap-1 md:gap-2 mb-2">
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleViewBrand(brand.id);
+                      }}
+                      className="flex-1 h-7 md:h-8 rounded-md border border-gray-300 dark:border-gray-600 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors flex items-center justify-center gap-1"
+                      title="View"
+                    >
+                      <Eye className="w-3 h-3 md:w-4 md:h-4 text-muted-foreground" />
+                      <span className="text-[10px] md:text-xs text-muted-foreground">View</span>
+                    </button>
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleEditBrand(brand.id, e);
+                      }}
+                      className="flex-1 h-7 md:h-8 rounded-md border border-gray-300 dark:border-gray-600 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors flex items-center justify-center gap-1"
+                      title="Edit"
+                    >
+                      <Edit className="w-3 h-3 md:w-4 md:h-4 text-muted-foreground" />
+                      <span className="text-[10px] md:text-xs text-muted-foreground">Edit</span>
+                    </button>
                   </div>
+
+                  {/* Activate Button or Active Status */}
+                  {brand.id === activeProfileID ? (
+                    <button
+                      onClick={(e) => handleActivateBrand(brand.id, e)}
+                      className="w-full h-7 md:h-9 rounded-md bg-primary/10 text-primary font-semibold text-xs md:text-sm flex items-center justify-center gap-1.5 cursor-pointer hover:bg-primary/20 transition-colors"
+                    >
+                      <div className="w-2 h-2 bg-primary rounded-full animate-pulse" />
+                      Active
+                    </button>
+                  ) : (
+                    <Button
+                      variant="primary"
+                      size="sm"
+                      className="w-full text-xs md:text-sm h-7 md:h-9"
+                      onClick={(e) => handleActivateBrand(brand.id, e)}
+                    >
+                      Activate
+                    </Button>
+                  )}
                 </CardContent>
               </Card>
             ))}
