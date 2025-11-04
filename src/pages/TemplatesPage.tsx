@@ -228,10 +228,7 @@ export const TemplatesPage: React.FC = () => {
     window.location.href = `/generate?template=${template.id}`;
   };
 
-  const handleModalTemplateSelect = (template: Template) => {
-    setSelectedTemplate(template);
-    // Modal will update automatically due to state change
-  };
+
 
   const handleTagToggle = (tag: string) => {
     if (tag === 'women\'s day') tag = 'womans day';
@@ -681,8 +678,6 @@ export const TemplatesPage: React.FC = () => {
         template={selectedTemplate}
         isOpen={isDetailModalOpen}
         onClose={() => setIsDetailModalOpen(false)}
-        onUseTemplate={handleUseTemplate}
-        onTemplateSelect={handleModalTemplateSelect}
       />
     </Layout>
   );

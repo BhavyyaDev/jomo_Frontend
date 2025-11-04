@@ -88,8 +88,6 @@ interface GalleryCardProps {
 export const GalleryCard: React.FC<GalleryCardProps> = ({
   item,
   onSelect,
-  onDelete,
-  onRetry
 }) => {
   const [imageLoaded, setImageLoaded] = useState(false);
   const [imageDimensions, setImageDimensions] = useState<{ width: number, height: number } | null>(null);

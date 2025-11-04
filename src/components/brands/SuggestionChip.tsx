@@ -14,7 +14,6 @@ const SuggestionChip: React.FC<SuggestionChipProps> = ({
   onClick,
   selected = false,
   icon,
-  variant = 'default',
 }) => {
   return (
     <button

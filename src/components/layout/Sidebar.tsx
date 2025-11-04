@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState } from 'react';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth0 } from '@auth0/auth0-react';
 import { useAuth } from '../../contexts/AuthProvider';
@@ -7,7 +7,6 @@ import { createPortal } from 'react-dom';
 import {
   Zap,
   Images,
-  X,
   ChevronLeft,
   ChevronRight,
   DollarSign,
