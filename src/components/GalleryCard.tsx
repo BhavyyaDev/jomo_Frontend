@@ -2,19 +2,19 @@ import React, { useState } from 'react';
 import type { GalleryItem } from '../hooks/useGalleryService';
 
 // Pixel Card Component for shimmer effects
-const PixelCard = ({ 
-  children, 
+const PixelCard = ({
+  children,
   variant = "default",
   className = "",
-  ...props 
+  ...props
 }: {
   children: React.ReactNode;
   variant?: "processing" | "failed" | "pending" | "default";
   className?: string;
   [key: string]: any;
 }) => {
-  const [pixels, setPixels] = useState<Array<{x: number, y: number, color: string, opacity: number}>>([]);
-  
+  const [pixels, setPixels] = useState<Array<{ x: number, y: number, color: string, opacity: number }>>([]);
+
   const getColors = () => {
     switch (variant) {
       case "processing":
@@ -54,8 +54,8 @@ const PixelCard = ({
   }, [variant]);
 
   return (
-    <div 
-      className={`relative overflow-hidden ${className}`} 
+    <div
+      className={`relative overflow-hidden ${className}`}
       {...props}
     >
       {/* Pixel Overlay */}
@@ -88,11 +88,9 @@ interface GalleryCardProps {
 export const GalleryCard: React.FC<GalleryCardProps> = ({
   item,
   onSelect,
-  onDelete,
-  onRetry
 }) => {
   const [imageLoaded, setImageLoaded] = useState(false);
-  const [imageDimensions, setImageDimensions] = useState<{width: number, height: number} | null>(null);
+  const [imageDimensions, setImageDimensions] = useState<{ width: number, height: number } | null>(null);
 
   const formatDate = (dateString: string) => {
     const date = new Date(dateString);
@@ -172,9 +170,8 @@ export const GalleryCard: React.FC<GalleryCardProps> = ({
           <img
             src={item.result.imageUrl}
             alt={item.templateId.name}
-            className={`h-full w-full object-cover transition-all duration-500 ${
-              imageLoaded ? 'opacity-100' : 'opacity-0'
-            }`}
+            className={`h-full w-full object-cover transition-all duration-500 ${imageLoaded ? 'opacity-100' : 'opacity-0'
+              }`}
             onLoad={handleImageLoad}
           />
 
@@ -224,37 +221,36 @@ export const GalleryCard: React.FC<GalleryCardProps> = ({
         variant='processing'
         className='group relative aspect-[4/5] cursor-pointer break-inside-avoid rounded-2xl'
       >
-        {/* ... (backgrounds unchanged) ... */}
         <div className='absolute inset-0 rounded-2xl bg-gradient-to-br from-blue-600/30 to-cyan-500/30'>
           <div className='absolute inset-0 animate-pulse bg-gradient-to-r from-transparent via-white/20 to-transparent' />
           <div className='absolute inset-0 animate-ping bg-[radial-gradient(circle_at_50%_50%,rgba(59,130,246,0.4),transparent_60%)]' />
         </div>
         <div className='absolute inset-0 rounded-2xl border border-white/30 bg-white/10 shadow-2xl backdrop-blur-md' />
 
-        {/* Content - **UPDATED** */}
-        <div className='relative flex h-full flex-col items-center justify-center p-4 text-center sm:p-8'>
-          {/* Large Processing Text - **UPDATED** */}
-          <div className='mb-4 sm:mb-6'>
-            <h2 className='mb-2 text-xl font-bold tracking-wide text-white sm:text-2xl'>
+        {/* Content */}
+        <div className='relative flex h-full flex-col items-center justify-center p-3 text-center xs:p-4 sm:p-6 md:p-8'>
+          {/* Large Processing Text */}
+          <div className='mb-3 xs:mb-4 sm:mb-5 md:mb-6'>
+            <h2 className='mb-2 text-base font-bold tracking-wide text-white xs:text-lg sm:text-xl md:text-2xl'>
               PROCESSING
             </h2>
-            <div className='border-3 mx-auto h-12 w-12 animate-spin rounded-full border-blue-400 border-t-transparent sm:h-16 sm:w-16' />
+            <div className='border-3 mx-auto h-10 w-10 animate-spin rounded-full border-blue-400 border-t-transparent xs:h-12 xs:w-12 sm:h-14 sm:w-14 md:h-16 md:w-16' />
           </div>
 
-          {/* Info - **UPDATED** */}
-          <div className='space-y-2 sm:space-y-3'>
-            <p className='text-base font-semibold text-white/90 sm:text-lg'>
+          {/* Info */}
+          <div className='space-y-1.5 xs:space-y-2 sm:space-y-2.5 md:space-y-3'>
+            <p className='text-sm font-semibold text-white/90 xs:text-base sm:text-lg'>
               {formatId(item._id)}
             </p>
-            <p className='text-xs text-white/70 sm:text-sm'>
+            <p className='text-[10px] text-white/70 xs:text-xs sm:text-sm'>
               {formatDate(item.createdAt)}
             </p>
-            <p className='text-xs font-medium uppercase tracking-wider text-blue-200'>
+            <p className='text-[10px] font-medium uppercase tracking-wider text-blue-200 xs:text-xs'>
               Generating your poster...
             </p>
           </div>
 
-          {/* Progress Bar (Unchanged) */}
+          {/* Progress Bar */}
           <div className='absolute bottom-0 left-0 right-0 h-1 animate-pulse rounded-b-2xl bg-gradient-to-r from-blue-400 via-cyan-400 to-blue-400' />
         </div>
       </PixelCard>
@@ -266,25 +262,23 @@ export const GalleryCard: React.FC<GalleryCardProps> = ({
     return (
       <PixelCard
         variant='failed'
-        className='group relative aspect-[4/5] cursor-pointer break-inside-avoid rounded-2xl'
-        onClick={() => onSelect?.(item)}
+        className='group relative aspect-[4/5] break-inside-avoid rounded-2xl'
       >
-        {/* ... (backgrounds unchanged) ... */}
         <div className='absolute inset-0 rounded-2xl bg-gradient-to-br from-red-600/40 to-red-700/40'>
           <div className='absolute inset-0 bg-gradient-to-r from-transparent via-red-300/20 to-transparent' />
         </div>
         <div className='absolute inset-0 rounded-2xl border border-red-300/30 bg-white/5 shadow-2xl backdrop-blur-md' />
 
-        {/* Content - **UPDATED** */}
-        <div className='relative flex h-full flex-col items-center justify-center p-4 text-center sm:p-8'>
-          {/* Large Failed Text - **UPDATED** */}
-          <div className='mb-4 sm:mb-6'>
-            <h2 className='mb-4 text-xl font-bold tracking-wide text-red-200 sm:text-2xl'>
+        {/* Content */}
+        <div className='relative flex h-full flex-col items-center justify-center p-3 text-center xs:p-4 sm:p-6 md:p-8'>
+          {/* Large Failed Text */}
+          <div className='mb-3 xs:mb-4 sm:mb-5 md:mb-6'>
+            <h2 className='mb-3 text-base font-bold tracking-wide text-red-200 xs:mb-4 xs:text-lg sm:text-xl md:text-2xl'>
               FAILED
             </h2>
-            <div className='rounded-full border-2 border-red-400/50 bg-red-500/30 p-3 shadow-lg sm:p-4'>
+            <div className='rounded-full border-2 border-red-400/50 bg-red-500/30 p-2.5 shadow-lg xs:p-3 sm:p-3.5 md:p-4'>
               <svg
-                className='h-6 w-6 text-red-300 sm:h-8 sm:w-8'
+                className='h-5 w-5 text-red-300 xs:h-6 xs:w-6 sm:h-7 sm:w-7 md:h-8 md:w-8'
                 fill='none'
                 stroke='currentColor'
                 viewBox='0 0 24 24'
@@ -299,44 +293,15 @@ export const GalleryCard: React.FC<GalleryCardProps> = ({
             </div>
           </div>
 
-          {/* Info - **UPDATED** */}
-          <div className='mb-4 space-y-2 sm:mb-6 sm:space-y-3'>
-            {/* <p className='text-base font-semibold text-white/90 sm:text-lg'>
-              {formatId(item._id)}
-            </p> */}
-            <p className='text-xs text-white/70 sm:text-sm'>
+          {/* Info */}
+          <div className='mb-3 space-y-1.5 xs:mb-4 xs:space-y-2 sm:mb-5 sm:space-y-2.5 md:mb-6 md:space-y-3'>
+            <p className='text-[10px] text-white/70 xs:text-xs sm:text-sm'>
               {formatDate(item.createdAt)}
             </p>
-            <p className='text-xs font-medium uppercase tracking-wider text-red-200'>
+            <p className='text-[10px] font-medium uppercase tracking-wider text-red-200 xs:text-xs'>
               Generation Failed
             </p>
           </div>
-
-          {/* Action Buttons (Unchanged, layout is hover-based for desktop) */}
-          {/* <div className='hidden md:flex gap-3 opacity-0 transition-opacity duration-300 group-hover:opacity-100'>
-            {onRetry && (
-              <button
-                onClick={e => {
-                  e.stopPropagation();
-                  onRetry(item._id);
-                }}
-                className='rounded-lg border border-blue-400/40 bg-blue-500/30 px-4 py-2 text-sm font-medium text-blue-200 transition-all hover:bg-blue-500/40'
-              >
-                Retry
-              </button>
-            )}
-            {onDelete && (
-              <button
-                onClick={e => {
-                  e.stopPropagation();
-                  onDelete(item._id);
-                }}
-                className='rounded-lg border border-red-400/40 bg-red-500/30 px-4 py-2 text-sm font-medium text-red-200 transition-all hover:bg-red-500/40'
-              >
-                Delete
-              </button>
-            )}
-          </div> */}
         </div>
       </PixelCard>
     );
@@ -348,22 +313,21 @@ export const GalleryCard: React.FC<GalleryCardProps> = ({
       variant='pending'
       className='relative aspect-[4/5] cursor-pointer break-inside-avoid rounded-2xl'
     >
-      {/* ... (backgrounds unchanged) ... */}
       <div className='absolute inset-0 rounded-2xl bg-gradient-to-br from-yellow-500/30 to-amber-500/30'>
         <div className='absolute inset-0 animate-pulse bg-gradient-to-r from-transparent via-yellow-300/20 to-transparent' />
       </div>
       <div className='absolute inset-0 rounded-2xl border border-yellow-300/30 bg-white/10 shadow-2xl backdrop-blur-md' />
 
-      {/* Content - **UPDATED** */}
-      <div className='relative flex h-full flex-col items-center justify-center p-4 text-center sm:p-8'>
-        {/* Large Queue Text - **UPDATED** */}
-        <div className='mb-4 sm:mb-6'>
-          <h2 className='mb-4 text-xl font-bold tracking-wide text-yellow-200 sm:text-2xl'>
+      {/* Content */}
+      <div className='relative flex h-full flex-col items-center justify-center p-3 text-center xs:p-4 sm:p-6 md:p-8'>
+        {/* Large Queue Text */}
+        <div className='mb-3 xs:mb-4 sm:mb-5 md:mb-6'>
+          <h2 className='mb-3 text-base font-bold tracking-wide text-yellow-200 xs:mb-4 xs:text-lg sm:text-xl md:text-2xl'>
             IN QUEUE
           </h2>
-          <div className='rounded-full border-2 border-yellow-400/50 bg-yellow-500/30 p-3 shadow-lg sm:p-4'>
+          <div className='rounded-full border-2 border-yellow-400/50 bg-yellow-500/30 p-2.5 shadow-lg xs:p-3 sm:p-3.5 md:p-4'>
             <svg
-              className='h-6 w-6 animate-pulse text-yellow-300 sm:h-8 sm:w-8'
+              className='h-5 w-5 animate-pulse text-yellow-300 xs:h-6 xs:w-6 sm:h-7 sm:w-7 md:h-8 md:w-8'
               fill='none'
               stroke='currentColor'
               viewBox='0 0 24 24'
@@ -378,15 +342,12 @@ export const GalleryCard: React.FC<GalleryCardProps> = ({
           </div>
         </div>
 
-        {/* Info - **UPDATED** */}
-        <div className='space-y-2 sm:space-y-3'>
-          {/* <p className='text-base font-semibold text-white/90 sm:text-lg'>
-            {formatId(item._id)}
-          </p> */}
-          <p className='text-xs text-white/70 sm:text-sm'>
+        {/* Info */}
+        <div className='space-y-1.5 xs:space-y-2 sm:space-y-2.5 md:space-y-3'>
+          <p className='text-[10px] text-white/70 xs:text-xs sm:text-sm'>
             {formatDate(item.createdAt)}
           </p>
-          <p className='text-xs font-medium uppercase tracking-wider text-yellow-200'>
+          <p className='text-[10px] font-medium uppercase tracking-wider text-yellow-200 xs:text-xs'>
             Waiting for processing...
           </p>
         </div>

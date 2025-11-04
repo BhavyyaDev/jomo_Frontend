@@ -16,7 +16,6 @@ export const GalleryDetailModal: React.FC<GalleryDetailModalProps> = ({
   onClose,
   onDelete,
   onRetry,
-  onDownload,
 }) => {
   const [imageLoaded, setImageLoaded] = useState(false);
   const [imageDimensions, setImageDimensions] = useState<{

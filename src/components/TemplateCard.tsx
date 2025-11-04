@@ -87,18 +87,6 @@ export const TemplateCard: React.FC<TemplateCardProps> = memo(
       [template.id, template, buttonState, generatePoster, onUseTemplate]
     );
 
-    const handleDownload = (e: React.MouseEvent) => {
-      e.stopPropagation();
-      // TODO: Implement download functionality
-      console.log('Download template:', template.id);
-    };
-
-    const handleFavorite = (e: React.MouseEvent) => {
-      e.stopPropagation();
-      // TODO: Implement favorite functionality
-      console.log('Favorite template:', template.id);
-    };
-
     const getButtonContent = () => {
       switch (buttonState) {
         case 'generating':
