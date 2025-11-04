@@ -16,18 +16,49 @@ export const GalleryDetailModal: React.FC<GalleryDetailModalProps> = ({
   onClose,
   onDelete,
   onRetry,
-  onDownload
+  onDownload,
 }) => {
   const [imageLoaded, setImageLoaded] = useState(false);
-  const [imageDimensions, setImageDimensions] = useState<{width: number, height: number} | null>(null);
+  const [imageDimensions, setImageDimensions] = useState<{
+    width: number;
+    height: number;
+  } | null>(null);
 
   if (!isOpen || !item) return null;
 
+  console.log(item);
+
   const handleDownload = () => {
-    if (item.result?.imageUrl && onDownload) {
-      const filename = `poster-${item._id.slice(-6)}.png`;
-      onDownload(item.result.imageUrl, filename);
-    }
+    if (!item?.result?.imageUrl) return; // Safety check
+
+    const imageUrl = item.result.imageUrl;
+    // Ensure the filename extension is .png
+    const filename = `poster-${item._id.slice(-6)}.png`;
+
+    // 1. Create a URL object
+    const url = new URL(imageUrl);
+
+    // 2. Add the ImageKit parameters
+    url.searchParams.append('ik-attachment', 'true');
+    url.searchParams.append('ik-filename', filename);
+
+    // 3. --- THIS IS THE FIX ---
+    // The correct parameter is 'tr' (for transform)
+    // and the value is 'f-png' (for format-png).
+    url.searchParams.append('tr', 'f-png');
+
+    // 4. Create a temporary link
+    const link = document.createElement('a');
+    link.href = url.href;
+
+    // 5. Add the 'download' attribute as a fallback
+    // This tells the browser what to name the file, reinforcing 'ik-filename'.
+    link.download = filename;
+
+    // 6. Trigger the download and clean up
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
   };
 
   const handleBackdropClick = (e: React.MouseEvent) => {
@@ -41,7 +72,7 @@ export const GalleryDetailModal: React.FC<GalleryDetailModalProps> = ({
     const img = e.target as HTMLImageElement;
     setImageDimensions({
       width: img.naturalWidth,
-      height: img.naturalHeight
+      height: img.naturalHeight,
     });
   };
 
@@ -50,15 +81,15 @@ export const GalleryDetailModal: React.FC<GalleryDetailModalProps> = ({
 
     const maxWidth = window.innerWidth * 0.9;
     const maxHeight = window.innerHeight * 0.9;
-    
+
     let { width, height } = imageDimensions;
-    
+
     // Scale down if too large
     if (width > maxWidth || height > maxHeight) {
       const widthScale = maxWidth / width;
       const heightScale = maxHeight / height;
       const scale = Math.min(widthScale, heightScale);
-      
+
       width = width * scale;
       height = height * scale;
     }
@@ -67,256 +98,265 @@ export const GalleryDetailModal: React.FC<GalleryDetailModalProps> = ({
       width: `${width}px`,
       height: `${height}px`,
       maxWidth: `${maxWidth}px`,
-      maxHeight: `${maxHeight}px`
+      maxHeight: `${maxHeight}px`,
     };
   };
 
   // For completed items, focus on image display with actual dimensions
   if (item.status === 'completed' && item.result?.imageUrl) {
     return (
-      <div 
-        className="fixed inset-0 bg-black/90 backdrop-blur-sm flex items-center justify-center z-50 p-4"
+      <div
+        className='fixed inset-0 z-50 flex items-center justify-center bg-black/90 p-4 backdrop-blur-sm'
         onClick={handleBackdropClick}
       >
-        <div className="relative flex flex-col items-center">
-          {/* Close Button */}
-          <button
-            onClick={onClose}
-            className="absolute -top-16 right-0 text-white/80 hover:text-white p-3 rounded-full hover:bg-white/10 transition-colors z-10"
+        {/* Close Button (Moved and Repositioned) */}
+        <button
+          title='close'
+          onClick={onClose}
+          className='absolute right-6 top-6 z-20 rounded-full p-3 text-white/80 transition-colors hover:bg-white/10 hover:text-white'
+        >
+          <svg
+            className='h-7 w-7'
+            fill='none'
+            stroke='currentColor'
+            viewBox='0 0 24 24'
           >
-            <svg className="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-            </svg>
-          </button>
+            <path
+              strokeLinecap='round'
+              strokeLinejoin='round'
+              strokeWidth={2}
+              d='M6 18L18 6M6 6l12 12'
+            />
+          </svg>
+        </button>
 
-          {/* Image Container with Natural Dimensions */}
-          <div 
-            className="relative bg-white rounded-xl shadow-2xl overflow-hidden"
+        {/* Main Content Wrapper */}
+        <div className='relative flex max-h-full w-full max-w-full flex-col items-center'>
+          {/* Image Container with Natural Dimensions (NOW RESPONSIVE) */}
+          <div
+            className='relative max-h-[60vh] w-full max-w-5xl overflow-hidden rounded-xl bg-transparent shadow-2xl'
             style={getModalImageStyles()}
           >
             {!imageLoaded && (
-              <div className="absolute inset-0 flex items-center justify-center bg-gray-100">
-                <div className="animate-spin rounded-full h-16 w-16 border-b-4 border-teal-500"></div>
+              <div className='absolute inset-0 flex items-center justify-center bg-gray-100'>
+                <div className='h-16 w-16 animate-spin rounded-full border-b-4 border-teal-500'></div>
               </div>
             )}
-            
+
             <img
               src={item.result.imageUrl}
-              alt="Generated Poster"
-              className={`w-full h-full object-contain transition-opacity duration-500 ${
+              alt='Generated Poster'
+              className={`object-fit h-full w-full transition-opacity duration-500 ${
                 imageLoaded ? 'opacity-100' : 'opacity-0'
               }`}
               onLoad={handleImageLoad}
             />
 
-            {/* Floating Action Bar */}
-            <div className="absolute bottom-4 left-1/2 transform -translate-x-1/2">
-              <div className="flex items-center gap-3 bg-black/80 backdrop-blur-md rounded-full px-6 py-3 border border-white/20">
-                <div className="text-white">
-                  <p className="font-semibold text-sm">#{item._id.slice(-6).toUpperCase()}</p>
-                  <p className="text-xs opacity-75">
-                    {new Date(item.createdAt).toLocaleDateString('en-US', {
-                      year: 'numeric',
-                      month: 'short',
-                      day: 'numeric',
-                      hour: '2-digit',
-                      minute: '2-digit'
-                    })}
-                  </p>
-                </div>
-                
-                <div className="h-8 w-px bg-white/30 mx-2" />
-                
-                <div className="flex gap-2">
-                    <button
-                    onClick={handleDownload}
-                    className="flex items-center gap-2 bg-teal-500 hover:bg-teal-600 text-white px-4 py-2 rounded-full transition-colors text-sm font-medium"
-                  >
-                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                    </svg>
-                    Download
-                  </button>
-                  
-                  {onDelete && (
-                    <button
-                      onClick={() => onDelete(item._id)}
-                      className="flex items-center gap-2 bg-red-500/20 hover:bg-red-500/30 border border-red-400/30 text-red-300 px-4 py-2 rounded-full transition-colors text-sm font-medium"
-                    >
-                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                      </svg>
-                      Delete
-                    </button>
-                  )}
-                </div>
-              </div>
-            </div>
-
-            {/* Image Info Overlay (Top) */}
+            {/* Image Info Overlay (Top) - Unchanged */}
             {imageDimensions && (
-              <div className="absolute top-4 left-4 bg-black/60 backdrop-blur-md rounded-full px-4 py-2 text-white text-xs">
+              <div className='absolute left-3 top-3 rounded-full bg-black/60 px-2 py-1 text-[0.3rem] text-white backdrop-blur-md md:px-4 md:py-2 md:text-[0.6rem] md:text-xs'>
                 {imageDimensions.width} × {imageDimensions.height}
               </div>
             )}
+          </div>
+
+          {/* Action Bar (MOVED HERE - below the image) */}
+          <div className='mt-4'>
+            <div className='flex gap-2'>
+              <button
+                onClick={handleDownload}
+                className='flex items-center gap-2 rounded-full bg-teal-500 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-teal-600'
+              >
+                <svg
+                  className='h-4 w-4'
+                  fill='none'
+                  stroke='currentColor'
+                  viewBox='0 0 24 24'
+                >
+                  <path
+                    strokeLinecap='round'
+                    strokeLinejoin='round'
+                    strokeWidth={2}
+                    d='M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z'
+                  />
+                </svg>
+                Download
+              </button>
+
+              {/* {onDelete && (
+                <button
+                  onClick={() => onDelete(item._id)}
+                  className='flex items-center gap-2 rounded-full border border-red-400/30 bg-red-500 px-4 py-2 text-sm font-medium text-red-100 transition-colors hover:bg-red-500/30'
+                >
+                  <svg
+                    className='h-4 w-4'
+                    fill='none'
+                    stroke='currentColor'
+                    viewBox='0 0 24 24'
+                  >
+                    <path
+                      strokeLinecap='round'
+                      strokeLinejoin='round'
+                      strokeWidth={2}
+                      d='M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16'
+                    />
+                  </svg>
+                  Delete
+                </button>
+              )} */}
+            </div>
           </div>
         </div>
       </div>
     );
   }
 
-  // For non-completed items, show detailed information
+  // For non-completed items, show new RESPONSIVE focused layout replicating the image
   return (
-    <div 
-      className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4"
+    <div
+      className='fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-md'
       onClick={handleBackdropClick}
     >
-      <div className="bg-white dark:bg-gray-900 rounded-xl max-w-lg w-full max-h-[90vh] overflow-y-auto">
-        {/* Header */}
-        <div className="sticky top-0 bg-white dark:bg-gray-900 border-b border-gray-200 dark:border-gray-700 p-6 flex items-center justify-between rounded-t-xl">
-          <div>
-            <h2 className="text-xl font-semibold text-gray-900 dark:text-white">
-              Poster Details
-            </h2>
-            <p className="text-gray-500 dark:text-gray-400 text-sm">
-              #{item._id.slice(-6).toUpperCase()}
-            </p>
-          </div>
-          
+      {/* Modal Container with Linear Gradient Background */}
+      <div
+        className='flex max-h-[90vh] w-full max-w-md flex-col overflow-hidden rounded-xl md:max-w-4xl'
+        style={{
+          background: 'linear-gradient(to bottom right, #042F2E, #000000)',
+        }}
+      >
+        {/* Header: Title and Close Button */}
+        <div className='flex flex-shrink-0 items-center justify-between border-b border-gray-700 px-6 py-4'>
+          <h2 className='text-xl font-semibold text-white'>Poster Details</h2>
           <button
+            title='close'
             onClick={onClose}
-            className="p-2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 transition-colors"
+            className='rounded-full p-2 text-gray-400 transition-colors hover:bg-gray-700 hover:text-white'
           >
-            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+            <svg
+              className='h-6 w-6'
+              fill='none'
+              stroke='currentColor'
+              viewBox='0 0 24 24'
+            >
+              <path
+                strokeLinecap='round'
+                strokeLinejoin='round'
+                strokeWidth={2}
+                d='M6 18L18 6M6 6l12 12'
+              />
             </svg>
           </button>
         </div>
 
-        <div className="p-6 space-y-6">
-          {/* Status Card */}
-          <div className={`p-4 rounded-lg border ${
-            item.status === 'failed' 
-              ? 'bg-red-50 border-red-200 dark:bg-red-900/20 dark:border-red-800'
-              : item.status === 'processing'
-              ? 'bg-blue-50 border-blue-200 dark:bg-blue-900/20 dark:border-blue-800'
-              : 'bg-yellow-50 border-yellow-200 dark:bg-yellow-900/20 dark:border-yellow-800'
-          }`}>
-            <div className="flex items-center gap-3">
-              {item.status === 'failed' && (
-                <div className="p-2 rounded-full bg-red-100 dark:bg-red-800">
-                  <svg className="w-5 h-5 text-red-600 dark:text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                  </svg>
-                </div>
-              )}
-              {item.status === 'processing' && (
-                <div className="p-2 rounded-full bg-blue-100 dark:bg-blue-800">
-                  <div className="w-5 h-5 border-2 border-blue-600 border-t-transparent rounded-full animate-spin" />
-                </div>
-              )}
-              {item.status === 'pending' && (
-                <div className="p-2 rounded-full bg-yellow-100 dark:bg-yellow-800">
-                  <svg className="w-5 h-5 text-yellow-600 dark:text-yellow-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                  </svg>
-                </div>
-              )}
+        {/* Main Content Area: Responsive Layout */}
+        <div className='flex flex-grow flex-col overflow-y-auto p-6 md:flex-row md:gap-8'>
+          {/* Left Column (Image) - Occupies full width on mobile, 50% on desktop */}
+          <div className='mb-6 w-full flex-shrink-0 md:mb-0 md:w-1/2'>
+            {/* This container maintains a 4:5 aspect ratio for layout consistency */}
+            <div className='aspect-[4/5] w-full overflow-hidden rounded-lg bg-transparent'>
+              <img
+                src={item.templateId.images.thumbnail}
+                alt={item.templateId.name}
+                // --- FIX: 'object-contain' ensures the image's aspect ratio is preserved ---
+                className='h-full w-full object-contain'
+              />
+            </div>
+          </div>
+
+          {/* Right Column (Info & Actions) - Occupies full width on mobile, 50% on desktop */}
+          <div className='flex w-full flex-col items-center text-center md:w-1/2 md:items-start md:text-left'>
+            {/* Status Text (e.g., Generation Failed) */}
+            <h3
+              className={`mb-1 text-2xl font-bold ${
+                item.status === 'failed'
+                  ? 'text-red-400'
+                  : item.status === 'processing'
+                    ? 'text-blue-400'
+                    : 'text-yellow-400'
+              }`}
+            >
+              {item.status === 'failed'
+                ? 'Generation Failed'
+                : item.status === 'processing'
+                  ? 'Processing...'
+                  : 'Waiting in Queue'}
+            </h3>
+
+            {/* Created Date (Smaller) */}
+            <p className='mb-8 text-sm text-gray-400'>
+              Created: {new Date(item.createdAt).toLocaleString()}
+            </p>
+
+            {/* Useful Info */}
+            <div className='mb-8 grid w-full grid-cols-1 gap-y-4'>
               <div>
-                <h3 className={`font-semibold capitalize ${
-                  item.status === 'failed' 
-                    ? 'text-red-900 dark:text-red-100'
-                    : item.status === 'processing'
-                    ? 'text-blue-900 dark:text-blue-100'
-                    : 'text-yellow-900 dark:text-yellow-100'
-                }`}>
-                  {item.status === 'failed' ? 'Generation Failed' : 
-                   item.status === 'processing' ? 'Processing' : 'Waiting in Queue'}
-                </h3>
-                <p className={`text-sm ${
-                  item.status === 'failed' 
-                    ? 'text-red-700 dark:text-red-300'
-                    : item.status === 'processing'
-                    ? 'text-blue-700 dark:text-blue-300'
-                    : 'text-yellow-700 dark:text-yellow-300'
-                }`}>
-                  Created: {new Date(item.createdAt).toLocaleString()}
+                <span className='mb-1 block text-sm font-medium text-gray-400'>
+                  Template
+                </span>
+                <p className='text-base text-white'>{item.templateId.name}</p>
+              </div>
+              <div>
+                <span className='mb-1 block text-sm font-medium text-gray-400'>
+                  Profile
+                </span>
+                <p className='text-base text-white'>{item.profileId.name}</p>
+              </div>
+              <div>
+                <span className='mb-1 block text-sm font-medium text-gray-400'>
+                  Aspect Ratio
+                </span>
+                <p className='text-base text-white'>
+                  {item.templateId.aspectRatio.ratio}
                 </p>
               </div>
             </div>
-          </div>
 
-          {/* Error Details for Failed Items */}
-          {item.status === 'failed' && item.error && (
-            <div className="p-4 bg-gray-50 dark:bg-gray-800 rounded-lg">
-              <h4 className="font-medium text-gray-900 dark:text-white mb-2">Error Details</h4>
-              <p className="text-sm text-red-600 dark:text-red-400">{item.error.message}</p>
-              {item.error.code && (
-                <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">Error Code: {item.error.code}</p>
+            {/* Actions: Retry and Delete */}
+            <div className='mb-6 mt-auto flex w-full flex-col gap-3 border-t border-gray-700/50 pt-6 sm:flex-row md:mb-0'>
+              {item.status === 'failed' && onRetry && (
+                <button
+                  onClick={() => onRetry(item._id)}
+                  className='flex flex-1 items-center justify-center gap-2 rounded-lg bg-blue-600 px-5 py-2.5 text-base font-medium text-white transition-colors hover:bg-blue-700'
+                >
+                  <svg
+                    className='h-4 w-4'
+                    fill='none'
+                    stroke='currentColor'
+                    viewBox='0 0 24 24'
+                  >
+                    <path
+                      strokeLinecap='round'
+                      strokeLinejoin='round'
+                      strokeWidth={2}
+                      d='M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15'
+                    />
+                  </svg>
+                  Retry
+                </button>
+              )}
+
+              {onDelete && (
+                <button
+                  onClick={() => onDelete(item._id)}
+                  className={`flex flex-1 items-center justify-center gap-2 rounded-lg border border-red-700/50 px-5 py-2.5 text-base font-medium text-red-400 transition-colors hover:bg-red-900/30`}
+                >
+                  <svg
+                    className='h-4 w-4'
+                    fill='none'
+                    stroke='currentColor'
+                    viewBox='0 0 24 24'
+                  >
+                    <path
+                      strokeLinecap='round'
+                      strokeLinejoin='round'
+                      strokeWidth={2}
+                      d='M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16'
+                    />
+                  </svg>
+                  Delete
+                </button>
               )}
             </div>
-          )}
-
-          {/* Template Info */}
-          <div className="p-4 bg-gray-50 dark:bg-gray-800 rounded-lg">
-            <h4 className="font-medium text-gray-900 dark:text-white mb-2">Template</h4>
-            <p className="text-sm text-gray-600 dark:text-gray-400">{item.templateId.name}</p>
-            <p className="text-xs text-gray-500 dark:text-gray-500 mt-1">
-              Profile: {item.profileId.name}
-            </p>
-          </div>
-
-          {/* Generated Prompt */}
-          {item.prompt?.generated && (
-            <div className="p-4 bg-gray-50 dark:bg-gray-800 rounded-lg">
-              <h4 className="font-medium text-gray-900 dark:text-white mb-2">Generated Prompt</h4>
-              <p className="text-sm text-gray-600 dark:text-gray-400 whitespace-pre-wrap">
-                "{item.prompt.generated}"
-              </p>
-            </div>
-          )}
-
-          {/* Actions */}
-          <div className="flex gap-3 pt-4 border-t border-gray-200 dark:border-gray-700">
-            {item.status === 'failed' && onRetry && (
-              <button
-                onClick={() => onRetry(item._id)}
-                className="flex-1 bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-lg transition-colors flex items-center justify-center gap-2"
-              >
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-                </svg>
-                Retry Generation
-              </button>
-            )}
-
-            {/* Copy Prompt Button */}
-            {item.prompt?.generated && (
-              <button
-                onClick={() => {
-                  navigator.clipboard.writeText(item.prompt?.generated || '');
-                }}
-                className="px-4 py-2 text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white border border-gray-300 dark:border-gray-600 rounded-lg transition-colors flex items-center justify-center gap-2"
-                title="Copy Prompt"
-              >
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
-                </svg>
-                Copy
-              </button>
-            )}
-
-            {onDelete && (
-              <button
-                onClick={() => onDelete(item._id)}
-                className="px-4 py-2 text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg transition-colors flex items-center justify-center gap-2"
-              >
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                </svg>
-                Delete
-              </button>
-            )}
           </div>
         </div>
       </div>

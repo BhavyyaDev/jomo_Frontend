@@ -1,72 +1,40 @@
 /**
  * Toast Notification Utility
- * Wrapper around react-hot-toast for consistent notification styling
+ * Wrapper around sonner for consistent notification styling
  */
 
-import toast from 'react-hot-toast';
+import { toast } from 'sonner';
 
 export const showToast = {
   success: (message: string) => {
     toast.success(message, {
       duration: 4000,
-      position: 'top-right',
-      style: {
-        background: '#10B981',
-        color: '#fff',
-      },
-      iconTheme: {
-        primary: '#fff',
-        secondary: '#10B981',
-      },
     });
   },
 
   error: (message: string) => {
     toast.error(message, {
       duration: 5000,
-      position: 'top-right',
-      style: {
-        background: '#EF4444',
-        color: '#fff',
-      },
-      iconTheme: {
-        primary: '#fff',
-        secondary: '#EF4444',
-      },
     });
   },
 
   warning: (message: string) => {
-    toast(message, {
+    toast.warning(message, {
       duration: 4000,
-      position: 'top-right',
-      icon: '⚠️',
-      style: {
-        background: '#F59E0B',
-        color: '#fff',
-      },
     });
   },
 
   info: (message: string) => {
-    toast(message, {
+    toast.info(message, {
       duration: 4000,
-      position: 'top-right',
-      icon: 'ℹ️',
-      style: {
-        background: '#3B82F6',
-        color: '#fff',
-      },
     });
   },
 
   loading: (message: string) => {
-    return toast.loading(message, {
-      position: 'top-right',
-    });
+    return toast.loading(message);
   },
 
-  dismiss: (toastId?: string) => {
+  dismiss: (toastId?: string | number) => {
     if (toastId) {
       toast.dismiss(toastId);
     } else {
@@ -82,17 +50,7 @@ export const showToast = {
       error: string | ((error: any) => string);
     }
   ) => {
-    return toast.promise(
-      promise,
-      {
-        loading: messages.loading,
-        success: messages.success,
-        error: messages.error,
-      },
-      {
-        position: 'top-right',
-      }
-    );
+    return toast.promise(promise, messages);
   },
 };
 

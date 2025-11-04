@@ -8,7 +8,7 @@ interface SignupButtonProps {
 
 export const SignupButton: React.FC<SignupButtonProps> = ({ 
   className = "w-full bg-accent hover:bg-accent/90 text-accent-foreground font-semibold py-4 px-6 rounded-lg shadow-lg hover:shadow-xl transform hover:scale-[1.02] transition-all duration-200 flex items-center justify-center space-x-3 group",
-  returnTo = "/dashboard"
+  returnTo = "/home"
 }) => {
   const { loginWithRedirect } = useAuth0();
 

@@ -7,6 +7,7 @@ import { businessProfilesState, selectedProfileState } from '../state/atoms';
 import { useProfileService } from '../hooks/useProfileService';
 import type { BusinessProfile } from '../state/atoms';
 import type { BusinessProfileFormData, ProfileFilters } from '../types/profile';
+import { useNavigate } from 'react-router-dom';
 
 export const ProfilesPage: React.FC = () => {
   const [profiles, setProfiles] = useRecoilState(businessProfilesState);
@@ -23,6 +24,7 @@ export const ProfilesPage: React.FC = () => {
   });
 
   const profileService = useProfileService();
+  const navigate = useNavigate();
 
   // Load profiles on component mount
   useEffect(() => {
@@ -42,8 +44,9 @@ export const ProfilesPage: React.FC = () => {
   };
 
   const handleCreateProfile = () => {
+    navigate('/brands/new');
     setSelectedProfile(null);
-    setIsCreateModalOpen(true);
+    // setIsCreateModalOpen(true);
   };
 
   const handleEditProfile = (profile: BusinessProfile) => {

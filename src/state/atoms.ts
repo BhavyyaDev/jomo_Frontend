@@ -446,3 +446,111 @@ export const templateSearchLoadingState = atom<boolean>({
   key: 'templateSearchLoadingState',
   default: false,
 });
+
+// Brand Creation Flow State
+export interface BrandFormData {
+  // Step 1
+  niche: string;
+  
+  // Step 2
+  businessName: string;
+  
+  // Step 3
+  tagline: string;
+  
+  // Step 4
+  description: string;
+  
+  // Step 5-6
+  logoChoice: 'upload' | 'generate' | '';
+  logo?: string;
+  logoStyle?: string;
+  
+  // Step 7-8
+  colorPaletteChoice: 'custom' | 'suggested' | '';
+  colorPalette: {
+    primary: string;
+    secondary: string;
+    accent: string;
+  };
+  
+  // Step 9
+  typography: {
+    primary: string;
+    secondary: string;
+  };
+  
+  // Step 10
+  products: string[];
+  
+  // Step 11
+  includeAddress: boolean;
+  address?: {
+    street: string;
+    city: string;
+    state: string;
+    country: string;
+    zipCode: string;
+  };
+}
+
+export interface BrandDraft {
+  formData: BrandFormData;
+  currentStep: number;
+  timestamp: number;
+  mode: 'create' | 'edit';
+  brandId?: string;
+}
+
+const initialBrandFormData: BrandFormData = {
+  niche: '',
+  businessName: '',
+  tagline: '',
+  description: '',
+  logoChoice: '',
+  logo: undefined,
+  logoStyle: undefined,
+  colorPaletteChoice: '',
+  colorPalette: {
+    primary: '#3B82F6',
+    secondary: '#64748b',
+    accent: '#f59e0b',
+  },
+  typography: {
+    primary: 'Inter',
+    secondary: 'Roboto',
+  },
+  products: [],
+  includeAddress: false,
+  address: undefined,
+};
+
+export const brandFormState = atom<BrandFormData>({
+  key: 'brandFormState',
+  default: initialBrandFormData,
+});
+
+export const brandCurrentStepState = atom<number>({
+  key: 'brandCurrentStepState',
+  default: 0,
+});
+
+export const brandLoadingState = atom<boolean>({
+  key: 'brandLoadingState',
+  default: false,
+});
+
+export const brandSavingState = atom<boolean>({
+  key: 'brandSavingState',
+  default: false,
+});
+
+export const brandValidationErrorsState = atom<Record<string, string>>({
+  key: 'brandValidationErrorsState',
+  default: {},
+});
+
+export const brandDraftState = atom<BrandDraft | null>({
+  key: 'brandDraftState',
+  default: null,
+});
