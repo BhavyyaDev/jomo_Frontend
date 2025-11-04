@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Check, Sparkles, Zap, Crown, X } from 'lucide-react';
+import { Check, Sparkles, Zap, Crown } from 'lucide-react';
 import { useApiService } from '../services/apiService';
 import { useSubscriptionService } from '../hooks/useSubscriptionService';
 import { useAuth0 } from '@auth0/auth0-react';
