@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth0 } from '@auth0/auth0-react';
 import { useAuth } from '../../contexts/AuthProvider';
@@ -12,7 +12,7 @@ import {
   ChevronRight,
   DollarSign,
   Sun,
-  Moon,
+  Moon,,
 } from 'lucide-react';
 import { Button } from '../ui';
 import { creditBalanceState, subscriptionState } from '../../state/atoms';
@@ -60,7 +60,11 @@ const bottomNavigation: NavItem[] = [
   // { name: 'Help & Support', href: '/help', icon: HelpCircle },
 ];
 
-export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose, profile: _profile }) => {
+export const Sidebar: React.FC<SidebarProps> = ({
+  isOpen,
+  onClose,
+  profile: _profile,
+}) => {
   const location = useLocation();
   const navigate = useNavigate();
   const { user: auth0User } = useAuth0();
@@ -83,12 +87,23 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose, profile: _pro
   // Check if user is admin
   const isAdmin = user?.role === 'admin';
 
-  const filteredNavigation = navigation.filter(item =>
-    !item.adminOnly || (item.adminOnly && isAdmin)
+  const filteredNavigation = navigation.filter(
+    item => !item.adminOnly || (item.adminOnly && isAdmin)
   );
 
   const toggleCollapse = () => {
     setIsCollapsed(!isCollapsed);
+  };
+
+  const getPlanLabel = () => {
+    const plan =
+      (subscription?.plan as 'free' | 'pro' | 'max' | 'enterprise') || 'free';
+
+    if (plan === 'free' || plan === 'pro') {
+      return 'PRO';
+    }
+
+    return plan.toUpperCase();
   };
 
   const sidebarWidth = isCollapsed ? 'w-16' : 'w-64';
@@ -98,7 +113,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose, profile: _pro
       {/* Mobile overlay */}
       {isOpen && (
         <div
-          className="fixed inset-0 z-40 bg-black/50 lg:hidden"
+          className='fixed inset-0 z-40 bg-black/50 lg:hidden'
           onClick={onClose}
         />
       )}
@@ -115,31 +130,45 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose, profile: _pro
         `}
       >
         {/* Sidebar header */}
-        <div className="flex items-center justify-between p-4 border-b border-border/50">
-          <div className={`flex items-center space-x-3 ${isCollapsed ? 'justify-center' : ''}`}>
-            <div className="inline-flex items-center justify-center w-8 h-8 bg-gradient-to-br from-primary to-primary/80 rounded-lg shadow-sm">
-              <svg className="w-4 h-4 text-primary-foreground" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
+        <div className='flex items-center justify-between border-b border-border/50 p-4'>
+          <div
+            className={`flex items-center space-x-3 ${isCollapsed ? 'justify-center' : ''}`}
+          >
+            <div className='inline-flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-primary to-primary/80 shadow-sm'>
+              <svg
+                className='h-4 w-4 text-primary-foreground'
+                fill='none'
+                stroke='currentColor'
+                viewBox='0 0 24 24'
+              >
+                <path
+                  strokeLinecap='round'
+                  strokeLinejoin='round'
+                  strokeWidth={2}
+                  d='M13 10V3L4 14h7v7l9-11h-7z'
+                />
               </svg>
             </div>
             {!isCollapsed && (
-              <span className="text-lg font-semibold text-foreground">Jomobit</span>
+              <span className='text-lg font-semibold text-foreground'>
+                Jomobit
+              </span>
             )}
           </div>
 
           {/* Mobile close button */}
-          <div className="flex items-center space-x-1">
+          <div className='flex items-center space-x-1'>
             {/* Desktop collapse toggle */}
             <Button
-              variant="ghost"
-              size="sm"
+              variant='ghost'
+              size='sm'
               onClick={toggleCollapse}
-              className="hidden lg:flex p-1.5 h-auto"
+              className='hidden h-auto p-1.5 lg:flex'
             >
               {isCollapsed ? (
-                <ChevronRight className="h-4 w-4" />
+                <ChevronRight className='h-4 w-4' />
               ) : (
-                <ChevronLeft className="h-4 w-4" />
+                <ChevronLeft className='h-4 w-4' />
               )}
             </Button>
 
@@ -232,11 +261,11 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose, profile: _pro
             })}
           </div>
 
-          {/* Bottom navigation */}
-          <div className="pt-4 mt-4 border-t border-border/50 space-y-1">
-            {bottomNavigation.map((item) => {
-              const isActive = location.pathname === item.href;
-              const Icon = item.icon;
+              {/* Bottom navigation */}
+              <div className='mt-4 space-y-1 border-t border-border/50 pt-4'>
+                {bottomNavigation.map(item => {
+                  const isActive = location.pathname === item.href;
+                  const Icon = item.icon;
 
               return (
                 <NavLink
@@ -283,11 +312,11 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose, profile: _pro
                 id="profile-button"
               >
                 {auth0User?.picture && (
-                  <div className="relative inline-block">
+                  <div className='relative inline-block'>
                     <img
                       src={auth0User.picture}
-                      alt="Profile"
-                      className="w-8 h-8 rounded-full ring-2 ring-primary/20"
+                      alt='Profile'
+                      className='h-8 w-8 rounded-full ring-2 ring-primary/20'
                     />
                     <SubscriptionBadge
                       tier={
@@ -306,8 +335,9 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose, profile: _pro
                   <p className="text-sm font-medium text-foreground truncate">
                     {auth0User?.name}
                   </p>
-                  <p className="text-xs text-muted-foreground truncate">
-                    {auth0User?.email}
+                  {/* --- NEW: Plan Name --- */}
+                  <p className='truncate text-xs font-bold uppercase tracking-wider text-primary'>
+                    {getPlanLabel()} Plan
                   </p>
                 </div>
               </button>
