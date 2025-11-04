@@ -1,5 +1,13 @@
 import React, { useState } from 'react';
-import { Wand2, Zap, Circle, Clock, Smile, Briefcase, Shapes } from 'lucide-react';
+import {
+  Wand2,
+  Zap,
+  Circle,
+  Clock,
+  Smile,
+  Briefcase,
+  Shapes,
+} from 'lucide-react';
 import { ImageUpload } from '../../ui/ImageUpload';
 import { Card, CardContent } from '../../ui/Card';
 import { Button } from '../../ui/Button';
@@ -77,11 +85,14 @@ const Step6_LogoUploadOrGenerate: React.FC<Step6_LogoUploadOrGenerateProps> = ({
 
     setIsGenerating(true);
     try {
-      const logoUrl = await brandService.generateLogo({
-        businessName,
-        style: logoStyle,
-        niche,
-      });
+      const logoUrl = await brandService.generateLogo(
+        {
+          businessName,
+          style: logoStyle,
+          niche,
+        },
+        callApi
+      );
 
       onLogoChange(logoUrl);
       toast.success('Logo generated successfully!');
@@ -96,12 +107,12 @@ const Step6_LogoUploadOrGenerate: React.FC<Step6_LogoUploadOrGenerateProps> = ({
   // Render upload mode
   if (logoChoice === 'upload') {
     return (
-      <div className="max-w-md mx-auto">
+      <div className='mx-auto max-w-md'>
         <ImageUpload
           value={logo}
           onChange={handleLogoUpload}
-          label="Upload Your Logo"
-          helperText="Recommended: 300x300px, PNG or JPG, max 5MB"
+          label='Upload Your Logo'
+          helperText='Recommended: 300x300px, PNG or JPG, max 5MB'
           options={{
             maxSize: 5 * 1024 * 1024,
             maxWidth: 1000,
@@ -116,24 +127,24 @@ const Step6_LogoUploadOrGenerate: React.FC<Step6_LogoUploadOrGenerateProps> = ({
   // Render generate mode
   if (logoChoice === 'generate') {
     return (
-      <div className="max-w-3xl mx-auto">
-        <p className="text-center text-muted-foreground mb-6">
+      <div className='mx-auto max-w-3xl'>
+        <p className='mb-6 text-center text-muted-foreground'>
           Choose a style for your AI-generated logo
         </p>
 
-        <div className="grid grid-cols-2 md:grid-cols-3 gap-4 mb-6">
-          {logoStyles.map((style) => {
+        <div className='mb-6 grid grid-cols-2 gap-4 md:grid-cols-3'>
+          {logoStyles.map(style => {
             const Icon = style.icon;
             return (
               <Card
                 key={style.id}
                 isSelected={logoStyle === style.id}
-                className="cursor-pointer hover:shadow-lg transition-all"
+                className='cursor-pointer transition-all hover:shadow-lg'
                 onClick={() => onLogoStyleChange(style.id)}
               >
-                <CardContent className="pt-6 pb-6 text-center">
-                  <Icon className="w-10 h-10 mx-auto mb-2 text-primary" />
-                  <p className="font-medium">{style.label}</p>
+                <CardContent className='pb-6 pt-6 text-center'>
+                  <Icon className='mx-auto mb-2 h-10 w-10 text-primary' />
+                  <p className='font-medium'>{style.label}</p>
                 </CardContent>
               </Card>
             );
@@ -142,15 +153,17 @@ const Step6_LogoUploadOrGenerate: React.FC<Step6_LogoUploadOrGenerateProps> = ({
 
         {/* Show generated logo preview if available */}
         {logo && (
-          <div className="mb-6">
+          <div className='mb-6'>
             <Card>
-              <CardContent className="pt-6">
-                <p className="text-sm font-medium mb-3 text-center">Generated Logo</p>
-                <div className="flex justify-center">
+              <CardContent className='pt-6'>
+                <p className='mb-3 text-center text-sm font-medium'>
+                  Generated Logo
+                </p>
+                <div className='flex justify-center'>
                   <img
                     src={logo}
-                    alt="Generated logo"
-                    className="w-48 h-48 object-contain rounded-lg border border-border"
+                    alt='Generated logo'
+                    className='h-48 w-48 rounded-lg border border-border object-contain'
                   />
                 </div>
               </CardContent>
@@ -163,14 +176,14 @@ const Step6_LogoUploadOrGenerate: React.FC<Step6_LogoUploadOrGenerateProps> = ({
           loading={isGenerating}
           disabled={!logoStyle || isGenerating}
           fullWidth
-          size="lg"
+          size='lg'
         >
-          <Wand2 className="w-5 h-5 mr-2" />
+          <Wand2 className='mr-2 h-5 w-5' />
           {logo ? 'Regenerate Logo' : 'Generate Logo'}
         </Button>
 
         {logo && (
-          <p className="text-center text-sm text-muted-foreground mt-3">
+          <p className='mt-3 text-center text-sm text-muted-foreground'>
             Not happy with the result? Try a different style or regenerate.
           </p>
         )}
@@ -180,7 +193,7 @@ const Step6_LogoUploadOrGenerate: React.FC<Step6_LogoUploadOrGenerateProps> = ({
 
   // Fallback if no choice is made (shouldn't happen with proper navigation)
   return (
-    <div className="text-center text-muted-foreground">
+    <div className='text-center text-muted-foreground'>
       <p>Please select a logo option first</p>
     </div>
   );

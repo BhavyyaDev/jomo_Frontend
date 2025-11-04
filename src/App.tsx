@@ -4,6 +4,7 @@ import { Routes, Route, Navigate } from 'react-router-dom';
 // import { Toaster } from 'react-hot-toast';
 import { PageLoader } from './components/PageLoader';
 import { AuthenticationGuard } from './components/AuthenticationGuard';
+import './utils/devTools'; // Enable dev tools in console
 import {
   LoginPage,
   DashboardPage,
@@ -30,10 +31,14 @@ export const App: React.FC = () => {
   useEffect(() => {
     const savedTheme = localStorage.getItem('theme') || 'light';
     const root = window.document.documentElement;
-    
+
     // Check system preference if no saved theme
-    const theme = savedTheme || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-    
+    const theme =
+      savedTheme ||
+      (window.matchMedia('(prefers-color-scheme: dark)').matches
+        ? 'dark'
+        : 'light');
+
     root.classList.remove('light', 'dark');
     root.classList.add(theme);
   }, []);

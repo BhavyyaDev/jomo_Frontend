@@ -1,6 +1,7 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Plus, Sparkles, Package } from 'lucide-react';
 import { brandService } from '../../../services/brandService';
+import { useApiService } from '../../../services/apiService';
 import { SkeletonSuggestions } from '../SkeletonSuggestions';
 import { SuggestionChip } from '../SuggestionChip';
 import { ProductChiplet } from '../ProductChiplet';
@@ -18,26 +19,52 @@ const Step10_ProductsServices: React.FC<Step10_ProductsServicesProps> = ({
   onChange,
   niche,
 }) => {
+  const { callApi } = useApiService();
   const [isLoading, setIsLoading] = useState(false);
   const [suggestions, setSuggestions] = useState<string[]>([]);
   const [customProduct, setCustomProduct] = useState('');
-  const [suggestedProducts, setSuggestedProducts] = useState<Set<string>>(new Set());
+  const [suggestedProducts, setSuggestedProducts] = useState<Set<string>>(
+    new Set()
+  );
+  const fetchedRef = useRef<string | null>(null);
+  const isMountedRef = useRef(true);
 
-  // Fetch product suggestions on mount
+  // Fetch product suggestions only once per niche
   useEffect(() => {
+    isMountedRef.current = true;
+
     const fetchProductSuggestions = async () => {
+      if (!niche) return;
+
+      // Prevent duplicate fetches for the same niche
+      if (fetchedRef.current === niche) return;
+
+      fetchedRef.current = niche;
       setIsLoading(true);
+
       try {
-        const fetchedSuggestions = await brandService.getProductSuggestions(niche);
-        setSuggestions(fetchedSuggestions);
+        const fetchedSuggestions = await brandService.getProductSuggestions(
+          niche,
+          callApi
+        );
+        if (isMountedRef.current) {
+          setSuggestions(fetchedSuggestions);
+        }
       } catch (error) {
         console.error('Failed to fetch product suggestions:', error);
       } finally {
-        setIsLoading(false);
+        if (isMountedRef.current) {
+          setIsLoading(false);
+        }
       }
     };
 
     fetchProductSuggestions();
+
+    return () => {
+      isMountedRef.current = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [niche]);
 
   // Handle adding a product from suggestions
@@ -53,15 +80,15 @@ const Step10_ProductsServices: React.FC<Step10_ProductsServicesProps> = ({
   // Handle adding a custom product
   const handleAddCustomProduct = () => {
     const trimmedProduct = customProduct.trim();
-    
+
     if (!trimmedProduct) return;
-    
+
     // Prevent duplicate products
     if (products.includes(trimmedProduct)) {
       setCustomProduct('');
       return;
     }
-    
+
     const updatedProducts = [...products, trimmedProduct];
     onChange(updatedProducts);
     setCustomProduct('');
@@ -90,28 +117,32 @@ const Step10_ProductsServices: React.FC<Step10_ProductsServicesProps> = ({
   };
 
   // Filter out already added products from suggestions
-  const availableSuggestions = (suggestions || []).filter(s => !products.includes(s));
+  const availableSuggestions = (suggestions || []).filter(
+    s => !products.includes(s)
+  );
 
   return (
-    <div className="max-w-4xl mx-auto space-y-8">
+    <div className='mx-auto max-w-4xl space-y-8'>
       {/* Added Products Display */}
       <div>
-        <div className="flex items-center gap-2 mb-4">
-          <Package className="w-5 h-5 text-primary" />
-          <h3 className="text-lg font-semibold text-foreground">Your Products & Services</h3>
+        <div className='mb-4 flex items-center gap-2'>
+          <Package className='h-5 w-5 text-primary' />
+          <h3 className='text-lg font-semibold text-foreground'>
+            Your Products & Services
+          </h3>
         </div>
 
         {products.length === 0 ? (
-          <div className="text-center py-8 px-4 border-2 border-dashed border-border rounded-lg">
-            <Package className="w-12 h-12 text-muted-foreground mx-auto mb-3 opacity-50" />
-            <p className="text-muted-foreground">No products added yet</p>
-            <p className="text-sm text-muted-foreground mt-1">
+          <div className='rounded-lg border-2 border-dashed border-border px-4 py-8 text-center'>
+            <Package className='mx-auto mb-3 h-12 w-12 text-muted-foreground opacity-50' />
+            <p className='text-muted-foreground'>No products added yet</p>
+            <p className='mt-1 text-sm text-muted-foreground'>
               Add products from suggestions below or create your own
             </p>
           </div>
         ) : (
-          <div className="flex flex-wrap gap-3">
-            {products.map((product) => (
+          <div className='flex flex-wrap gap-3'>
+            {products.map(product => (
               <ProductChiplet
                 key={product}
                 label={product}
@@ -125,19 +156,21 @@ const Step10_ProductsServices: React.FC<Step10_ProductsServicesProps> = ({
 
       {/* Manual Product Input */}
       <div>
-        <h3 className="text-lg font-semibold text-foreground mb-4">Add Custom Product</h3>
-        <div className="flex gap-3">
+        <h3 className='mb-4 text-lg font-semibold text-foreground'>
+          Add Custom Product
+        </h3>
+        <div className='flex gap-3'>
           <Input
             value={customProduct}
-            onChange={(e) => setCustomProduct(e.target.value)}
+            onChange={e => setCustomProduct(e.target.value)}
             onKeyDown={handleKeyDown}
-            placeholder="Enter a product or service name"
-            className="flex-1"
+            placeholder='Enter a product or service name'
+            className='flex-1'
           />
           <Button
             onClick={handleAddCustomProduct}
             disabled={!customProduct.trim()}
-            icon={<Plus className="w-4 h-4" />}
+            icon={<Plus className='h-4 w-4' />}
           >
             Add
           </Button>
@@ -146,28 +179,31 @@ const Step10_ProductsServices: React.FC<Step10_ProductsServicesProps> = ({
 
       {/* AI Suggestions */}
       <div>
-        <div className="flex items-center gap-2 mb-4">
-          <Sparkles className="w-5 h-5 text-primary" />
-          <h3 className="text-lg font-semibold text-foreground">AI Suggestions</h3>
+        <div className='mb-4 flex items-center gap-2'>
+          <Sparkles className='h-5 w-5 text-primary' />
+          <h3 className='text-lg font-semibold text-foreground'>
+            AI Suggestions
+          </h3>
         </div>
 
         {isLoading ? (
           <SkeletonSuggestions count={6} />
         ) : availableSuggestions.length > 0 ? (
-          <div className="flex flex-wrap gap-3">
-            {availableSuggestions.map((suggestion) => (
+          <div className='flex flex-wrap gap-3'>
+            {availableSuggestions.map(suggestion => (
               <SuggestionChip
                 key={suggestion}
                 label={suggestion}
                 onClick={() => handleAddSuggestion(suggestion)}
-                icon={<Sparkles className="w-4 h-4" />}
-                variant="ai"
+                icon={<Sparkles className='h-4 w-4' />}
+                variant='ai'
               />
             ))}
           </div>
         ) : (
-          <p className="text-sm text-muted-foreground">
-            All suggestions have been added. You can add more custom products above.
+          <p className='text-sm text-muted-foreground'>
+            All suggestions have been added. You can add more custom products
+            above.
           </p>
         )}
       </div>
