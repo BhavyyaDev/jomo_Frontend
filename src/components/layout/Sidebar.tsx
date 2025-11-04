@@ -12,7 +12,7 @@ import {
   ChevronRight,
   DollarSign,
   Sun,
-  Moon,,
+  Moon,
 } from 'lucide-react';
 import { Button } from '../ui';
 import { creditBalanceState, subscriptionState } from '../../state/atoms';
