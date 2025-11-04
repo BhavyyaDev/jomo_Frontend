@@ -178,15 +178,33 @@ export function useGalleryService() {
         statusCounts = response.statusCounts;
       } else {
         // Fallback: get all items to calculate counts (remove this once API supports it)
-        const allItemsResponse = await callApi<GalleryResponse>(`${import.meta.env.VITE_API_BASE_URL}/api/posters/history?limit=1000`, {
-          method: 'GET',
-        });
-        
-        const allItems = allItemsResponse.success ? allItemsResponse.history : [];
+        const allItemsResponse = await callApi<GalleryResponse>(
+          `${import.meta.env.VITE_API_BASE_URL}/api/posters/history?limit=1000`,
+          {
+            method: 'GET',
+          }
+        );
+
+        const allItems = allItemsResponse.success
+          ? allItemsResponse.history
+          : [];
+
+        // 1. Define a "timeout" (e.g., 30 minutes ago), only those pending items created in the last 30 minutes will be counted
+        const thirtyMinutesAgo = new Date(Date.now() - 30 * 60 * 1000);
+
         statusCounts = {
-          pending: allItems.filter(item => item.status === 'pending').length,
-          processing: allItems.filter(item => item.status === 'processing').length,
-          completed: allItems.filter(item => item.status === 'completed').length,
+          // 2. Add a time check ONLY for pending items
+          pending: allItems.filter(
+            item =>
+              item.status === 'pending' &&
+              new Date(item.createdAt) >= thirtyMinutesAgo
+          ).length,
+
+          // (All other counts remain the same)
+          processing: allItems.filter(item => item.status === 'processing')
+            .length,
+          completed: allItems.filter(item => item.status === 'completed')
+            .length,
           failed: allItems.filter(item => item.status === 'failed').length,
           total: allItems.length,
         };

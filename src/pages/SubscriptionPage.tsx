@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useRecoilState } from 'recoil';
+import { useSearchParams } from 'react-router-dom';
 import { subscriptionState } from '../state/atoms';
 import { PricingPlans } from '../components/PricingPlans';
 import { ManageSubscription } from '../components/ManageSubscription';
@@ -7,11 +8,12 @@ import { PlanChangeModal } from '../components/PlanChangeModal';
 import { CancelSubscriptionModal } from '../components/CancelSubscriptionModal';
 import { Layout } from '../components/layout';
 import { useSubscriptionService } from '../hooks/useSubscriptionService';
-import { Spinner } from '../components/ui/Spinner';
 import { showToast } from '../utils/toast';
+import { ManageSubscriptionSkeleton } from '../components/ui/skeletons/ManageSubscriptionSkeleton';
 import type { CurrentSubscriptionResponse, SubscriptionPlan } from '../types/subscription';
 
 export const SubscriptionPage: React.FC = () => {
+  const [searchParams] = useSearchParams();
   const [subscription, setSubscription] = useRecoilState(subscriptionState);
   const [currentSubscription, setCurrentSubscription] = useState<CurrentSubscriptionResponse | null>(null);
   const [availablePlans, setAvailablePlans] = useState<SubscriptionPlan[]>([]);
@@ -60,13 +62,16 @@ export const SubscriptionPage: React.FC = () => {
       ]);
 
       setCurrentSubscription(subscriptionData);
-      
+
       // Transform API plans to SubscriptionPlan format
       const transformedPlans = (plansData as any[]).map(transformApiPlan);
       setAvailablePlans(transformedPlans);
-      
-      // Set initial tab based on subscription status
-      if (subscriptionData) {
+
+      // Set initial tab based on subscription status and URL params
+      const tabParam = searchParams.get('tab');
+      if (tabParam === 'plans') {
+        setActiveTab('plans');
+      } else if (subscriptionData) {
         setActiveTab('manage');
       }
 
@@ -134,7 +139,7 @@ export const SubscriptionPage: React.FC = () => {
   const handlePlanChangeSuccess = async () => {
     setShowPlanChangeModal(false);
     setSelectedPlanId(null);
-    
+
     // Refresh subscription data
     const refreshToast = showToast.loading('Refreshing subscription data...');
     try {
@@ -156,7 +161,7 @@ export const SubscriptionPage: React.FC = () => {
   // Handle cancellation success
   const handleCancelSuccess = async () => {
     setShowCancelModal(false);
-    
+
     // Refresh subscription data
     const refreshToast = showToast.loading('Refreshing subscription data...');
     try {
@@ -181,10 +186,17 @@ export const SubscriptionPage: React.FC = () => {
   if (loading) {
     return (
       <Layout>
-        <div className="flex items-center justify-center min-h-[60vh]" role="status" aria-live="polite">
-          <div className="text-center">
-            <Spinner size="lg" aria-hidden="true" />
-            <p className="mt-4 text-muted-foreground">Loading subscription data...</p>
+        <div className="max-w-7xl mx-auto">
+          {/* Tabs skeleton */}
+          <div className="mb-1">
+            <div className="flex gap-4 border-b border-gray-200 dark:border-white/10">
+              <div className="h-12 w-24 bg-muted-foreground/20 rounded animate-pulse" />
+              <div className="h-12 w-40 bg-muted-foreground/20 rounded animate-pulse" />
+            </div>
+          </div>
+          
+          <div className="py-8">
+            <ManageSubscriptionSkeleton />
           </div>
         </div>
       </Layout>
@@ -230,18 +242,17 @@ export const SubscriptionPage: React.FC = () => {
 
   return (
     <Layout>
-      <div className="max-w-7xl mx-auto">
+      <div className="max-w-7xl mx-auto ">
         {/* Tabs Navigation */}
         {currentSubscription && (
-          <div className="mb-8">
-            <div className="flex gap-4 border-b border-white/10">
+          <div className="mb-1">
+            <div className="flex gap-4 border-b border-gray-200 dark:border-white/10">
               <button
                 onClick={() => setActiveTab('plans')}
-                className={`px-6 py-3 font-medium transition-all duration-300 relative ${
-                  activeTab === 'plans'
-                    ? 'text-teal-400'
-                    : 'text-gray-400 hover:text-white'
-                }`}
+                className={`px-6 py-3 font-medium transition-all duration-300 relative ${activeTab === 'plans'
+                  ? 'text-teal-600 dark:text-teal-400'
+                  : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'
+                  }`}
               >
                 All Plans
                 {activeTab === 'plans' && (
@@ -250,11 +261,10 @@ export const SubscriptionPage: React.FC = () => {
               </button>
               <button
                 onClick={() => setActiveTab('manage')}
-                className={`px-6 py-3 font-medium transition-all duration-300 relative ${
-                  activeTab === 'manage'
-                    ? 'text-teal-400'
-                    : 'text-gray-400 hover:text-white'
-                }`}
+                className={`px-6 py-3 font-medium transition-all duration-300 relative ${activeTab === 'manage'
+                  ? 'text-teal-600 dark:text-teal-400'
+                  : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'
+                  }`}
               >
                 Manage Subscription
                 {activeTab === 'manage' && (

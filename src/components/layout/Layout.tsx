@@ -43,9 +43,10 @@ interface ProfileResponse {
 interface LayoutProps {
   children: React.ReactNode;
   showBreadcrumbs?: boolean;
+  noPadding?: boolean;
 }
 
-export const Layout: React.FC<LayoutProps> = ({ children, showBreadcrumbs = true }) => {
+export const Layout: React.FC<LayoutProps> = ({ children, showBreadcrumbs = true, noPadding = false }) => {
   
   const { isAuthenticated, getAccessTokenSilently } = useAuth0();
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
@@ -179,9 +180,13 @@ const { callApi } = useApiService(); // Use your custom API service
 
           {/* Main content */}
           <main className="flex-1 overflow-auto">
-            <div className="px-4 py-6 lg:px-8 max-w-[1600px] mx-auto">
-              {children}
-            </div>
+            {noPadding ? (
+              children
+            ) : (
+              <div className="px-4 py-6 lg:px-8 max-w-[1600px] mx-auto">
+                {children}
+              </div>
+            )}
           </main>
         </div>
       </div>

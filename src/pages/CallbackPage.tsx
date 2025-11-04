@@ -29,7 +29,7 @@ export const CallbackPage: React.FC = () => {
           console.log('Using cached token:', token);
         }
         // Redirect after caching
-        navigate('/dashboard', { replace: true });
+        navigate('/home', { replace: true });
       }
     };
     handleToken();

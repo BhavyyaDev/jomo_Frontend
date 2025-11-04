@@ -7,3 +7,7 @@ export { ProfilesPage } from './ProfilesPage';
 export { TemplatesPage } from './TemplatesPage';
 export { SubscriptionPage } from './SubscriptionPage';
 export { AdminPage } from './AdminPage';
+export { BrandsPage } from './BrandsPage';
+export { BrandFlowPage } from './BrandFlowPage';
+export { BrandViewPage } from './BrandViewPage';
+export { HomePage } from './HomePage';
