@@ -234,7 +234,6 @@ export const TemplatesPage: React.FC = () => {
   };
 
   const handleTagToggle = (tag: string) => {
-    if (tag === 'women\'s day') tag = 'womans day';
     const currentTags = filters.tags || [];
     const newTags = currentTags.includes(tag)
       ? currentTags.filter(t => t !== tag)
