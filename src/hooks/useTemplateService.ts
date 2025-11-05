@@ -136,6 +136,13 @@ export function useTemplateService() {
         });
       }
 
+      // Add colors filter if provided
+      if (filters.colors && filters.colors.length > 0) {
+        filters.colors.forEach(color => {
+          params.append('colors', color);
+        });
+      }
+
       const url = `${import.meta.env.VITE_API_BASE_URL}/api/templates?${params.toString()}`;
       const response = await callApi<TemplatesResponse>(url, {
         method: 'GET', // API uses POST method

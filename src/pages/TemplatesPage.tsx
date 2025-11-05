@@ -245,6 +245,18 @@ export const TemplatesPage: React.FC = () => {
     });
   };
 
+  const handleColorToggle = (color: string) => {
+    const currentColors = filters.colors || [];
+    const newColors = currentColors.includes(color)
+      ? currentColors.filter(c => c !== color)
+      : [...currentColors, color];
+
+    handleFiltersChange({
+      ...filters,
+      colors: newColors.length > 0 ? newColors : undefined,
+    });
+  };
+
   return (
     <Layout>
       {/* Pinterest-style Expandable Search Header */}
@@ -531,12 +543,12 @@ export const TemplatesPage: React.FC = () => {
                     'Teal',
                   ].map(color => {
                     const isSelected =
-                      filters.tags?.includes(color.toLowerCase()) || false;
+                      filters.colors?.includes(color.toLowerCase()) || false;
                     return (
                       <button
                         key={color}
                         onClick={() => {
-                          handleTagToggle(color.toLowerCase());
+                          handleColorToggle(color.toLowerCase());
                           setIsSearchExpanded(false);
                         }}
                         className={`rounded-full px-3 py-1.5 text-xs transition-all duration-200 sm:px-4 sm:py-2 sm:text-sm ${
@@ -554,50 +566,86 @@ export const TemplatesPage: React.FC = () => {
             </div>
           </div>
 
-          {/* Selected Tags - Always visible when there are selections */}
-          {filters.tags && filters.tags.length > 0 && !isSearchExpanded && (
-            <div className='pb-3 sm:pb-4'>
-              <div className='flex flex-wrap items-center gap-1.5 sm:gap-2'>
-                <span className='text-xs font-medium text-muted-foreground sm:text-sm'>
-                  Filters:
-                </span>
-                {filters.tags.map(tag => (
-                  <div
-                    key={tag}
-                    className='flex items-center gap-1 rounded-full bg-teal-500 px-2 py-1 text-xs text-white sm:px-3 sm:text-sm'
-                  >
-                    <span className='capitalize'>{tag}</span>
-                    <button
-                      onClick={() => handleTagToggle(tag)}
-                      className='rounded-full p-0.5 transition-colors hover:bg-white/20'
-                    >
-                      <svg
-                        className='h-2.5 w-2.5 sm:h-3 sm:w-3'
-                        fill='none'
-                        stroke='currentColor'
-                        viewBox='0 0 24 24'
+          {/* Selected Tags and Colors - Always visible when there are selections */}
+          {((filters.tags && filters.tags.length > 0) ||
+            (filters.colors && filters.colors.length > 0)) &&
+            !isSearchExpanded && (
+              <div className='pb-3 sm:pb-4'>
+                <div className='flex flex-wrap items-center gap-1.5 sm:gap-2'>
+                  <span className='text-xs font-medium text-muted-foreground sm:text-sm'>
+                    Filters:
+                  </span>
+                  {filters.tags &&
+                    filters.tags.map(tag => (
+                      <div
+                        key={tag}
+                        className='flex items-center gap-1 rounded-full bg-teal-500 px-2 py-1 text-xs text-white sm:px-3 sm:text-sm'
                       >
-                        <path
-                          strokeLinecap='round'
-                          strokeLinejoin='round'
-                          strokeWidth={2}
-                          d='M6 18L18 6M6 6l12 12'
-                        />
-                      </svg>
-                    </button>
-                  </div>
-                ))}
-                <button
-                  onClick={() =>
-                    handleFiltersChange({ ...filters, tags: undefined })
-                  }
-                  className='rounded-full border border-border px-2 py-1 text-xs text-muted-foreground transition-colors hover:bg-muted hover:text-foreground sm:px-3 sm:text-sm'
-                >
-                  Clear all
-                </button>
+                        <span className='capitalize'>{tag}</span>
+                        <button
+                          onClick={() => handleTagToggle(tag)}
+                          className='rounded-full p-0.5 transition-colors hover:bg-white/20'
+                          title={`Remove ${tag} tag`}
+                        >
+                          <svg
+                            className='h-2.5 w-2.5 sm:h-3 sm:w-3'
+                            fill='none'
+                            stroke='currentColor'
+                            viewBox='0 0 24 24'
+                          >
+                            <path
+                              strokeLinecap='round'
+                              strokeLinejoin='round'
+                              strokeWidth={2}
+                              d='M6 18L18 6M6 6l12 12'
+                            />
+                          </svg>
+                        </button>
+                      </div>
+                    ))}
+                  {filters.colors &&
+                    filters.colors.map(color => (
+                      <div
+                        key={color}
+                        className='flex items-center gap-1 rounded-full bg-teal-500 px-2 py-1 text-xs text-white sm:px-3 sm:text-sm'
+                      >
+                        <span className='capitalize'>{color}</span>
+                        <button
+                          onClick={() => handleColorToggle(color)}
+                          className='rounded-full p-0.5 transition-colors hover:bg-white/20'
+                          title={`Remove ${color} color`}
+                        >
+                          <svg
+                            className='h-2.5 w-2.5 sm:h-3 sm:w-3'
+                            fill='none'
+                            stroke='currentColor'
+                            viewBox='0 0 24 24'
+                          >
+                            <path
+                              strokeLinecap='round'
+                              strokeLinejoin='round'
+                              strokeWidth={2}
+                              d='M6 18L18 6M6 6l12 12'
+                            />
+                          </svg>
+                        </button>
+                      </div>
+                    ))}
+                  <button
+                    onClick={() =>
+                      handleFiltersChange({
+                        ...filters,
+                        tags: undefined,
+                        colors: undefined,
+                      })
+                    }
+                    className='rounded-full border border-border px-2 py-1 text-xs text-muted-foreground transition-colors hover:bg-muted hover:text-foreground sm:px-3 sm:text-sm'
+                  >
+                    Clear all
+                  </button>
+                </div>
               </div>
-            </div>
-          )}
+            )}
         </div>
       </div>
 

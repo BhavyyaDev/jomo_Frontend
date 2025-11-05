@@ -509,6 +509,7 @@ export const GalleryPage: React.FC = () => {
                   className={`h-5 w-5 ${
                     refreshing || isProcessing ? 'animate-spin' : ''
                   }`}
+                  style={{ animationDirection: 'reverse' }}
                   fill='none'
                   stroke='currentColor'
                   viewBox='0 0 24 24'

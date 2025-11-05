@@ -2,6 +2,7 @@ import React, { memo, useState, useCallback } from 'react';
 import { useGenerationService } from '../hooks/useGenerationService';
 import type { Template } from '../types/template';
 import { toast } from 'sonner';
+import { useNavigate } from 'react-router-dom';
 
 interface TemplateCardProps {
   template: Template;
@@ -18,6 +19,7 @@ export const TemplateCard: React.FC<TemplateCardProps> = memo(
   ({ template, onSelect, onUseTemplate, className = '', isMobile }) => {
     const [buttonState, setButtonState] = useState<ButtonState>('idle');
     const { generatePoster } = useGenerationService();
+    const navigate = useNavigate();
 
     const handleCardClick = () => {
       onSelect(template);
@@ -66,8 +68,48 @@ export const TemplateCard: React.FC<TemplateCardProps> = memo(
           // onUseTemplate?.(template);
 
           toast.success('Image Generation Queued', {
-            description: 'Your request is being processed.',
-            duration: 5000,
+            description: (
+              <div
+                onClick={() => navigate('/gallery')}
+                style={{
+                  cursor: 'pointer',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  alignItems: 'flex-start',
+                  gap: '2px',
+                  marginTop: '4px',
+                }}
+              >
+                <span
+                  style={{
+                    color: '#ffffff',
+                    fontWeight: 600,
+                    fontSize: 'clamp(0.8125rem, 2.5vw, 0.95rem)', // 13px to 15.2px responsive
+                    lineHeight: 1.3,
+                  }}
+                >
+                  Your image is being processed
+                </span>
+                <span
+                  style={{
+                    color: 'rgba(255, 255, 255, 0.75)',
+                    fontWeight: 400,
+                    fontSize: 'clamp(0.75rem, 2.2vw, 0.85rem)', // 12px to 13.6px responsive
+                    lineHeight: 1.3,
+                  }}
+                >
+                  Click here to view it in the Gallery
+                </span>
+              </div>
+            ),
+            duration: 6000,
+            position: /android/i.test(navigator.userAgent)
+              ? 'top-center'
+              : 'bottom-right',
+            style: {
+              maxWidth: window.innerWidth < 640 ? '90vw' : '356px',
+              padding: window.innerWidth < 640 ? '12px' : '16px',
+            },
           });
 
           // Reset to "Generate" after 5 seconds
@@ -87,17 +129,17 @@ export const TemplateCard: React.FC<TemplateCardProps> = memo(
       [template.id, template, buttonState, generatePoster, onUseTemplate]
     );
 
-    const handleDownload = (e: React.MouseEvent) => {
-      e.stopPropagation();
-      // TODO: Implement download functionality
-      console.log('Download template:', template.id);
-    };
+    // const handleDownload = (e: React.MouseEvent) => {
+    //   e.stopPropagation();
+    //   // TODO: Implement download functionality
+    //   console.log('Download template:', template.id);
+    // };
 
-    const handleFavorite = (e: React.MouseEvent) => {
-      e.stopPropagation();
-      // TODO: Implement favorite functionality
-      console.log('Favorite template:', template.id);
-    };
+    // const handleFavorite = (e: React.MouseEvent) => {
+    //   e.stopPropagation();
+    //   // TODO: Implement favorite functionality
+    //   console.log('Favorite template:', template.id);
+    // };
 
     const getButtonContent = () => {
       switch (buttonState) {
@@ -189,30 +231,6 @@ export const TemplateCard: React.FC<TemplateCardProps> = memo(
             className='h-auto w-full object-cover transition-transform duration-500 md:group-hover:scale-110'
             loading='lazy'
           />
-
-          {/* Mobile Overlay */}
-          {/* <div className='md:hidden'>
-            <div className='absolute bottom-3 right-3'>
-              <button
-                onClick={handleFavorite}
-                className='flex h-8 w-8 items-center justify-center rounded-full bg-black/30 backdrop-blur-sm transition-all duration-200 hover:scale-110 hover:bg-black/50'
-              >
-                <svg
-                  className='h-4 w-4 text-white'
-                  fill='none'
-                  stroke='currentColor'
-                  viewBox='0 0 24 24'
-                >
-                  <path
-                    strokeLinecap='round'
-                    strokeLinejoin='round'
-                    strokeWidth={2}
-                    d='M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z'
-                  />
-                </svg>
-              </button>
-            </div>
-          </div> */}
 
           {/* Hover Overlay */}
           <div className='absolute inset-0 hidden bg-black/50 opacity-0 transition-opacity duration-300 md:block md:opacity-0 md:group-hover:opacity-100'>

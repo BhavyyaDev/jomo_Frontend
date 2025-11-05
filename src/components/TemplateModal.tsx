@@ -2,6 +2,7 @@ import React, { useState, useCallback } from 'react'; // Added useState and useC
 import type { Template } from '../types/template';
 import { useGenerationService } from '../hooks/useGenerationService'; // Added
 import { toast } from 'sonner'; // Added
+import { useNavigate } from 'react-router-dom';
 
 // A simple 'X' icon component
 const CloseIcon = (props: React.SVGProps<SVGSVGElement>) => (
@@ -37,6 +38,7 @@ export const TemplateDetailModal: React.FC<TemplateDetailModalProps> = ({
   onClose,
 }) => {
   // --- Start: Logic moved from TemplateCard ---
+  const navigate = useNavigate();
 
   const [buttonState, setButtonState] = useState<ButtonState>('idle');
   const { generatePoster } = useGenerationService();
@@ -82,8 +84,48 @@ export const TemplateDetailModal: React.FC<TemplateDetailModalProps> = ({
         setButtonState('queued');
 
         toast.success('Image Generation Queued', {
-          description: 'Your request is being processed.',
-          duration: 5000,
+          description: (
+            <div
+              onClick={() => navigate('/gallery')}
+              style={{
+                cursor: 'pointer',
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'flex-start',
+                gap: '2px',
+                marginTop: '4px',
+              }}
+            >
+              <span
+                style={{
+                  color: '#ffffff',
+                  fontWeight: 600,
+                  fontSize: 'clamp(0.8125rem, 2.5vw, 0.95rem)', // 13px to 15.2px responsive
+                  lineHeight: 1.3,
+                }}
+              >
+                Your image is being processed
+              </span>
+              <span
+                style={{
+                  color: 'rgba(255, 255, 255, 0.75)',
+                  fontWeight: 400,
+                  fontSize: 'clamp(0.75rem, 2.2vw, 0.85rem)', // 12px to 13.6px responsive
+                  lineHeight: 1.3,
+                }}
+              >
+                Click here to view it in the Gallery
+              </span>
+            </div>
+          ),
+          duration: 6000,
+          position: /android/i.test(navigator.userAgent)
+            ? 'top-center'
+            : 'bottom-right',
+          style: {
+            maxWidth: window.innerWidth < 640 ? '90vw' : '356px',
+            padding: window.innerWidth < 640 ? '12px' : '16px',
+          },
         });
 
         // **MODAL-SPECIFIC CHANGE**: Close the modal on success
