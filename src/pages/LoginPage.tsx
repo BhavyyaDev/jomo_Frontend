@@ -4,6 +4,7 @@ import { Navigate, useLocation } from 'react-router-dom';
 import { LoginButton } from '../components/LoginButton';
 import { PageLoader } from '../components/PageLoader';
 import { ThemeToggle } from '../components/ThemeToggle';
+import { Logo } from '../components/ui/Logo';
 
 export const LoginPage: React.FC = () => {
   const { isAuthenticated, isLoading, error } = useAuth0();
@@ -214,14 +215,7 @@ export const LoginPage: React.FC = () => {
         <div className="w-full lg:w-1/2 p-6 sm:p-8 lg:p-16 flex flex-col order-2">
           {/* Logo */}
           <div className="mb-8">
-            <div className="inline-flex items-center space-x-2">
-              <div className="w-8 h-8 bg-primary rounded-lg flex items-center justify-center">
-                <svg className="w-5 h-5 text-primary-foreground" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M13 10V3L4 14h7v7l9-11h-7z" />
-                </svg>
-              </div>
-              <span className="text-xl font-bold text-foreground">Jomobit</span>
-            </div>
+            <Logo variant='full' className='h-20 sm:h-24' />
           </div>
 
           {/* Welcome Text */}

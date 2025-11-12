@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { cacheToken, getCachedToken } from '../services/tokenService';
 import { PageLoader } from '../components/PageLoader';
 import { ThemeToggle } from '../components/ThemeToggle';
+import { Logo } from '../components/ui/Logo';
 
 export const CallbackPage: React.FC = () => {
   const { isAuthenticated, getAccessTokenSilently, error } = useAuth0();
@@ -123,10 +124,8 @@ export const CallbackPage: React.FC = () => {
 
       {/* Loading content */}
       <div className="relative z-10 text-center">
-        <div className="inline-flex items-center justify-center w-16 h-16 bg-primary rounded-2xl shadow-lg mb-6 animate-pulse">
-          <svg className="w-8 h-8 text-primary-foreground" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
-          </svg>
+        <div className="inline-flex items-center justify-center mb-6">
+          <Logo variant='icon' className='w-32 h-32 animate-pulse' />
         </div>
         
         <div className="bg-card backdrop-blur-xl rounded-3xl shadow-2xl border border-border p-8 animate-fade-in">

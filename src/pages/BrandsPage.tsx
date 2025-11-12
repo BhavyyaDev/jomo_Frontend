@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Layout } from '../components/layout';
-import { Card, CardContent, Button, BrandGridSkeleton } from '../components/ui';
+import { Card, CardContent, Button, BrandGridSkeleton, Mascot } from '../components/ui';
 import { useProfileService } from '../hooks/useProfileService';
 import { Plus, Edit, Eye } from 'lucide-react';
 import type { BusinessProfile } from '../state/atoms';
@@ -140,8 +140,8 @@ export const BrandsPage: React.FC = () => {
           <Card className="text-center py-12">
             <CardContent>
               <div className="max-w-md mx-auto">
-                <div className="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-4">
-                  <Plus className="w-8 h-8 text-primary" />
+                <div className="flex justify-center mb-6">
+                  <Mascot size='xl' animate={false} />
                 </div>
                 <h2 className="text-xl font-semibold text-foreground mb-2">
                   No brands yet

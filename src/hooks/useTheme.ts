@@ -32,8 +32,15 @@ export const useTheme = () => {
   }, [theme]);
 
   const toggleTheme = () => {
-    setTheme(prevTheme => prevTheme === 'light' ? 'dark' : 'light');
+    console.log('[useTheme] toggleTheme called, current theme:', theme);
+    setTheme(prevTheme => {
+      const newTheme = prevTheme === 'light' ? 'dark' : 'light';
+      console.log('[useTheme] Switching from', prevTheme, 'to', newTheme);
+      return newTheme;
+    });
   };
+
+  console.log('[useTheme] Current theme:', theme);
 
   return { theme, toggleTheme };
 };

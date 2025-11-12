@@ -9,6 +9,7 @@ import { TemplateDetailModal } from '../components/TemplateModal';
 
 import { Button } from '../components/ui/Button';
 import { Spinner } from '../components/ui/Spinner';
+import { Mascot } from '../components/ui/Mascot';
 import {
   templatesState,
   templateFiltersState,
@@ -639,19 +640,9 @@ export const TemplatesPage: React.FC = () => {
         ) : (
           <div className='py-16 text-center'>
             <div className='mb-6 text-muted-foreground'>
-              <svg
-                className='mx-auto mb-4 h-20 w-20 opacity-50'
-                fill='none'
-                stroke='currentColor'
-                viewBox='0 0 24 24'
-              >
-                <path
-                  strokeLinecap='round'
-                  strokeLinejoin='round'
-                  strokeWidth={1}
-                  d='M9.172 16.172a4 4 0 015.656 0M9 12h6m-6-4h6m2 5.291A7.962 7.962 0 0112 15c-2.34 0-4.29-1.009-5.824-2.562M15 6.5a7.5 7.5 0 11-6 0 2.5 2.5 0 000-5 7.5 7.5 0 016 5z'
-                />
-              </svg>
+              <div className='mx-auto mb-6 flex justify-center'>
+                <Mascot size='xl' animate={false} />
+              </div>
               <h3 className='mb-2 text-xl font-medium text-foreground'>
                 No templates found
               </h3>

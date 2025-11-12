@@ -5,6 +5,7 @@ import { GalleryCard } from '../components/GalleryCard';
 import { GalleryDetailModal } from '../components/GalleryDetailModal';
 import { Button } from '../components/ui/Button';
 import { Spinner } from '../components/ui/Spinner';
+import { Mascot } from '../components/ui/Mascot';
 import {
   galleryItemsState,
   galleryFiltersState,
@@ -571,15 +572,8 @@ export const GalleryPage: React.FC = () => {
         ) : (
           <div className='py-16 text-center'>
             <div className='mx-auto max-w-md'>
-              <div className='mx-auto mb-4 h-24 w-24 text-gray-300'>
-                <svg fill='none' stroke='currentColor' viewBox='0 0 24 24'>
-                  <path
-                    strokeLinecap='round'
-                    strokeLinejoin='round'
-                    strokeWidth={1.5}
-                    d='M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z'
-                  />
-                </svg>
+              <div className='mx-auto mb-6 flex justify-center'>
+                <Mascot size='xl' animate={false} />
               </div>
               <h3 className='mb-2 text-xl font-medium text-gray-900 dark:text-white'>
                 No posters found
