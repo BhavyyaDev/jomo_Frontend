@@ -16,7 +16,7 @@ export const Mascot: React.FC<MascotProps> = ({
 }) => {
   const { theme } = useTheme();
   
-  console.log('[Mascot] Rendering with theme:', theme, 'size:', size);
+  // console.log('[Mascot] Rendering with theme:', theme, 'size:', size);
   
   const sizeClasses = {
     sm: 'w-24 h-24',
@@ -28,9 +28,9 @@ export const Mascot: React.FC<MascotProps> = ({
   
   // Directly use theme to select mascot source - this ensures instant updates
   const mascotSrc = theme === 'dark' ? mascotWhite : mascotTeal;
-  console.log('[Mascot] Selected mascot source:', mascotSrc, 'for theme:', theme);
-  console.log('[Mascot] mascotTeal:', mascotTeal);
-  console.log('[Mascot] mascotWhite:', mascotWhite);
+  // console.log('[Mascot] Selected mascot source:', mascotSrc, 'for theme:', theme);
+  // console.log('[Mascot] mascotTeal:', mascotTeal);
+  // console.log('[Mascot] mascotWhite:', mascotWhite);
   
   return (
     <img 

@@ -5,36 +5,41 @@ import { cacheToken, getCachedToken } from '../services/tokenService';
 import { PageLoader } from '../components/PageLoader';
 import { ThemeToggle } from '../components/ThemeToggle';
 import { Logo } from '../components/ui/Logo';
+import { useApiService } from '../services/apiService';
 
 export const CallbackPage: React.FC = () => {
   const { isAuthenticated, getAccessTokenSilently, error } = useAuth0();
-
   const navigate = useNavigate();
+  const { callApi } = useApiService();
 
   useEffect(() => {
     const handleToken = async () => {
       if (isAuthenticated) {
-        // Try cache first
-        let token = getCachedToken();
-        if (!token) {
-          // Only if not cached, call Auth0 and cache it
-          const t = await getAccessTokenSilently({ detailedResponse: true }); 
-          // Most Auth0 SDKs: { access_token, expires_in, ... }
-          console.log("T: ", t);
-          token = t.access_token;
-          cacheToken(token, t.expires_in); // expires_in is typically seconds
-          // Optional: log for debug
-          console.log('Cached new token:', token);
-        } else {
-          // Optional: log that cache hit
-          console.log('Using cached token:', token);
+        try {
+          // Try cache first
+          let token = getCachedToken();
+          if (!token) {
+            // Only if not cached, call Auth0 and cache it
+            const t = await getAccessTokenSilently({ detailedResponse: true }); 
+            console.log("T: ", t);
+            token = t.access_token;
+            cacheToken(token, t.expires_in);
+            console.log('Cached new token:', token);
+          } else {
+            console.log('Using cached token:', token);
+          }
+
+          // Redirect to home - HomePage will handle brand check
+          navigate('/home', { replace: true });
+        } catch (error) {
+          console.error('Error in callback flow:', error);
+          // Fallback to home on error
+          navigate('/home', { replace: true });
         }
-        // Redirect after caching
-        navigate('/home', { replace: true });
       }
     };
     handleToken();
-  }, [isAuthenticated, getAccessTokenSilently, navigate]);
+  }, [isAuthenticated, getAccessTokenSilently, navigate, callApi]);
 
   if (error) {
     return (

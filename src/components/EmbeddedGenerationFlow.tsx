@@ -1,11 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import { useRecoilValue, useRecoilState } from 'recoil';
+import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
   businessProfilesState, 
-  generationJobsState
+  generationJobsState,
+  userProfileDataState
 } from '../state/atoms';
 import { availableCreditsSelector } from '../state/selectors';
+import { toast } from 'sonner';
 import { Button } from './ui/Button';
 import { Card } from './ui/Card';
 import { EmbeddedProfileSelector } from './EmbeddedProfileSelector';
@@ -99,7 +102,15 @@ export const EmbeddedGenerationFlow: React.FC<EmbeddedGenerationFlowProps> = ({
 
   const profiles = useRecoilValue(businessProfilesState);
   const availableCredits = useRecoilValue(availableCreditsSelector);
+  const userProfileData = useRecoilValue(userProfileDataState);
   const [, setGenerationJobs] = useRecoilState(generationJobsState);
+  const navigate = useNavigate();
+
+  // Debug: Log userProfileData changes
+  useEffect(() => {
+    console.log('[GENERATION FLOW] userProfileData updated:', userProfileData);
+    console.log('[GENERATION FLOW] availableCredits:', userProfileData?.credits?.availableCredits);
+  }, [userProfileData]);
 
   // Initialize wizard data from props
   useEffect(() => {
@@ -134,22 +145,43 @@ export const EmbeddedGenerationFlow: React.FC<EmbeddedGenerationFlowProps> = ({
   };
 
   const handleGenerate = async () => {
+    console.log('[GENERATION] handleGenerate called');
+    console.log('[GENERATION] wizardData:', wizardData);
+    console.log('[GENERATION] userProfileData:', userProfileData);
+    
     if (!wizardData.profileId || !wizardData.templateId) {
+      console.log('[GENERATION] Missing profile or template');
       setError('Please select both a profile and template');
       return;
     }
+
+    // Check credits before generation
+    console.log('[GENERATION] Checking credits...');
+    console.log('[GENERATION] userProfileData exists:', !!userProfileData);
+    console.log('[GENERATION] availableCredits:', userProfileData?.credits?.availableCredits);
+    
+    if (userProfileData && userProfileData.credits.availableCredits === 0) {
+      console.log('[GENERATION] No credits available, redirecting to subscription');
+      toast.error('You have no credits available. Please upgrade your plan.');
+      navigate('/subscription?tab=plans');
+      return;
+    }
+
+    console.log('[GENERATION] Credits check passed, proceeding with generation');
 
     try {
       setIsGenerating(true);
       setError(null);
       setCurrentStep(3); // Move to generating step
 
+      console.log('[GENERATION] Calling generationService.createGenerationJob');
       const job = await generationService.createGenerationJob({
         profileId: wizardData.profileId,
         templateId: wizardData.templateId,
         customizations: wizardData.customizations
       });
 
+      console.log('[GENERATION] Job created:', job);
       setCurrentJob(job);
       setGenerationJobs(prev => [...prev, job]);
 
@@ -157,6 +189,7 @@ export const EmbeddedGenerationFlow: React.FC<EmbeddedGenerationFlowProps> = ({
       pollGenerationProgress(job.id);
 
     } catch (err) {
+      console.error('[GENERATION] Error:', err);
       setError(err instanceof Error ? err.message : 'Failed to start generation');
       setIsGenerating(false);
       setCurrentStep(2); // Go back to confirm step
@@ -283,6 +316,9 @@ export const EmbeddedGenerationFlow: React.FC<EmbeddedGenerationFlowProps> = ({
         );
       
       case 2:
+        console.log('[GENERATION FLOW] Rendering EmbeddedCostCalculator');
+        console.log('[GENERATION FLOW] Passing availableCredits:', availableCredits);
+        console.log('[GENERATION FLOW] userProfileData credits:', userProfileData?.credits?.availableCredits);
         return (
           <EmbeddedCostCalculator
             profileId={wizardData.profileId!}

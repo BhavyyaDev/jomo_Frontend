@@ -17,10 +17,10 @@ export const Logo: React.FC<LogoProps> = ({
 }) => {
   const { theme } = useTheme();
   
-  console.log('[Logo] Rendering with theme:', theme, 'variant:', variant);
+  // console.log('[Logo] Rendering with theme:', theme, 'variant:', variant);
   
   if (variant === 'icon') {
-    console.log('[Logo] Rendering icon variant with fevicon:', fevicon);
+    // console.log('[Logo] Rendering icon variant with fevicon:', fevicon);
     return (
       <img 
         src={fevicon} 
@@ -34,9 +34,9 @@ export const Logo: React.FC<LogoProps> = ({
   
   // Directly use theme to select logo source - this ensures instant updates
   const logoSrc = theme === 'dark' ? mainLogoWhite : mainLogoTeal;
-  console.log('[Logo] Selected logo source:', logoSrc, 'for theme:', theme);
-  console.log('[Logo] mainLogoTeal:', mainLogoTeal);
-  console.log('[Logo] mainLogoWhite:', mainLogoWhite);
+  // console.log('[Logo] Selected logo source:', logoSrc, 'for theme:', theme);
+  // console.log('[Logo] mainLogoTeal:', mainLogoTeal);
+  // console.log('[Logo] mainLogoWhite:', mainLogoWhite);
   
   return (
     <img 
