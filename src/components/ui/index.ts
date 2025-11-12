@@ -19,6 +19,12 @@ export type { ModalProps } from './Modal';
 export { Spinner } from './Spinner';
 export type { SpinnerProps } from './Spinner';
 
+export { Logo } from './Logo';
+export type { LogoProps } from './Logo';
+
+export { Mascot } from './Mascot';
+export type { MascotProps } from './Mascot';
+
 export { Skeleton } from './Skeleton';
 export type { SkeletonProps } from './Skeleton';
 

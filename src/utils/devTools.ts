@@ -14,9 +14,9 @@ if (typeof window !== 'undefined') {
     },
   };
 
-  console.log('🛠️ Dev tools available: window.devTools');
-  console.log('  - clearSuggestionCache() - Clear all cached suggestions');
-  console.log('  - clearExpiredCache() - Clear only expired entries');
+  // console.log('🛠️ Dev tools available: window.devTools');
+  // console.log('  - clearSuggestionCache() - Clear all cached suggestions');
+  // console.log('  - clearExpiredCache() - Clear only expired entries');
 }
 
 export {};

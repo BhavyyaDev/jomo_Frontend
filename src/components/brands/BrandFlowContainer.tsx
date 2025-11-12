@@ -1,6 +1,6 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { useRecoilState } from 'recoil';
+import { useRecoilState, useSetRecoilState } from 'recoil';
 import {
     brandFormState,
     brandCurrentStepState,
@@ -8,6 +8,7 @@ import {
     brandSavingState,
     brandValidationErrorsState,
     brandDraftState,
+    activeProfileIdState,
     type BrandFormData,
     type BrandDraft,
 } from '../../state/atoms';
@@ -62,6 +63,7 @@ const BrandFlowContainer: React.FC<BrandFlowContainerProps> = ({ mode }) => {
     const [isSaving, setIsSaving] = useRecoilState(brandSavingState);
     const [validationErrors, setValidationErrors] = useRecoilState(brandValidationErrorsState);
     const [, setDraft] = useRecoilState(brandDraftState);
+    const setActiveProfileId = useSetRecoilState(activeProfileIdState);
 
     // Local state
     const [isDirty, setIsDirty] = useState(false);
@@ -335,6 +337,10 @@ const BrandFlowContainer: React.FC<BrandFlowContainerProps> = ({ mode }) => {
             setShowMagicLoading(false);
             setShowSuccessAnimation(true);
             toast.success(mode === 'edit' ? 'Brand updated successfully!' : 'Brand created successfully!');
+
+            // Auto-activate the brand (both create and edit modes)
+            setActiveProfileId(result.id);
+            console.log('Brand auto-activated:', result.id);
 
             // Clear draft after successful submission
             clearDraft();

@@ -5,7 +5,7 @@ import { Menu, X, Bell, Search, MoreVertical, Settings, User } from 'lucide-reac
 import { creditBalanceState, subscriptionState } from '../../state/atoms';
 import { ThemeToggle } from '../ThemeToggle';
 import { LogoutButton } from '../LogoutButton';
-import { Button } from '../ui';
+import { Button, Logo } from '../ui';
 import { SubscriptionBadge } from '../SubscriptionBadge';
 
 interface UserProfile {
@@ -82,14 +82,7 @@ export const Header: React.FC<HeaderProps> = ({ profile: _profile, onMenuToggle,
           </Button>
 
           <div className="flex items-center space-x-3">
-            <div className="inline-flex items-center justify-center w-8 h-8 bg-primary rounded-lg shadow-sm">
-              <svg className="w-4 h-4 text-primary-foreground" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
-              </svg>
-            </div>
-            <div className="hidden sm:block">
-              <h1 className="text-lg font-semibold text-foreground">Jomobit</h1>
-            </div>
+            <Logo variant='full' className='h-14 sm:h-18 md:h-20' />
           </div>
         </div>
 

@@ -17,9 +17,90 @@ export const galleryFiltersState = atom<GalleryFilters>({
   },
 });
 
-export const profileState = atom({
-  key: 'profileState',
-  default: null // or your profile structure
+// User Profile Data from /api/auth/profile
+export interface UserProfileData {
+  user: {
+    id: string;
+    auth0Id: string;
+    email: string;
+    status: string;
+    emailVerified: boolean;
+    roles: string[];
+    permissions: string[];
+    createdAt: string;
+    metadata: {
+      updated_at: string;
+    };
+  };
+  credits: {
+    userId: string;
+    defaultCredits: number;
+    subscriptionCredits: number;
+    reservedCredits: number;
+    totalCredits: number;
+    availableCredits: number;
+    walletExists: boolean;
+    lastUpdated: string;
+  };
+  brands: {
+    count: number;
+  };
+  plan: {
+    name: string;
+    brands_limit: number;
+    tier: string;
+  };
+}
+
+export const userProfileDataState = atom<UserProfileData | null>({
+  key: 'userProfileDataState',
+  default: null,
+  effects: [
+    ({ setSelf, onSet }) => {
+      // Initialize from localStorage
+      const savedProfile = localStorage.getItem('user_profile_data');
+      if (savedProfile) {
+        try {
+          setSelf(JSON.parse(savedProfile));
+        } catch (e) {
+          console.error('Failed to parse saved profile:', e);
+        }
+      }
+
+      // Persist to localStorage on changes
+      onSet((newProfile) => {
+        if (newProfile) {
+          localStorage.setItem('user_profile_data', JSON.stringify(newProfile));
+        } else {
+          localStorage.removeItem('user_profile_data');
+        }
+      });
+    },
+  ],
+});
+
+// Active Profile/Brand ID with persistence
+export const activeProfileIdState = atom<string | null>({
+  key: 'activeProfileIdState',
+  default: null,
+  effects: [
+    ({ setSelf, onSet }) => {
+      // Initialize from localStorage
+      const savedActiveId = localStorage.getItem('activeProfileID');
+      if (savedActiveId) {
+        setSelf(savedActiveId);
+      }
+
+      // Persist to localStorage on changes
+      onSet((newId) => {
+        if (newId) {
+          localStorage.setItem('activeProfileID', newId);
+        } else {
+          localStorage.removeItem('activeProfileID');
+        }
+      });
+    },
+  ],
 });
 
 

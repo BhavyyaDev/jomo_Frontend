@@ -1,14 +1,12 @@
 import React from 'react';
+import { Mascot } from './ui/Mascot';
 
 export const PageLoader: React.FC = () => {
   return (
     <div className="flex min-h-screen items-center justify-center bg-gradient-theme">
       <div className="flex flex-col items-center space-y-6">
-        {/* Animated spinner */}
-        <div className="relative">
-          <div className="h-16 w-16 animate-spin rounded-full border-4 border-muted border-t-primary"></div>
-          <div className="absolute inset-0 h-16 w-16 animate-ping rounded-full border-4 border-primary/20 opacity-20"></div>
-        </div>
+        {/* Mascot with bounce animation only */}
+        <Mascot size="2xl" animate={true} />
         
         {/* Loading text with animation */}
         <div className="text-center space-y-2">

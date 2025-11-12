@@ -13,11 +13,11 @@ import {
   Sun,
   Moon,
 } from 'lucide-react';
-import { Button } from '../ui';
+import { Button, Logo } from '../ui';
 import { creditBalanceState, subscriptionState } from '../../state/atoms';
 import { LogoutButton } from '../LogoutButton';
 import { SubscriptionBadge } from '../SubscriptionBadge';
-import { useTheme } from '../../hooks/useTheme';
+import { useTheme } from '../../contexts/ThemeProvider';
 
 interface SidebarProps {
   isOpen: boolean;
@@ -105,7 +105,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
     return plan.toUpperCase();
   };
 
-  const sidebarWidth = isCollapsed ? 'w-16' : 'w-64';
+  const sidebarWidth = isCollapsed ? 'w-20' : 'w-64';
 
   return (
     <>
@@ -129,53 +129,46 @@ export const Sidebar: React.FC<SidebarProps> = ({
         `}
       >
         {/* Sidebar header */}
-        <div className='flex items-center justify-between border-b border-border/50 p-4'>
-          <div
-            className={`flex items-center space-x-3 ${isCollapsed ? 'justify-center' : ''}`}
-          >
-            <div className='inline-flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-primary to-primary/80 shadow-sm'>
-              <svg
-                className='h-4 w-4 text-primary-foreground'
-                fill='none'
-                stroke='currentColor'
-                viewBox='0 0 24 24'
+        <div className='flex items-center justify-between border-b border-border/50 p-2'>
+          {isCollapsed ? (
+            <div className='flex items-center justify-center w-full '>
+              <Logo variant='icon' className='h-10 w-10 ml-6' />
+              <Button
+                variant='ghost'
+                size='sm'
+                onClick={toggleCollapse}
+                className='h-1 w-1 '
               >
-                <path
-                  strokeLinecap='round'
-                  strokeLinejoin='round'
-                  strokeWidth={2}
-                  d='M13 10V3L4 14h7v7l9-11h-7z'
-                />
-              </svg>
-            </div>
-            {!isCollapsed && (
-              <span className='text-lg font-semibold text-foreground'>
-                Jomobit
-              </span>
-            )}
-          </div>
-
-          {/* Mobile close button */}
-          <div className='flex items-center space-x-1'>
-            {/* Desktop collapse toggle */}
-            <Button
-              variant='ghost'
-              size='sm'
-              onClick={toggleCollapse}
-              className='hidden h-auto p-1.5 lg:flex'
-            >
-              {isCollapsed ? (
                 <ChevronRight className='h-4 w-4' />
-              ) : (
+              </Button>
+            </div>
+          ) : (
+            <>
+              <div className='flex items-center space-x-3'>
+                <Logo variant='full' className='h-20' />
+              </div>
+              {/* Desktop collapse toggle */}
+              <Button
+                variant='ghost'
+                size='sm'
+                onClick={toggleCollapse}
+                className='hidden h-auto p-1.5 lg:flex'
+              >
                 <ChevronLeft className='h-4 w-4' />
-              )}
-            </Button>
+              </Button>
+            </>
+          )}
 
-            {/* Mobile close */}
-            {/* <Button variant="ghost" size="sm" onClick={onClose} className="lg:hidden p-1.5 h-auto"> */}
-              {/* <X className="h-4 w-4" /> */}
-            {/* </Button> */}
-          </div>
+          {/* Mobile close button - only show when not collapsed */}
+          {!isCollapsed && (
+            <div className='flex items-center space-x-1 lg:hidden'>
+
+              {/* Mobile close */}
+              {/* <Button variant="ghost" size="sm" onClick={onClose} className="p-1.5 h-auto"> */}
+                {/* <X className="h-4 w-4" /> */}
+              {/* </Button> */}
+            </div>
+          )}
         </div>
 
         {/* Credits display */}
@@ -431,7 +424,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
               {/* Theme toggle */}
               <button
                 onClick={() => {
+                  console.log('[Sidebar-Expanded] Theme toggle clicked, current theme:', theme);
                   toggleTheme();
+                  console.log('[Sidebar-Expanded] toggleTheme called');
                   setShowProfileMenu(false);
                 }}
                 className="w-full flex items-center gap-3 px-4 py-3 hover:bg-muted/50 transition-colors"
@@ -484,7 +479,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
               {/* Theme toggle */}
               <button
                 onClick={() => {
+                  console.log('[Sidebar-Collapsed] Theme toggle clicked, current theme:', theme);
                   toggleTheme();
+                  console.log('[Sidebar-Collapsed] toggleTheme called');
                   setShowProfileMenu(false);
                 }}
                 className="w-full flex items-center gap-3 px-4 py-3 hover:bg-muted/50 transition-colors"

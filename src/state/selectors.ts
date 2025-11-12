@@ -8,18 +8,32 @@ import {
   enhancedTemplateFiltersState,
   templateResultsCountState,
   masonryLayoutState,
-  stickyHeaderState
+  stickyHeaderState,
+  userProfileDataState
 } from './atoms';
 
 // Available credits selector (balance minus reserved credits for active jobs)
 export const availableCreditsSelector = selector({
   key: 'availableCreditsSelector',
   get: ({ get }) => {
-    const balance = get(creditBalanceState);
+    // Try to get from userProfileDataState first (more reliable)
+    const userProfileData = get(userProfileDataState);
+    const balance = userProfileData?.credits?.availableCredits ?? get(creditBalanceState);
+    
     const activeJobs = get(generationJobsState).filter(job =>
       ['pending', 'processing'].includes(job.status)
     );
     const reserved = activeJobs.reduce((sum, job) => sum + job.creditsUsed, 0);
+    
+    console.log('[SELECTOR] availableCreditsSelector:', {
+      userProfileData: !!userProfileData,
+      availableCredits: userProfileData?.credits?.availableCredits,
+      creditBalanceState: get(creditBalanceState),
+      balance,
+      reserved,
+      final: Math.max(0, balance - reserved)
+    });
+    
     return Math.max(0, balance - reserved);
   },
 });

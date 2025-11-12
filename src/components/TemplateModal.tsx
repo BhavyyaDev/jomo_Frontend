@@ -1,7 +1,10 @@
-import React, { useState, useCallback } from 'react'; // Added useState and useCallback
+import React, { useState, useCallback } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { useRecoilValue } from 'recoil';
 import type { Template } from '../types/template';
-import { useGenerationService } from '../hooks/useGenerationService'; // Added
-import { toast } from 'sonner'; // Added
+import { useGenerationService } from '../hooks/useGenerationService';
+import { userProfileDataState, activeProfileIdState } from '../state/atoms';
+import { toast } from 'sonner';
 
 // A simple 'X' icon component
 const CloseIcon = (props: React.SVGProps<SVGSVGElement>) => (
@@ -40,6 +43,9 @@ export const TemplateDetailModal: React.FC<TemplateDetailModalProps> = ({
 
   const [buttonState, setButtonState] = useState<ButtonState>('idle');
   const { generatePoster } = useGenerationService();
+  const navigate = useNavigate();
+  const userProfileData = useRecoilValue(userProfileDataState);
+  const activeProfileId = useRecoilValue(activeProfileIdState);
 
   const handleGenerateClick = useCallback(
     async (e: React.MouseEvent) => {
@@ -47,19 +53,34 @@ export const TemplateDetailModal: React.FC<TemplateDetailModalProps> = ({
 
       if (buttonState !== 'idle' || !template) return;
 
+      console.log('[TEMPLATE MODAL] Generate button clicked');
+      console.log('[TEMPLATE MODAL] activeProfileId:', activeProfileId);
+      console.log('[TEMPLATE MODAL] userProfileData:', userProfileData);
+      console.log('[TEMPLATE MODAL] availableCredits:', userProfileData?.credits?.availableCredits);
+
+      // Check 1: Is there an active brand?
+      if (!activeProfileId) {
+        console.log('[TEMPLATE MODAL] No active profile, redirecting to brands');
+        toast.error('Please select an active brand first');
+        navigate('/brands');
+        onClose();
+        return;
+      }
+
+      // Check 2: Does user have credits?
+      if (userProfileData && userProfileData.credits.availableCredits === 0) {
+        console.log('[TEMPLATE MODAL] No credits available, redirecting to subscription');
+        toast.error('You have no credits available. Please upgrade your plan.');
+        navigate('/subscription?tab=plans');
+        onClose();
+        return;
+      }
+
+      console.log('[TEMPLATE MODAL] All checks passed, proceeding with generation');
+
       try {
         setButtonState('generating');
-        const profileId = localStorage.getItem('activeProfileID') || null;
-
-        if (!profileId) {
-          console.error('No profileId found in localStorage');
-          toast.success('No Active Profile', {
-            description: 'Select a profile from the profiles page',
-            duration: 5000,
-          });
-          setButtonState('idle');
-          return;
-        }
+        const profileId = activeProfileId;
 
         const response = await generatePoster(
           profileId,
@@ -104,7 +125,7 @@ export const TemplateDetailModal: React.FC<TemplateDetailModalProps> = ({
         });
       }
     },
-    [template, buttonState, generatePoster, onClose] // Added template, onClose
+    [template, buttonState, generatePoster, onClose, activeProfileId, userProfileData, navigate]
   );
 
   const getButtonContent = () => {

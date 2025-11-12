@@ -1,5 +1,8 @@
 import React, { memo, useState, useCallback } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { useRecoilValue } from 'recoil';
 import { useGenerationService } from '../hooks/useGenerationService';
+import { userProfileDataState, activeProfileIdState } from '../state/atoms';
 import type { Template } from '../types/template';
 import { toast } from 'sonner';
 
@@ -18,6 +21,9 @@ export const TemplateCard: React.FC<TemplateCardProps> = memo(
   ({ template, onSelect, onUseTemplate, className = '', isMobile }) => {
     const [buttonState, setButtonState] = useState<ButtonState>('idle');
     const { generatePoster } = useGenerationService();
+    const navigate = useNavigate();
+    const userProfileData = useRecoilValue(userProfileDataState);
+    const activeProfileId = useRecoilValue(activeProfileIdState);
 
     const handleCardClick = () => {
       onSelect(template);
@@ -29,19 +35,32 @@ export const TemplateCard: React.FC<TemplateCardProps> = memo(
 
         if (buttonState !== 'idle') return;
 
+        console.log('[TEMPLATE CARD] Generate button clicked');
+        console.log('[TEMPLATE CARD] activeProfileId:', activeProfileId);
+        console.log('[TEMPLATE CARD] userProfileData:', userProfileData);
+        console.log('[TEMPLATE CARD] availableCredits:', userProfileData?.credits?.availableCredits);
+
+        // Check 1: Is there an active brand?
+        if (!activeProfileId) {
+          console.log('[TEMPLATE CARD] No active profile, redirecting to brands');
+          toast.error('Please select an active brand first');
+          navigate('/brands');
+          return;
+        }
+
+        // Check 2: Does user have credits?
+        if (userProfileData && userProfileData.credits.availableCredits === 0) {
+          console.log('[TEMPLATE CARD] No credits available, redirecting to subscription');
+          toast.error('You have no credits available. Please upgrade your plan.');
+          navigate('/subscription?tab=plans');
+          return;
+        }
+
+        console.log('[TEMPLATE CARD] All checks passed, proceeding with generation');
+
         try {
           setButtonState('generating');
-          const profileId = localStorage.getItem('activeProfileID') || null;
-
-          if (!profileId) {
-            console.error('No profileId found in localStorage');
-            toast.success('No Active Profile', {
-              description: 'Select a profile from the profiles page',
-              duration: 5000, // Duration in milliseconds
-            });
-            setButtonState('idle');
-            return;
-          }
+          const profileId = activeProfileId;
 
           const response = await generatePoster(
             profileId,
@@ -84,7 +103,7 @@ export const TemplateCard: React.FC<TemplateCardProps> = memo(
           });
         }
       },
-      [template.id, template, buttonState, generatePoster, onUseTemplate]
+      [template.id, template, buttonState, generatePoster, onUseTemplate, activeProfileId, userProfileData, navigate]
     );
 
     const getButtonContent = () => {

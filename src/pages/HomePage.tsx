@@ -1,13 +1,24 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react';
 import { Layout } from '../components/layout';
+import { useRecoilValue } from 'recoil';
+import { userProfileDataState } from '../state/atoms';
 
 export const HomePage: React.FC = () => {
   const navigate = useNavigate();
   const [isMobile, setIsMobile] = useState(window.innerWidth < 768);
   const [whatsNewScrollPos, setWhatsNewScrollPos] = useState(0);
   const whatsNewRef = useRef<HTMLDivElement>(null);
+  const userProfileData = useRecoilValue(userProfileDataState);
+
+  // Redirect to brand creation if user has no brands
+  useEffect(() => {
+    if (userProfileData && userProfileData.brands.count === 0) {
+      console.log('No brands found, redirecting to brand creation');
+      navigate('/brands/new/0', { replace: true });
+    }
+  }, [userProfileData, navigate]);
 
   // Handle window resize for mobile detection
   React.useEffect(() => {

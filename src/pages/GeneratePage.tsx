@@ -1,21 +1,25 @@
 import React, { useState, useEffect } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useSearchParams, useNavigate } from 'react-router-dom';
 import { useRecoilValue } from 'recoil';
-import { businessProfilesState } from '../state/atoms';
+import { businessProfilesState, activeProfileIdState, userProfileDataState } from '../state/atoms';
 import { activeGenerationJobsSelector, completedGenerationJobsSelector } from '../state/selectors';
 import { Layout } from '../components/layout';
 import { Button } from '../components/ui/Button';
 import { Card } from '../components/ui/Card';
 import { EmbeddedGenerationFlow } from '../components/EmbeddedGenerationFlow';
 import { GenerationProgress } from '../components/GenerationProgress';
+import { toast } from 'sonner';
 
 export const GeneratePage: React.FC = () => {
   const [searchParams] = useSearchParams();
   const [showGenerationFlow, setShowGenerationFlow] = useState(false);
+  const navigate = useNavigate();
   
   const profiles = useRecoilValue(businessProfilesState);
   const activeJobs = useRecoilValue(activeGenerationJobsSelector);
   const completedJobs = useRecoilValue(completedGenerationJobsSelector);
+  const activeProfileId = useRecoilValue(activeProfileIdState);
+  const userProfileData = useRecoilValue(userProfileDataState);
   
   // Get initial values from URL params
   const initialTemplateId = searchParams.get('template');
@@ -29,6 +33,23 @@ export const GeneratePage: React.FC = () => {
   }, [initialTemplateId]);
 
   const handleStartGeneration = () => {
+    // Pre-generation checks
+    
+    // Check 1: Is there an active brand?
+    if (!activeProfileId) {
+      toast.error('Please select an active brand first');
+      navigate('/brands');
+      return;
+    }
+
+    // Check 2: Does user have credits?
+    if (userProfileData && userProfileData.credits.availableCredits === 0) {
+      toast.error('You have no credits available. Please upgrade your plan.');
+      navigate('/subscription?tab=plans');
+      return;
+    }
+
+    // All checks passed, proceed with generation
     setShowGenerationFlow(true);
   };
 

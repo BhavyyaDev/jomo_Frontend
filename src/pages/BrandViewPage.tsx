@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { Layout } from '../components/layout';
-import { Card, CardContent, Button, BrandViewSkeleton } from '../components/ui';
+import { Card, CardContent, Button, BrandViewSkeleton, Mascot } from '../components/ui';
 import { useProfileService } from '../hooks/useProfileService';
 import { brandService } from '../services/brandService';
 import { SocialMediaPreview } from '../components/brands/SocialMediaPreview';
@@ -67,15 +67,18 @@ export const BrandViewPage: React.FC = () => {
         <div className="max-w-5xl mx-auto px-4 py-8 lg:px-8">
           <Card className="text-center py-12">
             <CardContent>
-              <h2 className="text-xl font-semibold text-foreground mb-2">
-                Brand Not Found
-              </h2>
-              <p className="text-muted-foreground mb-6">
-                The brand you're looking for doesn't exist or has been deleted.
-              </p>
-              <Button onClick={handleBack} icon={<ArrowLeft className="w-4 h-4" />}>
-                Back to Brands
-              </Button>
+              <div className="flex flex-col items-center space-y-4">
+                <Mascot size="lg" animate={false} />
+                <h2 className="text-xl font-semibold text-foreground mb-2">
+                  Brand Not Found
+                </h2>
+                <p className="text-muted-foreground mb-6">
+                  The brand you're looking for doesn't exist or has been deleted.
+                </p>
+                <Button onClick={handleBack} icon={<ArrowLeft className="w-4 h-4" />}>
+                  Back to Brands
+                </Button>
+              </div>
             </CardContent>
           </Card>
         </div>
