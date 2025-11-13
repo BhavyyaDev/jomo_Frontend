@@ -1,28 +1,30 @@
 import { useAuth0 } from '@auth0/auth0-react';
-import React, { useEffect } from 'react';
+import React, { useEffect, lazy, Suspense } from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
-// import { Toaster } from 'react-hot-toast';
 import { PageLoader } from './components/PageLoader';
 import { AuthenticationGuard } from './components/AuthenticationGuard';
 import './utils/devTools'; // Enable dev tools in console
 import {
   LoginPage,
-  DashboardPage,
   CallbackPage,
-  ProfilesPage,
-  TemplatesPage,
-  GeneratePage,
-  GalleryPage,
-  SubscriptionPage,
-  AdminPage,
-  BrandsPage,
-  BrandFlowPage,
-  BrandViewPage,
   HomePage,
 } from './pages';
 import { AdminGuard } from './components/AdminGuard';
-import LoadingStatesDemo from './components/examples/LoadingStatesDemo';
 import { Toaster } from 'sonner';
+
+// Lazy load heavy components for code splitting
+const LandingPagePublic = lazy(() => import('./pages/LandingPagePublic').then(m => ({ default: m.LandingPagePublic || m.default })));
+const DashboardPage = lazy(() => import('./pages/DashboardPage').then(m => ({ default: m.DashboardPage })));
+const ProfilesPage = lazy(() => import('./pages/ProfilesPage').then(m => ({ default: m.ProfilesPage })));
+const TemplatesPage = lazy(() => import('./pages/TemplatesPage').then(m => ({ default: m.TemplatesPage })));
+const GeneratePage = lazy(() => import('./pages/GeneratePage').then(m => ({ default: m.GeneratePage })));
+const GalleryPage = lazy(() => import('./pages/GalleryPage').then(m => ({ default: m.GalleryPage })));
+const SubscriptionPage = lazy(() => import('./pages/SubscriptionPage').then(m => ({ default: m.SubscriptionPage })));
+const AdminPage = lazy(() => import('./pages/AdminPage').then(m => ({ default: m.AdminPage })));
+const BrandsPage = lazy(() => import('./pages/BrandsPage').then(m => ({ default: m.BrandsPage })));
+const BrandFlowPage = lazy(() => import('./pages/BrandFlowPage').then(m => ({ default: m.BrandFlowPage })));
+const BrandViewPage = lazy(() => import('./pages/BrandViewPage').then(m => ({ default: m.BrandViewPage })));
+const LoadingStatesDemo = lazy(() => import('./components/examples/LoadingStatesDemo').then(m => ({ default: m.default })));
 
 export const App: React.FC = () => {
   const { isLoading, isAuthenticated } = useAuth0();
@@ -49,8 +51,15 @@ export const App: React.FC = () => {
 
   return (
     <div className='bg-gradient-theme min-h-screen'>
-      <Routes>
+      <Suspense fallback={<PageLoader />}>
+        <Routes>
         {/* Public routes */}
+        <Route 
+          path='/' 
+          element={
+            isAuthenticated ? <Navigate to='/home' replace /> : <LandingPagePublic />
+          } 
+        />
         <Route path='/login' element={<LoginPage />} />
         <Route path='/callback' element={<CallbackPage />} />
 
@@ -115,22 +124,15 @@ export const App: React.FC = () => {
           element={<AuthenticationGuard component={BrandFlowPage} />}
         />
 
-        {/* Default redirect - redirect to login if not authenticated, otherwise to home */}
-        <Route
-          path='/'
-          element={
-            <Navigate to={isAuthenticated ? '/home' : '/login'} replace />
-          }
-        />
-
-        {/* Catch all route - redirect to login if not authenticated, otherwise to home */}
+        {/* Catch all route - redirect to home if authenticated, otherwise to landing */}
         <Route
           path='*'
           element={
-            <Navigate to={isAuthenticated ? '/home' : '/login'} replace />
+            <Navigate to={isAuthenticated ? '/home' : '/'} replace />
           }
         />
-      </Routes>
+        </Routes>
+      </Suspense>
 
       {/* Toast notifications - white background, black text, top-right */}
       <Toaster
