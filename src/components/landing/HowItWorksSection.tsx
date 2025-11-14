@@ -1,282 +1,326 @@
 /**
  * HowItWorksSection - 3-step process visualization
  * 
- * Displays the three steps to use the product with horizontal timeline on desktop
- * and vertical timeline on mobile. Features scroll-triggered animations and hover effects.
+ * Split layout: Left side shows steps with mascot, right side shows images.
+ * Steps auto-play with smooth transitions.
  * 
  * @component
- * @example
- * ```tsx
- * <HowItWorksSection
- *   heading="Create Stunning Posters in 3 Simple Steps"
- *   steps={[
- *     {
- *       number: 1,
- *       icon: Building,
- *       title: "Create Your Brand",
- *       description: "Set up your business profile with logo, colors, and details in minutes.",
- *       image: "/screenshots/brand-creation.png"
- *     },
- *     // ... more steps
- *   ]}
- * />
- * ```
  * 
  * Dependencies:
  * - lucide-react (icons)
  * - Tailwind CSS (styling)
+ * - Mascot component
  * 
  * Reusability: Can be extracted and used in any React project
  */
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import type { HowItWorksSectionProps } from './types';
 import { STEPS, HOW_IT_WORKS_HEADING } from './constants';
-import { useStaggeredAnimation } from './hooks/useScrollAnimation';
+import { Mascot } from '../ui/Mascot';
+import step1Image from '../../assets/step1-create-brand.webp';
+import step2Image from '../../assets/step2-choose-templates.png';
+
+// Showcase images for step 3 slider
+const DEFAULT_SHOWCASE_IMAGES = [
+  'https://dalovinium-templates-bucket.s3.amazonaws.com/fa2339a5-c58f-5ff2-bf3c-d007b59de14f.png',
+  'https://dalovinium-templates-bucket.s3.us-east-2.amazonaws.com/f4a8485f-35cd-50ff-8057-98c62375a916.png',
+  'https://dalovinium-templates-bucket.s3.amazonaws.com/3dff79f8-d906-5fc4-8223-c0afdfb3efe9.png',
+  'https://dalovinium-templates-bucket.s3.us-east-2.amazonaws.com/43cdf4f6-60dd-5172-926c-fc4a1f3b4563.png',
+  'https://dalovinium-templates-bucket.s3.amazonaws.com/48969fe6-f545-50be-b88c-79b8075b599e.png',
+  'https://dalovinium-templates-bucket.s3.us-east-2.amazonaws.com/fe153a5c-af7b-5df3-af52-553e0045fda7.png',
+];
 
 const HowItWorksSection: React.FC<HowItWorksSectionProps> = ({
   heading = HOW_IT_WORKS_HEADING,
   steps = STEPS,
 }) => {
-  // Staggered animation for step cards
-  const { ref: stepsRef, getItemProps } = useStaggeredAnimation({
-    itemCount: steps.length,
-    staggerDelay: 200,
-    threshold: 0.1,
-    triggerOnce: true,
-  });
+  // Auto-play through steps
+  const [activeStep, setActiveStep] = useState<number>(1);
+  
+  // Auto-rotating slider for step 3 (faster to show all images)
+  const [currentSlide, setCurrentSlide] = useState(0);
+  
+  // Track if section is in view
+  const [isInView, setIsInView] = useState(false);
+  const sectionRef = React.useRef<HTMLElement>(null);
+  
+  // Intersection Observer to detect when section comes into view
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setIsInView(true);
+          setActiveStep(1); // Reset to step 1 when section comes into view
+          setCurrentSlide(0); // Reset slider
+        } else {
+          setIsInView(false);
+        }
+      },
+      { threshold: 0.3 } // Trigger when 30% of section is visible
+    );
 
-  // Track hover state for each step
-  const [hoveredStep, setHoveredStep] = useState<number | null>(null);
+    if (sectionRef.current) {
+      observer.observe(sectionRef.current);
+    }
+
+    return () => {
+      if (sectionRef.current) {
+        observer.unobserve(sectionRef.current);
+      }
+    };
+  }, []);
+  
+  // Auto-play steps every 5 seconds (only when in view)
+  useEffect(() => {
+    if (!isInView) return;
+    
+    const interval = setInterval(() => {
+      setActiveStep((prev) => (prev % steps.length) + 1);
+    }, 5000);
+    return () => clearInterval(interval);
+  }, [steps.length, isInView]);
+  
+  // Fast auto-rotate slider for step 3 (800ms per image to show all 6 in ~5 seconds)
+  useEffect(() => {
+    if (activeStep === 3) {
+      const interval = setInterval(() => {
+        setCurrentSlide((prev) => (prev + 1) % DEFAULT_SHOWCASE_IMAGES.length);
+      }, 800); // Fast cycling to show all images
+      return () => clearInterval(interval);
+    } else {
+      setCurrentSlide(0); // Reset to first image when not on step 3
+      return undefined;
+    }
+  }, [activeStep]);
+  
+  // Get the appropriate image for each step
+  const getStepImage = (stepNumber: number) => {
+    if (stepNumber === 1) return step1Image;
+    if (stepNumber === 2) return step2Image;
+    return null; // Step 3 uses slider
+  };
+
+  const activeStepData = steps.find(s => s.number === activeStep);
+  const activeStepImage = getStepImage(activeStep);
 
   return (
-    <section className="py-12 md:py-20 bg-white dark:bg-black">
-      <div className="container mx-auto px-4 md:px-6 lg:px-8 max-w-7xl">
+    <section 
+      ref={sectionRef}
+      className="py-16 md:py-24 bg-gradient-to-br from-teal-50 via-white to-cyan-50 dark:from-gray-900 dark:via-black dark:to-teal-950 relative overflow-hidden"
+    >
+      {/* Gradient Background Decorations */}
+      <div className="absolute inset-0 pointer-events-none">
+        <div className="absolute top-0 left-0 w-96 h-96 bg-gradient-to-br from-teal-200/30 to-transparent dark:from-teal-500/10 rounded-full blur-3xl" />
+        <div className="absolute bottom-0 right-0 w-[600px] h-[600px] bg-gradient-to-tl from-cyan-200/30 to-transparent dark:from-cyan-500/10 rounded-full blur-3xl" />
+      </div>
+      
+      <div className="container mx-auto px-4 md:px-6 lg:px-8 max-w-7xl relative z-10">
+        
         {/* Section Heading */}
         <div className="text-center mb-12 md:mb-16">
-          <h2 id="how-it-works-heading" className="text-3xl sm:text-4xl md:text-5xl font-bold text-gray-900 dark:text-white">
+          <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold text-gray-900 dark:text-white mb-4">
             {heading}
           </h2>
+          <p className="text-lg text-gray-600 dark:text-gray-400 max-w-2xl mx-auto">
+            Transform your festival marketing in minutes with our simple 3-step process
+          </p>
         </div>
 
-        {/* Steps Container */}
-        <div ref={stepsRef} className="relative">
-          {/* Desktop: Horizontal Timeline with Connecting Lines */}
-          <div className="hidden lg:block">
-            {/* Connecting Line */}
-            <div className="absolute top-16 left-0 right-0 h-0.5 bg-gradient-to-r from-transparent via-teal-300 dark:via-teal-700 to-transparent" />
-            
-            {/* Dashed connecting lines between steps */}
-            <div className="absolute top-16 left-1/6 right-1/6 flex justify-between">
-              {steps.slice(0, -1).map((_, index) => (
-                <div
-                  key={index}
-                  className="flex-1 h-0.5 border-t-2 border-dashed border-teal-400 dark:border-teal-600 mx-8"
-                  style={{
-                    width: `calc(100% / ${steps.length - 1})`,
-                  }}
-                />
-              ))}
-            </div>
-
-            {/* Steps Grid */}
-            <div className="grid grid-cols-3 gap-8">
-              {steps.map((step, index) => {
-                const itemProps = getItemProps(index);
-                const isHovered = hoveredStep === index;
+        {/* Split Layout Container */}
+        <div className="grid lg:grid-cols-2 gap-8 lg:gap-12 items-center">
+          
+          {/* LEFT SIDE - Steps */}
+          <div className="relative">
+            {/* Steps List */}
+            <div className="relative z-10 space-y-4">
+              {steps.map((step) => {
+                const isActive = activeStep === step.number;
 
                 return (
                   <div
                     key={step.number}
-                    {...itemProps}
-                    onMouseEnter={() => setHoveredStep(index)}
-                    onMouseLeave={() => setHoveredStep(null)}
+                    onClick={() => setActiveStep(step.number)}
                     className={`
-                      relative flex flex-col items-center
-                      transition-all duration-500
-                      ${itemProps.className}
-                      ${isHovered ? 'scale-105' : 'scale-100'}
+                      relative rounded-2xl transition-all duration-500 cursor-pointer overflow-hidden
+                      ${isActive 
+                        ? 'bg-gradient-to-r from-teal-50 via-cyan-50 to-teal-50 dark:from-teal-900/30 dark:via-cyan-900/30 dark:to-teal-900/30 border-2 border-teal-500 dark:border-teal-400 shadow-xl shadow-teal-500/20 scale-[1.02]' 
+                        : 'bg-white dark:bg-gray-800/50 border-2 border-gray-200 dark:border-gray-700 hover:border-teal-300 dark:hover:border-teal-600 shadow-md hover:shadow-lg'
+                      }
                     `}
-                    style={itemProps.style}
                   >
-                    {/* Number Badge */}
-                    <div
-                      className={`
-                        relative z-10 w-16 h-16 rounded-full
-                        bg-teal-600 dark:bg-teal-500
-                        flex items-center justify-center
-                        shadow-lg transition-all duration-300
-                        ${isHovered ? 'shadow-2xl shadow-teal-500/50 scale-110' : 'shadow-teal-500/30'}
-                      `}
-                    >
-                      <span className="text-2xl font-bold text-white">
-                        {step.number}
-                      </span>
-                    </div>
-
-                    {/* Step Card */}
-                    <div
-                      className={`
-                        mt-8 p-6 rounded-xl
-                        bg-gray-50 dark:bg-gray-900
-                        border-2 transition-all duration-300
-                        ${
-                          isHovered
-                            ? 'border-teal-500 shadow-xl shadow-teal-500/20'
-                            : 'border-gray-200 dark:border-gray-800 shadow-md'
-                        }
-                      `}
-                    >
-                      {/* Icon */}
-                      <div className="flex justify-center mb-4">
-                        <div
+                    <div className="p-6">
+                      <div className="flex items-start gap-4">
+                        {/* Step Number Badge */}
+                        <div 
                           className={`
-                            p-3 rounded-lg
-                            bg-teal-100 dark:bg-teal-900/30
-                            transition-colors duration-300
-                            ${isHovered ? 'bg-teal-200 dark:bg-teal-900/50' : ''}
+                            flex-shrink-0 w-12 h-12 rounded-xl flex items-center justify-center font-bold text-xl
+                            transition-all duration-300
+                            ${isActive 
+                              ? 'bg-gradient-to-br from-teal-400 to-teal-600 text-white shadow-lg' 
+                              : 'bg-gray-200 dark:bg-gray-700 text-gray-600 dark:text-gray-300'
+                            }
                           `}
                         >
-                          <step.icon className="w-8 h-8 text-teal-600 dark:text-teal-400" />
+                          {step.number}
+                        </div>
+
+                        {/* Step Content */}
+                        <div className="flex-1 min-w-0">
+                          <h3 
+                            className={`
+                              text-lg md:text-xl font-bold mb-2 transition-colors duration-300
+                              ${isActive 
+                                ? 'text-teal-900 dark:text-teal-100' 
+                                : 'text-gray-900 dark:text-white'
+                              }
+                            `}
+                          >
+                            {step.title}
+                          </h3>
+                          <p 
+                            className={`
+                              text-sm md:text-base leading-relaxed transition-colors duration-300
+                              ${isActive 
+                                ? 'text-teal-700 dark:text-teal-300' 
+                                : 'text-gray-600 dark:text-gray-400'
+                              }
+                            `}
+                          >
+                            {step.description}
+                          </p>
+                        </div>
+
+                        {/* Icon */}
+                        <div className="flex-shrink-0 hidden sm:block">
+                          <div 
+                            className={`
+                              p-3 rounded-lg transition-all duration-300
+                              ${isActive 
+                                ? 'bg-teal-100 dark:bg-teal-800/30' 
+                                : 'bg-gray-100 dark:bg-gray-700/30'
+                              }
+                            `}
+                          >
+                            <step.icon 
+                              className={`
+                                w-6 h-6 transition-colors duration-300
+                                ${isActive 
+                                  ? 'text-teal-600 dark:text-teal-400' 
+                                  : 'text-gray-500 dark:text-gray-400'
+                                }
+                              `}
+                            />
+                          </div>
                         </div>
                       </div>
-
-                      {/* Title */}
-                      <h3 className="text-xl font-bold text-gray-900 dark:text-white text-center mb-3">
-                        {step.title}
-                      </h3>
-
-                      {/* Description */}
-                      <p className="text-gray-600 dark:text-gray-400 text-center leading-relaxed">
-                        {step.description}
-                      </p>
-
-                      {/* Visual/Image */}
-                      {step.image && (
-                        <div className="mt-4 rounded-lg overflow-hidden bg-gray-200 dark:bg-gray-800 aspect-video">
-                          <img
-                            src={step.image}
-                            alt={`Step ${step.number}: ${step.title} - Screenshot showing how to ${step.title.toLowerCase()}`}
-                            className="w-full h-full object-cover"
-                            loading="lazy"
-                            onError={(e) => {
-                              // Hide image if it fails to load
-                              const target = e.target as HTMLImageElement;
-                              target.style.display = 'none';
-                            }}
-                          />
-                        </div>
-                      )}
                     </div>
+
+                    {/* Active Gradient Highlight */}
+                    {isActive && (
+                      <>
+                        <div className="absolute left-0 top-0 bottom-0 w-1 bg-gradient-to-b from-teal-400 via-cyan-400 to-teal-600 rounded-l-2xl" />
+                        <div className="absolute inset-0 bg-gradient-to-r from-teal-500/5 via-transparent to-cyan-500/5 pointer-events-none" />
+                      </>
+                    )}
                   </div>
                 );
               })}
             </div>
-          </div>
 
-          {/* Mobile & Tablet: Vertical Timeline */}
-          <div className="lg:hidden space-y-8">
-            {steps.map((step, index) => {
-              const itemProps = getItemProps(index);
-              const isHovered = hoveredStep === index;
-              const isLast = index === steps.length - 1;
-
-              return (
-                <div
+            {/* Progress Indicators */}
+            <div className="flex justify-center gap-2 mt-6">
+              {steps.map((step) => (
+                <button
                   key={step.number}
-                  {...itemProps}
-                  onMouseEnter={() => setHoveredStep(index)}
-                  onMouseLeave={() => setHoveredStep(null)}
+                  onClick={() => setActiveStep(step.number)}
                   className={`
-                    relative flex gap-4 md:gap-6
-                    transition-all duration-500
-                    ${itemProps.className}
+                    h-2 rounded-full transition-all duration-300
+                    ${activeStep === step.number 
+                      ? 'w-8 bg-teal-500' 
+                      : 'w-2 bg-gray-300 dark:bg-gray-600 hover:bg-gray-400 dark:hover:bg-gray-500'
+                    }
                   `}
-                  style={itemProps.style}
-                >
-                  {/* Left: Number Badge with Connecting Line */}
-                  <div className="flex flex-col items-center flex-shrink-0">
-                    {/* Number Badge */}
-                    <div
-                      className={`
-                        w-12 h-12 md:w-16 md:h-16 rounded-full
-                        bg-teal-600 dark:bg-teal-500
-                        flex items-center justify-center
-                        shadow-lg transition-all duration-300
-                        ${isHovered ? 'shadow-2xl shadow-teal-500/50 scale-110' : 'shadow-teal-500/30'}
-                      `}
-                    >
-                      <span className="text-xl md:text-2xl font-bold text-white">
-                        {step.number}
-                      </span>
-                    </div>
-
-                    {/* Vertical Connecting Line */}
-                    {!isLast && (
-                      <div className="w-0.5 flex-1 min-h-[80px] bg-gradient-to-b from-teal-400 via-teal-300 to-transparent dark:from-teal-600 dark:via-teal-700" />
-                    )}
-                  </div>
-
-                  {/* Right: Step Card */}
-                  <div className="flex-1 pb-8">
-                    <div
-                      className={`
-                        p-4 md:p-6 rounded-xl
-                        bg-gray-50 dark:bg-gray-900
-                        border-2 transition-all duration-300
-                        ${
-                          isHovered
-                            ? 'border-teal-500 shadow-xl shadow-teal-500/20'
-                            : 'border-gray-200 dark:border-gray-800 shadow-md'
-                        }
-                      `}
-                    >
-                      {/* Icon */}
-                      <div className="mb-4">
-                        <div
-                          className={`
-                            inline-flex p-2 md:p-3 rounded-lg
-                            bg-teal-100 dark:bg-teal-900/30
-                            transition-colors duration-300
-                            ${isHovered ? 'bg-teal-200 dark:bg-teal-900/50' : ''}
-                          `}
-                        >
-                          <step.icon className="w-6 h-6 md:w-8 md:h-8 text-teal-600 dark:text-teal-400" />
-                        </div>
-                      </div>
-
-                      {/* Title */}
-                      <h3 className="text-lg md:text-xl font-bold text-gray-900 dark:text-white mb-2">
-                        {step.title}
-                      </h3>
-
-                      {/* Description */}
-                      <p className="text-sm md:text-base text-gray-600 dark:text-gray-400 leading-relaxed mb-4">
-                        {step.description}
-                      </p>
-
-                      {/* Visual/Image */}
-                      {step.image && (
-                        <div className="rounded-lg overflow-hidden bg-gray-200 dark:bg-gray-800 aspect-video">
-                          <img
-                            src={step.image}
-                            alt={`${step.title} screenshot`}
-                            className="w-full h-full object-cover"
-                            loading="lazy"
-                            onError={(e) => {
-                              // Hide image if it fails to load
-                              const target = e.target as HTMLImageElement;
-                              target.style.display = 'none';
-                            }}
-                          />
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
+                  aria-label={`Go to step ${step.number}`}
+                />
+              ))}
+            </div>
           </div>
+
+          {/* RIGHT SIDE - Image Display */}
+          <div className="relative">
+            <div className="relative rounded-2xl overflow-hidden bg-gradient-to-br from-gray-100 to-gray-200 dark:from-gray-800 dark:to-gray-900 shadow-2xl aspect-square lg:aspect-auto lg:h-[600px] border-2 border-teal-200 dark:border-teal-800">
+              {/* Step 3 - Image Slider */}
+              {activeStep === 3 ? (
+                <>
+                  <div className="relative w-full h-full">
+                    {DEFAULT_SHOWCASE_IMAGES.map((img, imgIndex) => (
+                      <img
+                        key={imgIndex}
+                        src={img}
+                        alt={`Generated poster example ${imgIndex + 1}`}
+                        className={`
+                          absolute inset-0 w-full h-full object-cover
+                          transition-opacity duration-500
+                          ${currentSlide === imgIndex ? 'opacity-100' : 'opacity-0'}
+                        `}
+                        loading="lazy"
+                      />
+                    ))}
+                  </div>
+                  {/* Slider indicators */}
+                  <div className="absolute bottom-6 left-0 right-0 flex justify-center gap-2">
+                    {DEFAULT_SHOWCASE_IMAGES.map((_, imgIndex) => (
+                      <button
+                        key={imgIndex}
+                        onClick={() => setCurrentSlide(imgIndex)}
+                        className={`
+                          h-2 rounded-full transition-all duration-300
+                          ${currentSlide === imgIndex 
+                            ? 'w-8 bg-teal-500' 
+                            : 'w-2 bg-white/60 hover:bg-white/80'
+                          }
+                        `}
+                        aria-label={`Go to slide ${imgIndex + 1}`}
+                      />
+                    ))}
+                  </div>
+                </>
+              ) : activeStepImage ? (
+                // Steps 1 & 2 - Static Images
+                <img
+                  src={activeStepImage}
+                  alt={activeStepData?.title || `Step ${activeStep}`}
+                  className="w-full h-full object-cover transition-opacity duration-500"
+                  loading="lazy"
+                />
+              ) : null}
+
+              {/* Decorative gradient overlay */}
+              <div className="absolute inset-0 bg-gradient-to-t from-teal-900/10 via-transparent to-cyan-900/10 pointer-events-none" />
+            </div>
+
+            {/* Floating Step Label with Gradient */}
+            <div className="absolute top-6 left-6 bg-gradient-to-r from-teal-500 to-cyan-500 px-4 py-2 rounded-full shadow-lg">
+              <span className="text-sm font-bold text-white">
+                Step {activeStep} of {steps.length}
+              </span>
+            </div>
+          </div>
+        </div>
+
+        {/* CTA Button with Gradient */}
+        <div className="text-center mt-12">
+          <button className="px-8 py-4 bg-gradient-to-r from-teal-600 via-cyan-600 to-teal-600 hover:from-teal-700 hover:via-cyan-700 hover:to-teal-700 text-white rounded-xl font-semibold text-lg shadow-lg shadow-teal-500/30 hover:shadow-xl hover:shadow-teal-500/50 transition-all duration-200 hover:scale-105">
+            Start Creating Free
+          </button>
+        </div>
+      </div>
+      
+      {/* Large Mascot at Bottom Right - Outside container, fills half the section */}
+      <div className="absolute bottom-0 right-0 z-0 opacity-15 dark:opacity-10 pointer-events-none overflow-hidden">
+        <div className="w-[300px] h-[300px] lg:w-[600px] lg:h-[600px] translate-x-1/4 translate-y-1/4">
+          <Mascot size="2xl" animate={false} className="w-full h-full" />
         </div>
       </div>
     </section>
