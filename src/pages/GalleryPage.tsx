@@ -287,13 +287,13 @@ export const GalleryPage: React.FC = () => {
     <Layout>
       {/* --- NEW HEADER (UI ONLY) --- */}
       {/* 1. Updated 'sticky' and added new gradient background */}
-      <div className='sticky -top-2 z-20 bg-gradient-to-br from-[#0F1918] to-[#112827]'>
+      <div className='sticky -top-2 z-20 border-b-2 dark:bg-gradient-to-br from-[#0F1918] to-[#112827]'>
         <div className='mx-auto max-w-7xl px-4 sm:px-6 lg:px-8'>
           {/* Single Toolbar Row */}
           <div className='flex items-center justify-between gap-4 py-4'>
             {/* 1. Left Group (NEW) */}
             <div>
-              <h1 className='text-2xl font-bold text-white'>Gallery</h1>
+              <h1 className='text-2xl font-bold dark:text-white'>Gallery</h1>
               <p className='text-[8px] text-gray-400 md:text-xs'>
                 {statusCounts.total > 0 &&
                   `${galleryItems.length} of ${statusCounts.total} items`}

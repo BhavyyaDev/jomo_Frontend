@@ -637,7 +637,7 @@ export const PricingPlans: React.FC<PricingPlansProps> = ({
                                         {/* Button at bottom */}
                                         <button
                                             onClick={() => handlePlanSelect(plan)}
-                                            className={`w-full py-3 sm:py-3.5 rounded-xl font-semibold transition-all duration-300 transform hover:scale-[1.02] text-sm sm:text-base mt-6 sm:mt-8 ${isCurrentPlan || processingPlanId === plan._id
+                                            className={`w-full py-3 sm:py-3.5 rounded-xl font-semibold transition-all duration-300 transform hover:scale-[1.02] text-sm sm:text-base mt-6 sm:mt-8 ${isCurrentPlan || processingPlanId === plan._id || plan.tier === 'free'
                                                     ? 'bg-gray-300 dark:bg-gray-800 text-gray-500 cursor-not-allowed'
                                                     : plan.planId === 'enterprise'
                                                         ? 'bg-gradient-to-r from-sky-400 via-blue-400 to-cyan-400 hover:from-sky-500 hover:via-blue-500 hover:to-cyan-500 dark:from-sky-500 dark:via-blue-500 dark:to-cyan-500 dark:hover:from-sky-400 dark:hover:via-blue-400 dark:hover:to-cyan-400 text-white shadow-xl shadow-sky-400/50 dark:shadow-sky-500/50 hover:shadow-2xl'
@@ -645,11 +645,9 @@ export const PricingPlans: React.FC<PricingPlansProps> = ({
                                                             ? 'bg-gradient-to-r from-purple-500 to-blue-500 hover:from-purple-600 hover:to-blue-600 text-white shadow-lg shadow-purple-500/40 hover:shadow-xl'
                                                             : plan.planId.toLowerCase().includes('max')
                                                                 ? 'bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white shadow-lg shadow-purple-500/40 hover:shadow-xl'
-                                                                : plan.tier === 'free'
-                                                                    ? 'bg-gray-100 hover:bg-gray-200 dark:bg-gray-800 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300 border-2 border-gray-300 dark:border-gray-600'
-                                                                    : 'bg-gradient-to-r from-teal-500 to-teal-600 hover:from-teal-600 hover:to-teal-700 text-white shadow-lg shadow-teal-500/30 hover:shadow-xl'
+                                                                : 'bg-gradient-to-r from-teal-500 to-teal-600 hover:from-teal-600 hover:to-teal-700 text-white shadow-lg shadow-teal-500/30 hover:shadow-xl'
                                                 }`}
-                                            disabled={isCurrentPlan || processingPlanId !== null}
+                                            disabled={isCurrentPlan || processingPlanId !== null || plan.tier === 'free'}
                                         >
                                             {processingPlanId === plan._id ? (
                                                 <span className="flex items-center justify-center gap-2">
@@ -677,6 +675,8 @@ export const PricingPlans: React.FC<PricingPlansProps> = ({
                                                 </span>
                                             ) : isCurrentPlan ? (
                                                 'Current Plan'
+                                            ) : plan.tier === 'free' ? (
+                                                'Free Plan'
                                             ) : plan.planId === 'enterprise' ? (
                                                 'Contact Sales'
                                             ) : onPlanSelect ? (
