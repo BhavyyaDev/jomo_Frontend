@@ -23,16 +23,14 @@ import type {
 } from '../types/template';
 import { useTemplateService } from '../hooks/useTemplateService';
 import Masonry from 'react-masonry-css';
-import { useMediaQuery } from 'react-responsive';
 
 // Props for the MasonryGrid
 interface MasonryGridProps {
   templates: Template[];
   onSelect?: (template: Template) => void;
-  onUseTemplate?: (template: Template) => void;
   profileId?: string;
   className?: string;
-  lastItemRefCallback?: (node: HTMLDivElement) => void; // <-- ADD THIS LINE
+  lastItemRefCallback?: (node: HTMLDivElement) => void;
 }
 
 const breakpointColumnsObj: Record<string, number> = {
@@ -45,19 +43,16 @@ const breakpointColumnsObj: Record<string, number> = {
 const MasonryGrid: React.FC<MasonryGridProps> = ({
   templates,
   onSelect,
-  onUseTemplate,
   profileId,
   className = '',
   lastItemRefCallback,
 }) => {
-  const isMobile = useMediaQuery({ query: '(max-width: 768px)' }); // You can set any breakpoint
   return (
     <Masonry
       breakpointCols={breakpointColumnsObj}
       className={`flex w-auto gap-4 ${className}`}
       columnClassName='space-y-4'
     >
-      {/* ADD 'index' TO YOUR MAP FUNCTION */}
       {templates.map((template, index) => (
         <div
           key={template.id}
@@ -67,8 +62,6 @@ const MasonryGrid: React.FC<MasonryGridProps> = ({
           <TemplateCard
             template={template}
             onSelect={onSelect ?? (() => {})}
-            onUseTemplate={onUseTemplate}
-            isMobile={isMobile}
             profileId={profileId ?? ''}
           />
         </div>
@@ -223,13 +216,6 @@ export const TemplatesPage: React.FC = () => {
     setSelectedTemplate(template);
     setIsDetailModalOpen(true);
   };
-
-  const handleUseTemplate = (template: Template) => {
-    // Navigate to generation page with selected template
-    window.location.href = `/generate?template=${template.id}`;
-  };
-
-
 
   const handleTagToggle = (tag: string) => {
     if (tag === 'women\'s day') tag = 'womans day';
@@ -618,9 +604,8 @@ export const TemplatesPage: React.FC = () => {
             <MasonryGrid
               templates={templates}
               onSelect={handleTemplateSelect}
-              onUseTemplate={handleUseTemplate}
               profileId=''
-              lastItemRefCallback={lastTemplateElementRefCallback} // <-- ADD THIS PROP
+              lastItemRefCallback={lastTemplateElementRefCallback}
             />
 
             {/* Loading More Indicator */}

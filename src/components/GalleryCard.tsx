@@ -1,8 +1,9 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import type { GalleryItem } from '../hooks/useGalleryService';
+import { Mascot } from './ui/Mascot';
 
-// Pixel Card Component for shimmer effects
-const PixelCard = ({
+// Optimized Pixel Card Component for shimmer effects
+const PixelCard = React.memo(({
   children,
   variant = "default",
   className = "",
@@ -13,8 +14,6 @@ const PixelCard = ({
   className?: string;
   [key: string]: any;
 }) => {
-  const [pixels, setPixels] = useState<Array<{ x: number, y: number, color: string, opacity: number }>>([]);
-
   const getColors = () => {
     switch (variant) {
       case "processing":
@@ -28,10 +27,11 @@ const PixelCard = ({
     }
   };
 
-  const initPixels = () => {
+  // Memoize initial pixels to avoid recalculation
+  const initialPixels = useMemo(() => {
     const colors = getColors();
     const newPixels = [];
-    for (let i = 0; i < 50; i++) {
+    for (let i = 0; i < 30; i++) { // Reduced from 50 to 30 for better performance
       newPixels.push({
         x: Math.random() * 100,
         y: Math.random() * 100,
@@ -39,11 +39,12 @@ const PixelCard = ({
         opacity: Math.random() * 0.6 + 0.2
       });
     }
-    setPixels(newPixels);
-  };
+    return newPixels;
+  }, [variant]);
+
+  const [pixels, setPixels] = useState(initialPixels);
 
   React.useEffect(() => {
-    initPixels();
     const interval = setInterval(() => {
       setPixels(prev => prev.map(pixel => ({
         ...pixel,
@@ -51,7 +52,7 @@ const PixelCard = ({
       })));
     }, 2000);
     return () => clearInterval(interval);
-  }, [variant]);
+  }, []);
 
   return (
     <div
@@ -76,7 +77,7 @@ const PixelCard = ({
       {children}
     </div>
   );
-};
+});
 
 interface GalleryCardProps {
   item: GalleryItem;
@@ -100,10 +101,6 @@ export const GalleryCard: React.FC<GalleryCardProps> = ({
       hour: '2-digit',
       minute: '2-digit'
     });
-  };
-
-  const formatId = (id: string) => {
-    return `#${id.slice(-6).toUpperCase()}`;
   };
 
   const handleDownload = () => {
@@ -229,23 +226,22 @@ export const GalleryCard: React.FC<GalleryCardProps> = ({
 
         {/* Content */}
         <div className='relative flex h-full flex-col items-center justify-center p-3 text-center xs:p-4 sm:p-6 md:p-8'>
-          {/* Large Processing Text */}
+          {/* Mascot Animation */}
           <div className='mb-3 xs:mb-4 sm:mb-5 md:mb-6'>
-            <h2 className='mb-2 text-base font-bold tracking-wide text-white xs:text-lg sm:text-xl md:text-2xl'>
+            <h2 className='mb-3 text-base font-bold tracking-wide text-white xs:text-lg sm:text-xl md:text-2xl'>
               PROCESSING
             </h2>
-            <div className='border-3 mx-auto h-10 w-10 animate-spin rounded-full border-blue-400 border-t-transparent xs:h-12 xs:w-12 sm:h-14 sm:w-14 md:h-16 md:w-16' />
+            <div className='flex justify-center'>
+              <Mascot size='sm' className='!w-20 !h-20 xs:!w-24 xs:!h-24 sm:!w-28 sm:!h-28 md:!w-32 md:!h-32 lg:!w-40 lg:!h-40' animate={true} />
+            </div>
           </div>
 
           {/* Info */}
           <div className='space-y-1.5 xs:space-y-2 sm:space-y-2.5 md:space-y-3'>
-            <p className='text-sm font-semibold text-white/90 xs:text-base sm:text-lg'>
-              {formatId(item._id)}
-            </p>
             <p className='text-[10px] text-white/70 xs:text-xs sm:text-sm'>
               {formatDate(item.createdAt)}
             </p>
-            <p className='text-[10px] font-medium uppercase tracking-wider text-blue-200 xs:text-xs'>
+            <p className='text-[10px] font-medium uppercase tracking-wider text-blue-200 xs:text-xs sm:text-sm'>
               Generating your poster...
             </p>
           </div>
@@ -271,25 +267,13 @@ export const GalleryCard: React.FC<GalleryCardProps> = ({
 
         {/* Content */}
         <div className='relative flex h-full flex-col items-center justify-center p-3 text-center xs:p-4 sm:p-6 md:p-8'>
-          {/* Large Failed Text */}
+          {/* Mascot with Failed State */}
           <div className='mb-3 xs:mb-4 sm:mb-5 md:mb-6'>
             <h2 className='mb-3 text-base font-bold tracking-wide text-red-200 xs:mb-4 xs:text-lg sm:text-xl md:text-2xl'>
               FAILED
             </h2>
-            <div className='rounded-full border-2 border-red-400/50 bg-red-500/30 p-2.5 shadow-lg xs:p-3 sm:p-3.5 md:p-4'>
-              <svg
-                className='h-5 w-5 text-red-300 xs:h-6 xs:w-6 sm:h-7 sm:w-7 md:h-8 md:w-8'
-                fill='none'
-                stroke='currentColor'
-                viewBox='0 0 24 24'
-              >
-                <path
-                  strokeLinecap='round'
-                  strokeLinejoin='round'
-                  strokeWidth={2}
-                  d='M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z'
-                />
-              </svg>
+            <div className='flex justify-center opacity-60'>
+              <Mascot size='sm' className='!w-20 !h-20 xs:!w-24 xs:!h-24 sm:!w-28 sm:!h-28 md:!w-32 md:!h-32 lg:!w-40 lg:!h-40 grayscale' animate={false} />
             </div>
           </div>
 
@@ -298,7 +282,7 @@ export const GalleryCard: React.FC<GalleryCardProps> = ({
             <p className='text-[10px] text-white/70 xs:text-xs sm:text-sm'>
               {formatDate(item.createdAt)}
             </p>
-            <p className='text-[10px] font-medium uppercase tracking-wider text-red-200 xs:text-xs'>
+            <p className='text-[10px] font-medium uppercase tracking-wider text-red-200 xs:text-xs sm:text-sm'>
               Generation Failed
             </p>
           </div>
@@ -320,25 +304,13 @@ export const GalleryCard: React.FC<GalleryCardProps> = ({
 
       {/* Content */}
       <div className='relative flex h-full flex-col items-center justify-center p-3 text-center xs:p-4 sm:p-6 md:p-8'>
-        {/* Large Queue Text */}
+        {/* Mascot with Queue State */}
         <div className='mb-3 xs:mb-4 sm:mb-5 md:mb-6'>
           <h2 className='mb-3 text-base font-bold tracking-wide text-yellow-200 xs:mb-4 xs:text-lg sm:text-xl md:text-2xl'>
             IN QUEUE
           </h2>
-          <div className='rounded-full border-2 border-yellow-400/50 bg-yellow-500/30 p-2.5 shadow-lg xs:p-3 sm:p-3.5 md:p-4'>
-            <svg
-              className='h-5 w-5 animate-pulse text-yellow-300 xs:h-6 xs:w-6 sm:h-7 sm:w-7 md:h-8 md:w-8'
-              fill='none'
-              stroke='currentColor'
-              viewBox='0 0 24 24'
-            >
-              <path
-                strokeLinecap='round'
-                strokeLinejoin='round'
-                strokeWidth={2}
-                d='M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z'
-              />
-            </svg>
+          <div className='flex justify-center'>
+            <Mascot size='sm' className='!w-20 !h-20 xs:!w-24 xs:!h-24 sm:!w-28 sm:!h-28 md:!w-32 md:!h-32 lg:!w-40 lg:!h-40 opacity-80' animate={true} />
           </div>
         </div>
 
@@ -347,7 +319,7 @@ export const GalleryCard: React.FC<GalleryCardProps> = ({
           <p className='text-[10px] text-white/70 xs:text-xs sm:text-sm'>
             {formatDate(item.createdAt)}
           </p>
-          <p className='text-[10px] font-medium uppercase tracking-wider text-yellow-200 xs:text-xs'>
+          <p className='text-[10px] font-medium uppercase tracking-wider text-yellow-200 xs:text-xs sm:text-sm'>
             Waiting for processing...
           </p>
         </div>

@@ -24,6 +24,7 @@ export interface GenerationRequest {
   aiProvider: AIProvider;
   priority: GenerationPriority;
   creditsRequired: number;
+  posterType?: 'wish' | 'cta' | 'awareness';
 }
 
 // Job Status Types
@@ -95,7 +96,8 @@ export function useGenerationService() {
       templateId: string,
       aiProvider: AIProvider = { llm: 'openai', diffusion: 'openai' },
       priority: GenerationPriority = 'normal',
-      creditsRequired: number = 1
+      creditsRequired: number = 1,
+      posterType?: 'wish' | 'cta' | 'awareness'
     ): Promise<GenerationResponse> => {
       try {
         const requestBody: GenerationRequest = {
@@ -104,6 +106,7 @@ export function useGenerationService() {
           aiProvider,
           priority,
           creditsRequired,
+          ...(posterType && { posterType }),
         };
 
         const url = `${import.meta.env.VITE_API_BASE_URL}/api/posters/generate`;
@@ -126,6 +129,43 @@ export function useGenerationService() {
       }
     },
     [callApi]
+  );
+
+  // Generate multiple posters in parallel
+  const generateMultiplePosters = useCallback(
+    async (
+      profileId: string,
+      templateId: string,
+      posterTypes: Array<'wish' | 'cta' | 'awareness'>,
+      aiProvider: AIProvider = { llm: 'openai', diffusion: 'nano_banana' },
+      priority: GenerationPriority = 'normal'
+    ): Promise<{
+      successful: number;
+      failed: number;
+      results: Array<{ type: string; success: boolean; error?: string }>;
+    }> => {
+      try {
+        const promises = posterTypes.map(type =>
+          generatePoster(profileId, templateId, aiProvider, priority, 1, type)
+            .then(() => ({ type, success: true }))
+            .catch(error => ({
+              type,
+              success: false,
+              error: error.message,
+            }))
+        );
+
+        const results = await Promise.all(promises);
+        const successful = results.filter(r => r.success).length;
+        const failed = results.filter(r => !r.success).length;
+
+        return { successful, failed, results };
+      } catch (error) {
+        console.error('Failed to generate multiple posters:', error);
+        throw error;
+      }
+    },
+    [generatePoster]
   );
 
   // Get job status
@@ -347,6 +387,7 @@ export function useGenerationService() {
   return {
     // Core generation functions
     generatePoster,
+    generateMultiplePosters,
     getJobStatus,
     getGenerationHistory,
     cancelJob,
