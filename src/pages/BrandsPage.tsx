@@ -1,24 +1,24 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Layout } from '../components/layout';
-import { Card, CardContent, Button, BrandGridSkeleton } from '../components/ui';
+import { Card, CardContent, Button, BrandGridSkeleton, Mascot } from '../components/ui';
 import { useProfileService } from '../hooks/useProfileService';
-import { Plus, Edit, Eye } from 'lucide-react';
+import { Plus, Edit, Eye, Crown } from 'lucide-react';
 import type { BusinessProfile } from '../state/atoms';
 import { toast } from 'react-hot-toast';
+import { useRecoilState, useRecoilValue } from 'recoil';
+import { activeProfileIdState, userProfileDataState } from '../state/atoms';
 
 export const BrandsPage: React.FC = () => {
   const navigate = useNavigate();
   const profileService = useProfileService();
   const [brands, setBrands] = useState<BusinessProfile[]>([]);
   const [isLoading, setIsLoading] = useState(true);
-  const [activeProfileID, setActiveProfileID] = useState<string | null>(null);
+  const [activeProfileID, setActiveProfileID] = useRecoilState(activeProfileIdState);
+  const userProfileData = useRecoilValue(userProfileDataState);
 
   useEffect(() => {
     loadBrands();
-    // Load active profile ID from localStorage
-    const storedActiveID = localStorage.getItem('activeProfileID');
-    setActiveProfileID(storedActiveID);
   }, []);
 
   const loadBrands = async () => {
@@ -26,6 +26,9 @@ export const BrandsPage: React.FC = () => {
     try {
       const fetchedBrands = await profileService.getProfiles();
       setBrands(fetchedBrands);
+      
+      // Note: The brand count in userProfileData will be updated by Layout.tsx
+      // when it fetches the profile data. We don't need to manually update it here.
     } catch (error) {
       console.error('Failed to load brands:', error);
     } finally {
@@ -34,6 +37,15 @@ export const BrandsPage: React.FC = () => {
   };
 
   const handleCreateNew = () => {
+    // Check if user has reached brand limit
+    if (userProfileData) {
+      const { brands: brandsInfo, plan } = userProfileData;
+      if (brandsInfo.count >= plan.brands_limit) {
+        toast.error(`You've reached your plan limit of ${plan.brands_limit} brand${plan.brands_limit > 1 ? 's' : ''}. Upgrade to create more!`);
+        navigate('/subscription?tab=plans');
+        return;
+      }
+    }
     navigate('/brands/new');
   };
 
@@ -53,7 +65,6 @@ export const BrandsPage: React.FC = () => {
       return;
     }
     setActiveProfileID(brandId);
-    localStorage.setItem('activeProfileID', brandId);
     toast.success('Brand activated successfully');
   };
 
@@ -79,11 +90,25 @@ export const BrandsPage: React.FC = () => {
       <div className="max-w-7xl mx-auto px-3 md:px-4 py-6 md:py-8 pb-20 lg:px-8">
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 md:gap-4 mb-6 md:mb-8">
-          <div>
+          <div className="flex-1">
             <h1 className="text-2xl md:text-3xl font-bold text-foreground">My Brands</h1>
             <p className="text-sm md:text-base text-muted-foreground mt-1">
               Manage your brand profiles and create new ones
             </p>
+            {/* Brand Limit Display */}
+            {userProfileData && (
+              <div className="flex items-center gap-2 mt-2">
+                <div className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-primary/10 border border-primary/20 rounded-full text-xs md:text-sm font-medium text-primary">
+                  <Crown className="w-3 h-3 md:w-4 md:h-4" />
+                  <span>
+                    {userProfileData.brands.count}/{userProfileData.plan.brands_limit} Brands
+                  </span>
+                </div>
+                <span className="text-xs text-muted-foreground hidden sm:inline">
+                  {userProfileData.plan.name} Plan
+                </span>
+              </div>
+            )}
           </div>
           <Button
             onClick={handleCreateNew}
@@ -140,8 +165,8 @@ export const BrandsPage: React.FC = () => {
           <Card className="text-center py-12">
             <CardContent>
               <div className="max-w-md mx-auto">
-                <div className="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-4">
-                  <Plus className="w-8 h-8 text-primary" />
+                <div className="flex justify-center mb-6">
+                  <Mascot size='xl' animate={false} />
                 </div>
                 <h2 className="text-xl font-semibold text-foreground mb-2">
                   No brands yet

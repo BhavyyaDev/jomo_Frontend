@@ -9,6 +9,7 @@ import { TemplateDetailModal } from '../components/TemplateModal';
 
 import { Button } from '../components/ui/Button';
 import { Spinner } from '../components/ui/Spinner';
+import { Mascot } from '../components/ui/Mascot';
 import {
   templatesState,
   templateFiltersState,
@@ -22,16 +23,14 @@ import type {
 } from '../types/template';
 import { useTemplateService } from '../hooks/useTemplateService';
 import Masonry from 'react-masonry-css';
-import { useMediaQuery } from 'react-responsive';
 
 // Props for the MasonryGrid
 interface MasonryGridProps {
   templates: Template[];
   onSelect?: (template: Template) => void;
-  onUseTemplate?: (template: Template) => void;
   profileId?: string;
   className?: string;
-  lastItemRefCallback?: (node: HTMLDivElement) => void; // <-- ADD THIS LINE
+  lastItemRefCallback?: (node: HTMLDivElement) => void;
 }
 
 const breakpointColumnsObj: Record<string, number> = {
@@ -44,19 +43,16 @@ const breakpointColumnsObj: Record<string, number> = {
 const MasonryGrid: React.FC<MasonryGridProps> = ({
   templates,
   onSelect,
-  onUseTemplate,
   profileId,
   className = '',
   lastItemRefCallback,
 }) => {
-  const isMobile = useMediaQuery({ query: '(max-width: 768px)' }); // You can set any breakpoint
   return (
     <Masonry
       breakpointCols={breakpointColumnsObj}
       className={`flex w-auto gap-4 ${className}`}
       columnClassName='space-y-4'
     >
-      {/* ADD 'index' TO YOUR MAP FUNCTION */}
       {templates.map((template, index) => (
         <div
           key={template.id}
@@ -66,8 +62,6 @@ const MasonryGrid: React.FC<MasonryGridProps> = ({
           <TemplateCard
             template={template}
             onSelect={onSelect ?? (() => {})}
-            onUseTemplate={onUseTemplate}
-            isMobile={isMobile}
             profileId={profileId ?? ''}
           />
         </div>
@@ -222,13 +216,6 @@ export const TemplatesPage: React.FC = () => {
     setSelectedTemplate(template);
     setIsDetailModalOpen(true);
   };
-
-  const handleUseTemplate = (template: Template) => {
-    // Navigate to generation page with selected template
-    window.location.href = `/generate?template=${template.id}`;
-  };
-
-
 
   const handleTagToggle = (tag: string) => {
     if (tag === 'women\'s day') tag = 'womans day';
@@ -617,9 +604,8 @@ export const TemplatesPage: React.FC = () => {
             <MasonryGrid
               templates={templates}
               onSelect={handleTemplateSelect}
-              onUseTemplate={handleUseTemplate}
               profileId=''
-              lastItemRefCallback={lastTemplateElementRefCallback} // <-- ADD THIS PROP
+              lastItemRefCallback={lastTemplateElementRefCallback}
             />
 
             {/* Loading More Indicator */}
@@ -639,19 +625,9 @@ export const TemplatesPage: React.FC = () => {
         ) : (
           <div className='py-16 text-center'>
             <div className='mb-6 text-muted-foreground'>
-              <svg
-                className='mx-auto mb-4 h-20 w-20 opacity-50'
-                fill='none'
-                stroke='currentColor'
-                viewBox='0 0 24 24'
-              >
-                <path
-                  strokeLinecap='round'
-                  strokeLinejoin='round'
-                  strokeWidth={1}
-                  d='M9.172 16.172a4 4 0 015.656 0M9 12h6m-6-4h6m2 5.291A7.962 7.962 0 0112 15c-2.34 0-4.29-1.009-5.824-2.562M15 6.5a7.5 7.5 0 11-6 0 2.5 2.5 0 000-5 7.5 7.5 0 016 5z'
-                />
-              </svg>
+              <div className='mx-auto mb-6 flex justify-center'>
+                <Mascot size='xl' animate={false} />
+              </div>
               <h3 className='mb-2 text-xl font-medium text-foreground'>
                 No templates found
               </h3>

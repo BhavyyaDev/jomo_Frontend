@@ -1,176 +1,64 @@
-import React, { memo, useState, useCallback } from 'react';
-import { useGenerationService } from '../hooks/useGenerationService';
+import React, { memo, useCallback } from 'react';
 import type { Template } from '../types/template';
-import { toast } from 'sonner';
 
 interface TemplateCardProps {
   template: Template;
   onSelect: (template: Template) => void;
-  onUseTemplate?: (template: Template) => void;
   className?: string;
-  isMobile: boolean;
-  profileId: string; // Add profileId prop
+  profileId: string;
 }
 
-type ButtonState = 'idle' | 'generating' | 'queued';
-
 export const TemplateCard: React.FC<TemplateCardProps> = memo(
-  ({ template, onSelect, onUseTemplate, className = '', isMobile }) => {
-    const [buttonState, setButtonState] = useState<ButtonState>('idle');
-    const { generatePoster } = useGenerationService();
+  ({ template, onSelect, className = '' }) => {
 
     const handleCardClick = () => {
       onSelect(template);
     };
 
     const handleUseTemplate = useCallback(
-      async (e: React.MouseEvent) => {
+      (e: React.MouseEvent) => {
         e.stopPropagation();
-
-        if (buttonState !== 'idle') return;
-
-        try {
-          setButtonState('generating');
-          const profileId = localStorage.getItem('activeProfileID') || null;
-
-          if (!profileId) {
-            console.error('No profileId found in localStorage');
-            toast.success('No Active Profile', {
-              description: 'Select a profile from the profiles page',
-              duration: 5000, // Duration in milliseconds
-            });
-            setButtonState('idle');
-            return;
-          }
-
-          const response = await generatePoster(
-            profileId,
-            template.id,
-            { llm: 'openai', diffusion: 'nano_banana' },
-            'normal',
-            1
-          );
-
-          if (!response.success) {
-            setButtonState('idle');
-            toast.error('Image Generation Failed', {
-              description: 'Unable to submit your request. Please try again.',
-              duration: 5000,
-            });
-          }
-
-          // On success, show "Generation in queue"
-          setButtonState('queued');
-
-          // Call the original onUseTemplate if provided
-          // onUseTemplate?.(template);
-
-          toast.success('Image Generation Queued', {
-            description: 'Your request is being processed.',
-            duration: 5000,
-          });
-
-          // Reset to "Generate" after 5 seconds
-          setTimeout(() => {
-            setButtonState('idle');
-          }, 5000);
-        } catch (error) {
-          console.error('Generation failed:', error);
-          // Reset to "Generate" on error
-          setButtonState('idle');
-          toast.error('Image Generation Failed', {
-            description: 'Unable to submit your request. Please try again.',
-            duration: 5000,
-          });
-        }
+        // Simply open the modal - generation happens in the modal
+        handleCardClick();
       },
-      [template.id, template, buttonState, generatePoster, onUseTemplate]
+      [handleCardClick]
     );
 
     const getButtonContent = () => {
-      switch (buttonState) {
-        case 'generating':
-          return (
-            <>
-              <svg
-                className='h-6 w-6 animate-spin'
-                fill='none'
-                stroke='currentColor'
-                viewBox='0 0 24 24'
-              >
-                <path
-                  strokeLinecap='round'
-                  strokeLinejoin='round'
-                  strokeWidth={2}
-                  d='M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15'
-                />
-              </svg>
-              <span>Generating...</span>
-            </>
-          );
-        case 'queued':
-          return (
-            <>
-              <svg
-                className='h-6 w-6'
-                fill='none'
-                stroke='currentColor'
-                viewBox='0 0 24 24'
-              >
-                <path
-                  strokeLinecap='round'
-                  strokeLinejoin='round'
-                  strokeWidth={2}
-                  d='M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z'
-                />
-              </svg>
-              <span>Generation in Queue</span>
-            </>
-          );
-        default:
-          return (
-            <>
-              <svg
-                className='h-6 w-6 transition-transform duration-300 group-hover/btn:rotate-12'
-                fill='none'
-                stroke='currentColor'
-                viewBox='0 0 24 24'
-              >
-                <path
-                  strokeLinecap='round'
-                  strokeLinejoin='round'
-                  strokeWidth={2}
-                  d='M13 10V3L4 14h7v7l9-11h-7z'
-                />
-              </svg>
-              <span>Generate</span>
-            </>
-          );
-      }
+      return (
+        <>
+          <svg
+            className='h-6 w-6 transition-transform duration-300 group-hover/btn:rotate-12'
+            fill='none'
+            stroke='currentColor'
+            viewBox='0 0 24 24'
+          >
+            <path
+              strokeLinecap='round'
+              strokeLinejoin='round'
+              strokeWidth={2}
+              d='M13 10V3L4 14h7v7l9-11h-7z'
+            />
+          </svg>
+          <span>Generate</span>
+        </>
+      );
     };
 
     const getButtonStyles = () => {
-      const baseStyles =
-        'w-full font-bold py-2 px-6 rounded-xl text-lg transition-all duration-300 shadow-xl flex items-center justify-center gap-3';
-
-      switch (buttonState) {
-        case 'generating':
-          return `${baseStyles} bg-orange-500 text-white cursor-not-allowed`;
-        case 'queued':
-          return `${baseStyles} bg-green-500 text-white cursor-not-allowed`;
-        default:
-          return `${baseStyles} bg-teal-500 hover:bg-teal-600 text-white hover:shadow-2xl transform hover:scale-105 hover:-translate-y-1 group/btn`;
-      }
+      return 'w-full font-bold py-2 px-6 rounded-xl text-lg transition-all duration-300 shadow-xl flex items-center justify-center gap-3 bg-teal-600 hover:bg-teal-500 text-white hover:shadow-2xl transform hover:scale-105 hover:-translate-y-1 group/btn';
     };
 
     return (
       <div
         className={`group cursor-pointer transition-all duration-300 hover:scale-[1.02] ${className}`}
-        onClick={isMobile ? handleCardClick : undefined}
         data-testid='template-card'
       >
         {/* Template Image Container - Natural aspect ratio */}
-        <div className='relative overflow-hidden rounded-xl bg-gray-100 shadow-lg dark:bg-gray-800'>
+        <div 
+          className='relative overflow-hidden rounded-xl bg-gray-100 shadow-lg dark:bg-gray-800'
+          onClick={handleCardClick}
+        >
           <img
             src={template.thumbnail}
             alt={template.name}
@@ -231,7 +119,6 @@ export const TemplateCard: React.FC<TemplateCardProps> = memo(
             <div className='absolute bottom-4 left-6 right-6'>
               <button
                 onClick={handleUseTemplate}
-                disabled={buttonState !== 'idle'}
                 className={getButtonStyles()}
               >
                 {getButtonContent()}

@@ -12,12 +12,14 @@ import {
   DollarSign,
   Sun,
   Moon,
+  Star,
+  Crown,
+  Gem,
 } from 'lucide-react';
-import { Button } from '../ui';
-import { creditBalanceState, subscriptionState } from '../../state/atoms';
+import { Button, Logo } from '../ui';
+import { creditBalanceState, subscriptionState, userProfileDataState } from '../../state/atoms';
 import { LogoutButton } from '../LogoutButton';
-import { SubscriptionBadge } from '../SubscriptionBadge';
-import { useTheme } from '../../hooks/useTheme';
+import { useTheme } from '../../contexts/ThemeProvider';
 
 interface SidebarProps {
   isOpen: boolean;
@@ -70,6 +72,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   const { user } = useAuth();
   const creditBalance = useRecoilValue(creditBalanceState);
   const subscription = useRecoilValue(subscriptionState);
+  const userProfileData = useRecoilValue(userProfileDataState);
   const [isCollapsed, setIsCollapsed] = useState(false);
   const [showProfileMenu, setShowProfileMenu] = useState(false);
   const [hoveredItem, setHoveredItem] = useState<string | null>(null);
@@ -94,18 +97,75 @@ export const Sidebar: React.FC<SidebarProps> = ({
     setIsCollapsed(!isCollapsed);
   };
 
-  const getPlanLabel = () => {
-    const plan =
-      (subscription?.plan as 'free' | 'pro' | 'max' | 'enterprise') || 'free';
-
-    if (plan === 'free' || plan === 'pro') {
-      return 'PRO';
+  const getPlanTier = (): 'free' | 'pro' | 'max' | 'enterprise' => {
+    // Use userProfileData first (always available), fallback to subscription state
+    const planTier = userProfileData?.plan?.tier || subscription?.plan || 'free';
+    
+    // Normalize the tier value
+    const normalizedTier = planTier.toLowerCase();
+    
+    // Map 'basic' to 'pro' for badge display
+    if (normalizedTier === 'basic') {
+      return 'pro';
     }
-
-    return plan.toUpperCase();
+    
+    // Return the tier, ensuring it matches the expected type
+    if (normalizedTier === 'free' || normalizedTier === 'pro' || normalizedTier === 'max' || normalizedTier === 'enterprise') {
+      return normalizedTier;
+    }
+    
+    return 'free'; // Default fallback
   };
 
-  const sidebarWidth = isCollapsed ? 'w-16' : 'w-64';
+  const getTierStyles = () => {
+    const tier = getPlanTier();
+    
+    const tierConfig = {
+      free: {
+        borderClass: 'ring-2 ring-gray-300 dark:ring-gray-600',
+        icon: null,
+        bgClass: '',
+      },
+      pro: {
+        borderClass: 'ring-2 ring-teal-400',
+        icon: <Star className='h-3 w-3 text-white fill-white' />,
+        bgClass: 'bg-gradient-to-br from-teal-400 to-cyan-500',
+      },
+      max: {
+        borderClass: 'ring-2 ring-yellow-400',
+        icon: <Crown className='h-3 w-3 text-yellow-900 fill-yellow-900' />,
+        bgClass: 'bg-gradient-to-br from-yellow-400 to-orange-500',
+      },
+      enterprise: {
+        borderClass: 'ring-2 ring-cyan-500',
+        icon: <Gem className='h-3 w-3 text-white fill-white' />,
+        bgClass: 'bg-gradient-to-br from-green-400 to-blue-600',
+      },
+    };
+
+    return tierConfig[tier];
+  };
+
+  const getPlanLabel = () => {
+    // Use userProfileData first (always available), fallback to subscription state
+    const planTier = userProfileData?.plan?.tier || subscription?.plan || 'free';
+
+    // Map plan names to their display labels
+    switch (planTier.toLowerCase()) {
+      case 'free':
+        return 'FREE';
+      case 'basic':
+        return 'BASIC';
+      case 'pro':
+        return 'PRO';
+      case 'enterprise':
+        return 'ENTERPRISE';
+      default:
+        return planTier.toUpperCase();
+    }
+  };
+
+  const sidebarWidth = isCollapsed ? 'w-20' : 'w-64';
 
   return (
     <>
@@ -129,53 +189,46 @@ export const Sidebar: React.FC<SidebarProps> = ({
         `}
       >
         {/* Sidebar header */}
-        <div className='flex items-center justify-between border-b border-border/50 p-4'>
-          <div
-            className={`flex items-center space-x-3 ${isCollapsed ? 'justify-center' : ''}`}
-          >
-            <div className='inline-flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-primary to-primary/80 shadow-sm'>
-              <svg
-                className='h-4 w-4 text-primary-foreground'
-                fill='none'
-                stroke='currentColor'
-                viewBox='0 0 24 24'
+        <div className='flex items-center justify-between border-b border-border/50 p-2'>
+          {isCollapsed ? (
+            <div className='flex items-center justify-center w-full '>
+              <Logo variant='icon' className='h-10 w-10 ml-6' />
+              <Button
+                variant='ghost'
+                size='sm'
+                onClick={toggleCollapse}
+                className='h-1 w-1 '
               >
-                <path
-                  strokeLinecap='round'
-                  strokeLinejoin='round'
-                  strokeWidth={2}
-                  d='M13 10V3L4 14h7v7l9-11h-7z'
-                />
-              </svg>
-            </div>
-            {!isCollapsed && (
-              <span className='text-lg font-semibold text-foreground'>
-                Jomobit
-              </span>
-            )}
-          </div>
-
-          {/* Mobile close button */}
-          <div className='flex items-center space-x-1'>
-            {/* Desktop collapse toggle */}
-            <Button
-              variant='ghost'
-              size='sm'
-              onClick={toggleCollapse}
-              className='hidden h-auto p-1.5 lg:flex'
-            >
-              {isCollapsed ? (
                 <ChevronRight className='h-4 w-4' />
-              ) : (
+              </Button>
+            </div>
+          ) : (
+            <>
+              <div className='flex items-center space-x-3'>
+                <Logo variant='full' className='h-20' />
+              </div>
+              {/* Desktop collapse toggle */}
+              <Button
+                variant='ghost'
+                size='sm'
+                onClick={toggleCollapse}
+                className='hidden h-auto p-1.5 lg:flex'
+              >
                 <ChevronLeft className='h-4 w-4' />
-              )}
-            </Button>
+              </Button>
+            </>
+          )}
 
-            {/* Mobile close */}
-            {/* <Button variant="ghost" size="sm" onClick={onClose} className="lg:hidden p-1.5 h-auto"> */}
-              {/* <X className="h-4 w-4" /> */}
-            {/* </Button> */}
-          </div>
+          {/* Mobile close button - only show when not collapsed */}
+          {!isCollapsed && (
+            <div className='flex items-center space-x-1 lg:hidden'>
+
+              {/* Mobile close */}
+              {/* <Button variant="ghost" size="sm" onClick={onClose} className="p-1.5 h-auto"> */}
+                {/* <X className="h-4 w-4" /> */}
+              {/* </Button> */}
+            </div>
+          )}
         </div>
 
         {/* Credits display */}
@@ -315,19 +368,13 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     <img
                       src={auth0User.picture}
                       alt='Profile'
-                      className='h-8 w-8 rounded-full ring-2 ring-primary/20'
+                      className={`h-10 w-10 rounded-full ${getTierStyles().borderClass}`}
                     />
-                    <SubscriptionBadge
-                      tier={
-                        subscription?.plan === 'basic'
-                          ? 'pro'
-                          : subscription?.plan === 'pro'
-                            ? 'pro'
-                            : (subscription?.plan as 'free' | 'pro' | 'max' | 'enterprise') || 'free'
-                      }
-                      size="sm"
-                      showTooltip={true}
-                    />
+                    {getTierStyles().icon && (
+                      <div className={`absolute bottom-0 left-1/2 -translate-x-1/2 translate-y-1/2 ${getTierStyles().bgClass} rounded-full p-1 shadow-lg border-2 border-white dark:border-gray-900`}>
+                        {getTierStyles().icon}
+                      </div>
+                    )}
                   </div>
                 )}
                 <div className="flex-1 min-w-0 text-left">
@@ -358,24 +405,18 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 id="profile-button-collapsed"
               >
                 {auth0User?.picture && (
-                  <>
+                  <div className='relative inline-block'>
                     <img
                       src={auth0User.picture}
                       alt="Profile"
-                      className="w-8 h-8 rounded-full ring-2 ring-primary/20"
+                      className={`w-10 h-10 rounded-full ${getTierStyles().borderClass}`}
                     />
-                    <SubscriptionBadge
-                      tier={
-                        subscription?.plan === 'basic'
-                          ? 'pro'
-                          : subscription?.plan === 'pro'
-                            ? 'pro'
-                            : (subscription?.plan as 'free' | 'pro' | 'max' | 'enterprise') || 'free'
-                      }
-                      size="sm"
-                      showTooltip={false}
-                    />
-                  </>
+                    {getTierStyles().icon && (
+                      <div className={`absolute bottom-0 left-1/2 -translate-x-1/2 translate-y-1/2 ${getTierStyles().bgClass} rounded-full p-1 shadow-lg border-2 border-white dark:border-gray-900`}>
+                        {getTierStyles().icon}
+                      </div>
+                    )}
+                  </div>
                 )}
               </button>
             </div>
@@ -431,7 +472,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
               {/* Theme toggle */}
               <button
                 onClick={() => {
+                  console.log('[Sidebar-Expanded] Theme toggle clicked, current theme:', theme);
                   toggleTheme();
+                  console.log('[Sidebar-Expanded] toggleTheme called');
                   setShowProfileMenu(false);
                 }}
                 className="w-full flex items-center gap-3 px-4 py-3 hover:bg-muted/50 transition-colors"
@@ -484,7 +527,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
               {/* Theme toggle */}
               <button
                 onClick={() => {
+                  console.log('[Sidebar-Collapsed] Theme toggle clicked, current theme:', theme);
                   toggleTheme();
+                  console.log('[Sidebar-Collapsed] toggleTheme called');
                   setShowProfileMenu(false);
                 }}
                 className="w-full flex items-center gap-3 px-4 py-3 hover:bg-muted/50 transition-colors"

@@ -11,3 +11,4 @@ export { BrandsPage } from './BrandsPage';
 export { BrandFlowPage } from './BrandFlowPage';
 export { BrandViewPage } from './BrandViewPage';
 export { HomePage } from './HomePage';
+export { LandingPagePublic } from './LandingPagePublic';

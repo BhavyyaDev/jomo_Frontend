@@ -3,7 +3,7 @@ import { Sidebar } from './Sidebar';
 import { MobileBottomNav } from './MobileBottomNav';
 import { useAuth0 } from '@auth0/auth0-react';
 import { getCachedToken } from '../../services/tokenService';
-import { creditBalanceState, authState } from '../../state/atoms';
+import { creditBalanceState, authState, userProfileDataState } from '../../state/atoms';
 import { useRecoilState } from 'recoil';
 import { useApiService } from '../../services/apiService'; 
 
@@ -32,6 +32,14 @@ interface UserProfile {
     walletExists: boolean;
     lastUpdated: string;
   };
+  brands: {
+    count: number;
+  };
+  plan: {
+    name: string;
+    brands_limit: number;
+    tier: string;
+  };
 }
 
 interface ProfileResponse {
@@ -53,7 +61,8 @@ export const Layout: React.FC<LayoutProps> = ({ children, showBreadcrumbs = true
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [auth, setAuth] = useRecoilState(authState);
   const [, setCreditBalance] = useRecoilState(creditBalanceState);
-const { callApi } = useApiService(); // Use your custom API service
+  const [, setUserProfileData] = useRecoilState(userProfileDataState);
+  const { callApi } = useApiService(); // Use your custom API service
 
   // Close sidebar on window resize to desktop
   useEffect(() => {
@@ -115,8 +124,8 @@ const { callApi } = useApiService(); // Use your custom API service
         if (data.success) {
           setProfile(data.profile);
 
-        const user = data.profile.user;
-        const credits = data.profile.credits;
+          const user = data.profile.user;
+          const credits = data.profile.credits;
 
           setAuth({
             ...auth,
@@ -135,12 +144,17 @@ const { callApi } = useApiService(); // Use your custom API service
           });
   
           // Update credit balance atom
+          console.log('[LAYOUT] Setting creditBalance:', credits.availableCredits);
           setCreditBalance(credits.availableCredits);
 
-          // Cache profile in local storage
-          localStorage.setItem('user_profile', JSON.stringify(data.profile));
-          console.log('Profile data fetched and cached:', data.profile);
-          console.log('Updated Recoil auth and credits', user, credits);
+          // Store full profile data in Recoil (includes brands, plan, credits)
+          console.log('[LAYOUT] Setting userProfileData:', data.profile);
+          console.log('[LAYOUT] Credits in profile:', data.profile.credits);
+          console.log('[LAYOUT] Available credits:', data.profile.credits.availableCredits);
+          setUserProfileData(data.profile);
+
+          console.log('[LAYOUT] Profile data fetched and stored in Recoil');
+          console.log('[LAYOUT] Updated Recoil auth and credits', user, credits);
         } else {
           console.warn('Failed to fetch profile data', data);
         }

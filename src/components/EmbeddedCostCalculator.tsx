@@ -40,6 +40,14 @@ export const EmbeddedCostCalculator: React.FC<EmbeddedCostCalculatorProps> = ({
 
   const profiles = useRecoilValue(businessProfilesState);
 
+  // Debug: Log initial state and changes
+  useEffect(() => {
+    console.log('[COST CALCULATOR] Component mounted/updated');
+    console.log('[COST CALCULATOR] availableCredits prop:', availableCredits);
+    console.log('[COST CALCULATOR] profileId:', profileId);
+    console.log('[COST CALCULATOR] templateId:', templateId);
+  }, [availableCredits, profileId, templateId]);
+
   useEffect(() => {
     loadData();
   }, [profileId, templateId, customizations]);
@@ -395,7 +403,16 @@ export const EmbeddedCostCalculator: React.FC<EmbeddedCostCalculatorProps> = ({
         transition={{ delay: 0.4 }}
       >
         <Button
-          onClick={onGenerate}
+          onClick={() => {
+            console.log('[COST CALCULATOR] Generate button clicked');
+            console.log('[COST CALCULATOR] availableCredits:', availableCredits);
+            console.log('[COST CALCULATOR] costCalculation.totalCredits:', costCalculation.totalCredits);
+            console.log('[COST CALCULATOR] hasInsufficientCredits:', hasInsufficientCredits);
+            console.log('[COST CALCULATOR] isGenerating:', isGenerating);
+            console.log('[COST CALCULATOR] Button disabled:', hasInsufficientCredits || isGenerating);
+            console.log('[COST CALCULATOR] Calling onGenerate...');
+            onGenerate();
+          }}
           disabled={hasInsufficientCredits || isGenerating}
           loading={isGenerating}
           size="lg"
