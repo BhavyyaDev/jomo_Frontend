@@ -1,6 +1,6 @@
 /// <reference types="vitest" />
-import { defineConfig } from 'vite'
-import react from '@vitejs/plugin-react'
+import { defineConfig } from 'vite';
+import react from '@vitejs/plugin-react';
 
 // https://vitejs.dev/config/
 export default defineConfig({
@@ -19,7 +19,7 @@ export default defineConfig({
           'ui-vendor': ['lucide-react', 'sonner'],
           'state-vendor': ['recoil'],
           // Landing page chunk (separate from main app)
-          'landing': [
+          landing: [
             './src/components/landing/LandingPage',
             './src/components/landing/HeroSection',
             './src/components/landing/ProblemSection',
@@ -39,14 +39,8 @@ export default defineConfig({
     },
     // Optimize chunk size
     chunkSizeWarningLimit: 1000,
-    // Enable minification
-    minify: 'terser',
-    terserOptions: {
-      compress: {
-        drop_console: true, // Remove console.logs in production
-        drop_debugger: true,
-      },
-    },
+    // Enable minification with esbuild (faster and built-in)
+    minify: 'esbuild',
     // Enable source maps for production debugging (optional)
     sourcemap: false,
   },
@@ -66,4 +60,4 @@ export default defineConfig({
     environment: 'jsdom',
     setupFiles: ['./src/test/setup.ts'],
   },
-})
+});

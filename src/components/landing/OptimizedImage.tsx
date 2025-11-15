@@ -1,6 +1,6 @@
 /**
  * OptimizedImage - Performance-optimized image component
- * 
+ *
  * Features:
  * - Lazy loading for images below the fold
  * - WebP format with PNG/JPG fallback
@@ -8,7 +8,7 @@
  * - Preload support for critical images
  * - Blur-up placeholder effect
  * - Error handling with fallback
- * 
+ *
  * @component
  * @example
  * ```tsx
@@ -19,11 +19,11 @@
  *   aspectRatio="square"
  * />
  * ```
- * 
+ *
  * Dependencies:
  * - React
  * - Tailwind CSS
- * 
+ *
  * Reusability: Can be extracted and used in any React project
  */
 
@@ -35,52 +35,52 @@ export interface OptimizedImageProps {
    * Component will automatically try WebP first, then fallback
    */
   src: string;
-  
+
   /**
    * Alt text for accessibility
    */
   alt: string;
-  
+
   /**
    * Whether this is a critical image that should be loaded immediately
    * Critical images are preloaded and not lazy loaded
    * @default false
    */
   priority?: boolean;
-  
+
   /**
    * Aspect ratio for the image container
    * @default 'auto'
    */
   aspectRatio?: 'square' | 'video' | 'portrait' | 'landscape' | 'auto';
-  
+
   /**
    * Additional CSS classes
    */
   className?: string;
-  
+
   /**
    * Object fit style
    * @default 'cover'
    */
   objectFit?: 'cover' | 'contain' | 'fill' | 'none' | 'scale-down';
-  
+
   /**
    * Sizes attribute for responsive images
    * @default '100vw'
    */
   sizes?: string;
-  
+
   /**
    * Callback when image loads successfully
    */
   onLoad?: () => void;
-  
+
   /**
    * Callback when image fails to load
    */
   onError?: () => void;
-  
+
   /**
    * Placeholder color while loading
    * @default 'bg-gray-200 dark:bg-gray-800'
@@ -91,10 +91,13 @@ export interface OptimizedImageProps {
 /**
  * Generate srcset for responsive images
  */
-const generateSrcSet = (src: string, format: 'webp' | 'jpg' | 'png'): string => {
+const generateSrcSet = (
+  src: string,
+  format: 'webp' | 'jpg' | 'png'
+): string => {
   const baseSrc = src.replace(/\.(jpg|jpeg|png|webp)$/i, '');
   const widths = [320, 640, 768, 1024, 1280, 1920];
-  
+
   return widths
     .map(width => `${baseSrc}-${width}w.${format} ${width}w`)
     .join(', ');
@@ -142,8 +145,8 @@ export const OptimizedImage: React.FC<OptimizedImageProps> = ({
     if (priority || shouldLoad) return;
 
     const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
+      entries => {
+        entries.forEach(entry => {
           if (entry.isIntersecting) {
             setShouldLoad(true);
             observer.disconnect();
@@ -172,14 +175,12 @@ export const OptimizedImage: React.FC<OptimizedImageProps> = ({
     const link = document.createElement('link');
     link.rel = 'preload';
     link.as = 'image';
-    link.href = src;
-    
+
     // Try WebP first for preload
-    const format = getImageFormat(src);
     const webpSrc = src.replace(/\.(jpg|jpeg|png)$/i, '.webp');
     link.href = webpSrc;
     link.type = 'image/webp';
-    
+
     document.head.appendChild(link);
 
     return () => {
@@ -198,7 +199,6 @@ export const OptimizedImage: React.FC<OptimizedImageProps> = ({
   };
 
   const format = getImageFormat(src);
-  const webpSrc = src.replace(/\.(jpg|jpeg|png)$/i, '.webp');
   const fallbackSrc = src;
 
   const objectFitClass = {
@@ -218,8 +218,8 @@ export const OptimizedImage: React.FC<OptimizedImageProps> = ({
       {!isLoaded && !hasError && (
         <div
           className={`absolute inset-0 ${placeholderColor} animate-pulse`}
-          role="img"
-          aria-label="Loading image"
+          role='img'
+          aria-label='Loading image'
         />
       )}
 
@@ -228,18 +228,18 @@ export const OptimizedImage: React.FC<OptimizedImageProps> = ({
         <picture>
           {/* WebP source with srcset */}
           <source
-            type="image/webp"
+            type='image/webp'
             srcSet={generateSrcSet(src, 'webp')}
             sizes={sizes}
           />
-          
+
           {/* Fallback source with srcset */}
           <source
             type={`image/${format}`}
             srcSet={generateSrcSet(src, format)}
             sizes={sizes}
           />
-          
+
           {/* Fallback img tag */}
           <img
             ref={imgRef}
@@ -247,11 +247,7 @@ export const OptimizedImage: React.FC<OptimizedImageProps> = ({
             alt={alt}
             loading={priority ? 'eager' : 'lazy'}
             decoding={priority ? 'sync' : 'async'}
-            className={`
-              w-full h-full ${objectFitClass}
-              transition-opacity duration-500
-              ${isLoaded ? 'opacity-100' : 'opacity-0'}
-            `}
+            className={`h-full w-full ${objectFitClass} transition-opacity duration-500 ${isLoaded ? 'opacity-100' : 'opacity-0'} `}
             onLoad={handleLoad}
             onError={handleError}
           />
@@ -261,26 +257,26 @@ export const OptimizedImage: React.FC<OptimizedImageProps> = ({
       {/* Error fallback */}
       {hasError && (
         <div
-          className="absolute inset-0 flex items-center justify-center bg-gray-100 dark:bg-gray-900"
-          role="img"
-          aria-label="Image failed to load"
+          className='absolute inset-0 flex items-center justify-center bg-gray-100 dark:bg-gray-900'
+          role='img'
+          aria-label='Image failed to load'
         >
-          <div className="text-center text-gray-400 dark:text-gray-600">
+          <div className='text-center text-gray-400 dark:text-gray-600'>
             <svg
-              className="w-12 h-12 mx-auto mb-2"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-              aria-hidden="true"
+              className='mx-auto mb-2 h-12 w-12'
+              fill='none'
+              stroke='currentColor'
+              viewBox='0 0 24 24'
+              aria-hidden='true'
             >
               <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
+                strokeLinecap='round'
+                strokeLinejoin='round'
                 strokeWidth={2}
-                d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"
+                d='M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z'
               />
             </svg>
-            <p className="text-sm">Image unavailable</p>
+            <p className='text-sm'>Image unavailable</p>
           </div>
         </div>
       )}
