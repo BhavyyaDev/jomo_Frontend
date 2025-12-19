@@ -1,17 +1,20 @@
 import { useCallback } from 'react';
 import { useApiService } from '../services/apiService';
+import { success } from 'zod';
 
-// AI Provider Types
-export type LLMProvider = 'openai' | 'anthropic' | 'google';
-export type DiffusionProvider =
-  | 'openai'
-  | 'midjourney'
-  | 'stable-diffusion'
-  | 'nano_banana';
+// Poster Type
+export type PosterType = 'wish' | 'cta' | 'awareness';
 
-export interface AIProvider {
-  llm: LLMProvider;
-  diffusion: DiffusionProvider;
+// Aspect Ratio Types
+export type AspectRatio = '1:1' | '9:16' | '16:9' | '4:3';
+
+// Quality Types
+export type Quality = 0.5 | 1 | 2;
+
+// Generation Parameters
+export interface GenerationParameters {
+  aspectRatio: AspectRatio;
+  quality: Quality;
 }
 
 // Priority Types
@@ -21,37 +24,102 @@ export type GenerationPriority = 'low' | 'normal' | 'high';
 export interface GenerationRequest {
   profileId: string;
   templateId: string;
-  aiProvider: AIProvider;
   priority: GenerationPriority;
   creditsRequired: number;
-  posterType?: 'wish' | 'cta' | 'awareness';
+  posterType: PosterType;
+  generationParameters: GenerationParameters;
+}
+
+// Enhancement Request
+export interface EnhancementRequest {
+  jobId: string;
+  imageUrl: string;
 }
 
 // Job Status Types
 export type JobStatus =
+  | 'queued'
   | 'pending'
   | 'processing'
   | 'completed'
-  | 'failed'
-  | 'cancelled';
+  | 'failed';
+
+// Base Image Structure
+export interface BaseImage {
+  url: string;
+  thumbnailUrl: string;
+}
 
 // API Response Types
 export interface GenerationJob {
-  id: string;
+  _id: string;
+  id?: string; // Alias for _id
+  userId: string;
+  profileId: string;
+  templateId: string;
+  priority: GenerationPriority;
   status: JobStatus;
+  externalJobId?: string;
   creditsReserved: number;
-  aiProvider: AIProvider;
-  result: {
-    metadata: Record<string, any>;
-    imageUrl?: string;
-    downloadUrl?: string;
-  };
-  error: Record<string, any>;
-  timing: Record<string, any>;
   retryCount: number;
+  
+  // Full Generation Context
+  generationContext: {
+    posterType: PosterType;
+    diffusionModel: 'nano_banana' | 'nano_banana_pro' | 'seeddream_4_5' | 'gpt_1_5_image' | 'midjourney';
+    diffusionProvider: 'fal-ai' | 'legnext';
+    posterSpecs: {
+      aspectRatio?: AspectRatio;
+      quality?: Quality;
+      [key: string]: any;
+    };
+    template?: {
+      templateId?: string;
+      festivalName?: string;
+      templateMeta?: any;
+    };
+    concept?: any;
+    creativeBlueprint?: any;
+    copywriting?: any;
+    prompt?: string;
+    enahancementMeta?: any;
+  };
+  
+  // Generation result
+  result: {
+    imageUrl?: string; // Final ImageKit URL
+    imagekitFileId?: string; // ImageKit file ID
+    thumbnailUrl?: string; // Thumbnail URL
+    metadata: {
+      baseImages?: BaseImage[];
+      [key: string]: any;
+    };
+  };
+  
+  // Webhook data (not exposed in API)
+  webhookData?: any;
+  
+  // Processing timing
+  timing?: {
+    promptGenerationTime?: number; // milliseconds
+    imageGenerationTime?: number; // milliseconds
+    totalProcessingTime?: number; // milliseconds
+  };
+  
+  // Error information
+  error?: {
+    message?: string;
+    code?: string;
+    provider?: string;
+    details?: any;
+    occurredAt?: string;
+  };
+  
+  // Timestamps
   createdAt: string;
-  updatedAt?: string;
+  startedAt?: string;
   completedAt?: string;
+  updatedAt?: string;
 }
 
 export interface CreditReservation {
@@ -94,20 +162,26 @@ export function useGenerationService() {
     async (
       profileId: string,
       templateId: string,
-      aiProvider: AIProvider = { llm: 'openai', diffusion: 'openai' },
+      posterType: PosterType = 'wish',
+      aspectRatio: AspectRatio = '1:1',
+      quality: Quality = 1,
       priority: GenerationPriority = 'normal',
-      creditsRequired: number = 1,
-      posterType?: 'wish' | 'cta' | 'awareness'
+      creditsRequired: number = 1
     ): Promise<GenerationResponse> => {
       try {
         const requestBody: GenerationRequest = {
           profileId,
           templateId,
-          aiProvider,
           priority,
           creditsRequired,
-          ...(posterType && { posterType }),
+          posterType,
+          generationParameters: {
+            aspectRatio,
+            quality,
+          },
         };
+
+        console.log(requestBody);
 
         const url = `${import.meta.env.VITE_API_BASE_URL}/api/posters/generate`;
         const response = await callApi<GenerationResponse>(url, {
@@ -131,13 +205,45 @@ export function useGenerationService() {
     [callApi]
   );
 
+  // Enhance image
+  const enhanceImage = useCallback(
+    async (jobId: string, imageUrl: string): Promise<GenerationResponse> => {
+      try {
+        const requestBody: EnhancementRequest = {
+          jobId,
+          imageUrl,
+        };
+
+        const url = `${import.meta.env.VITE_API_BASE_URL}/api/posters/enhance`;
+        const response = await callApi<GenerationResponse>(url, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify(requestBody),
+        });
+
+        if (!response.success) {
+          throw new Error(response.message || 'Failed to enhance image');
+        }
+
+        return response;
+      } catch (error) {
+        console.error('Failed to enhance image:', error);
+        throw error;
+      }
+    },
+    [callApi]
+  );
+
   // Generate multiple posters in parallel
   const generateMultiplePosters = useCallback(
     async (
       profileId: string,
       templateId: string,
-      posterTypes: Array<'wish' | 'cta' | 'awareness'>,
-      aiProvider: AIProvider = { llm: 'openai', diffusion: 'nano_banana' },
+      posterTypes: PosterType[],
+      aspectRatio: AspectRatio = '1:1',
+      quality: Quality = 1,
       priority: GenerationPriority = 'normal'
     ): Promise<{
       successful: number;
@@ -146,7 +252,7 @@ export function useGenerationService() {
     }> => {
       try {
         const promises = posterTypes.map(type =>
-          generatePoster(profileId, templateId, aiProvider, priority, 1, type)
+          generatePoster(profileId, templateId, type, aspectRatio, quality, priority, 1)
             .then(() => ({ type, success: true }))
             .catch(error => ({
               type,
@@ -172,7 +278,7 @@ export function useGenerationService() {
   const getJobStatus = useCallback(
     async (jobId: string): Promise<GenerationJob> => {
       try {
-        const url = `${import.meta.env.VITE_API_BASE_URL}/api/jobs/${jobId}`;
+        const url = `${import.meta.env.VITE_API_BASE_URL}/api/posters/${jobId}`;
         const response = await callApi<JobStatusResponse>(url, {
           method: 'GET',
         });
@@ -327,8 +433,7 @@ export function useGenerationService() {
 
             if (
               job.status === 'completed' ||
-              job.status === 'failed' ||
-              job.status === 'cancelled'
+              job.status === 'failed'
             ) {
               resolve(job);
               return;
@@ -355,15 +460,18 @@ export function useGenerationService() {
     [getJobStatus]
   );
 
-  // Utility functions for AI providers
-  const getAvailableLLMProviders = useCallback((): LLMProvider[] => {
-    return ['openai', 'anthropic', 'google'];
+  // Utility functions for generation parameters
+  const getAvailableAspectRatios = useCallback((): AspectRatio[] => {
+    return ['1:1', '9:16', '16:9', '4:3'];
   }, []);
 
-  const getAvailableDiffusionProviders =
-    useCallback((): DiffusionProvider[] => {
-      return ['openai', 'midjourney', 'stable-diffusion'];
-    }, []);
+  const getAvailableQualities = useCallback((): Quality[] => {
+    return [0.5, 1, 2];
+  }, []);
+
+  const getAvailablePosterTypes = useCallback((): PosterType[] => {
+    return ['wish', 'cta', 'awareness'];
+  }, []);
 
   const getGenerationPriorities = useCallback((): GenerationPriority[] => {
     return ['low', 'normal', 'high'];
@@ -371,7 +479,12 @@ export function useGenerationService() {
 
   // Helper to check if job is in progress
   const isJobInProgress = useCallback((status: JobStatus): boolean => {
-    return status === 'pending' || status === 'processing';
+    return status === 'queued' || status === 'processing';
+  }, []);
+
+  // Helper to check if job is waiting for selection
+  const isJobPending = useCallback((status: JobStatus): boolean => {
+    return status === 'pending';
   }, []);
 
   // Helper to check if job is completed successfully
@@ -381,12 +494,13 @@ export function useGenerationService() {
 
   // Helper to check if job failed
   const isJobFailed = useCallback((status: JobStatus): boolean => {
-    return status === 'failed' || status === 'cancelled';
+    return status === 'failed';
   }, []);
 
   return {
     // Core generation functions
     generatePoster,
+    enhanceImage,
     generateMultiplePosters,
     getJobStatus,
     getGenerationHistory,
@@ -396,12 +510,14 @@ export function useGenerationService() {
     pollJobStatus,
 
     // Utility functions
-    getAvailableLLMProviders,
-    getAvailableDiffusionProviders,
+    getAvailableAspectRatios,
+    getAvailableQualities,
+    getAvailablePosterTypes,
     getGenerationPriorities,
 
     // Helper functions
     isJobInProgress,
+    isJobPending,
     isJobCompleted,
     isJobFailed,
   };
