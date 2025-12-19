@@ -48,6 +48,8 @@ export interface GalleryItem {
   };
   result?: {
     imageUrl: string;
+    imagekitFileId?: string;
+    thumbnailUrl?: string;
     metadata?: {
       model: string;
       aspectRatio: string;
@@ -56,8 +58,19 @@ export interface GalleryItem {
       isPublic: boolean;
       resolution: string;
       isImageSafe: boolean;
+      baseImages?: Array<{
+        url: string;
+        thumbnailUrl: string;
+      }>;
     };
     generatedAt?: string;
+  };
+  generationContext?: {
+    posterType: 'wish' | 'cta' | 'awareness';
+    posterSpecs?: {
+      aspectRatio?: string;
+      quality?: number;
+    };
   };
   creditsReserved: number;
   retryCount: number;

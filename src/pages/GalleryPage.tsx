@@ -1,8 +1,10 @@
-import React, { useState, useEffect, useCallback, useRef } from 'react';
+import React, { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import { useRecoilState } from 'recoil';
 import { Layout } from '../components/layout';
 import { GalleryCard } from '../components/GalleryCard';
 import { GalleryDetailModal } from '../components/GalleryDetailModal';
+import { GalleryJobModal } from '../components/GalleryJobModal';
+import type { GenerationJob } from '../hooks/useGenerationService';
 import { Button } from '../components/ui/Button';
 import { Spinner } from '../components/ui/Spinner';
 import { Mascot } from '../components/ui/Mascot';
@@ -83,6 +85,8 @@ export const GalleryPage: React.FC = () => {
   const [hasMore, setHasMore] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
   const [isDetailModalOpen, setIsDetailModalOpen] = useState(false);
+  const [isJobModalOpen, setIsJobModalOpen] = useState(false);
+  const [selectedJob, setSelectedJob] = useState<GenerationJob | null>(null);
   const [refreshing, setRefreshing] = useState(false);
   const [isPopoverOpen, setIsPopoverOpen] = useState(false);
   const popoverRef = useRef<HTMLDivElement>(null);
@@ -100,9 +104,21 @@ export const GalleryPage: React.FC = () => {
   ];
 
   // Auto-refresh for pending/processing items
-  // const [autoRefresh, setAutoRefresh] = useState(false);
-  const isProcessing = statusCounts.pending > 0 || statusCounts.processing > 0;
   const autoRefreshInterval = useRef<NodeJS.Timeout>();
+  
+  // Check if there are any recent (< 1 hour) processing/queued items
+  const hasRecentProcessingItems = useMemo(() => {
+    const oneHourAgo = Date.now() - (60 * 60 * 1000); // 1 hour in milliseconds
+    
+    return galleryItems.some(item => {
+      if (item.status !== 'queued' && item.status !== 'processing') {
+        return false;
+      }
+      
+      const createdAt = new Date(item.createdAt).getTime();
+      return createdAt > oneHourAgo;
+    });
+  }, [galleryItems]);
 
   // Load gallery items with improved single API call
   const loadGalleryItems = useCallback(
@@ -148,31 +164,34 @@ export const GalleryPage: React.FC = () => {
     loadGalleryItems(1, true);
   }, [filters]);
 
-  // --- NEW: Smart Auto-refresh ---
+  // --- Smart Auto-refresh (only for recent items < 1 hour old) ---
   useEffect(() => {
-    // If items are processing, start the poller.
-    if (isProcessing) {
+    // Clear any existing interval first
+    if (autoRefreshInterval.current) {
+      clearInterval(autoRefreshInterval.current);
+      autoRefreshInterval.current = undefined;
+    }
+
+    // Only start auto-refresh if there are recent processing/queued items
+    if (hasRecentProcessingItems) {
+      console.log('[GALLERY] Starting auto-refresh - recent processing items detected');
       autoRefreshInterval.current = setInterval(() => {
+        console.log('[GALLERY] Auto-refreshing...');
         // Don't show the main loading spinner, just refresh in the background
         loadGalleryItems(1, true, false);
       }, 30000); // Refresh every 30 seconds
-    }
-
-    // If no items are processing, clear any existing interval.
-    // This 'else' block is the key: it stops the poller automatically.
-    else {
-      if (autoRefreshInterval.current) {
-        clearInterval(autoRefreshInterval.current);
-      }
+    } else {
+      console.log('[GALLERY] Auto-refresh stopped - no recent processing items');
     }
 
     // Cleanup on unmount
     return () => {
       if (autoRefreshInterval.current) {
         clearInterval(autoRefreshInterval.current);
+        autoRefreshInterval.current = undefined;
       }
     };
-  }, [isProcessing, loadGalleryItems]); // This effect now watches 'isProcessing'
+  }, [hasRecentProcessingItems]); // Only depend on the boolean flag
 
 
   // Click outside to close filter popover
@@ -221,8 +240,47 @@ export const GalleryPage: React.FC = () => {
   };
 
   const handleItemSelect = (item: GalleryItem) => {
-    setSelectedItem(item);
-    setIsDetailModalOpen(true);
+    // Use GalleryJobModal for all statuses except failed
+    if (item.status !== 'failed') {
+      // Convert GalleryItem to GenerationJob format
+      const job: GenerationJob = {
+        _id: item._id,
+        id: item._id,
+        userId: item.userId,
+        profileId: typeof item.profileId === 'string' ? item.profileId : item.profileId._id,
+        templateId: typeof item.templateId === 'string' ? item.templateId : item.templateId._id,
+        priority: item.priority,
+        status: item.status as any,
+        creditsReserved: item.creditsReserved,
+        retryCount: item.retryCount,
+        generationContext: {
+          posterType: item.generationContext?.posterType || 'wish',
+          diffusionModel: item.aiProvider?.diffusion as any || 'nano_banana',
+          diffusionProvider: 'fal-ai',
+          posterSpecs: {
+            aspectRatio: item.result?.metadata?.aspectRatio as any,
+            quality: item.generationContext?.posterSpecs?.quality || 1,
+          },
+        },
+        result: {
+          imageUrl: item.result?.imageUrl,
+          imagekitFileId: item.result?.imagekitFileId,
+          thumbnailUrl: item.result?.thumbnailUrl,
+          metadata: {
+            baseImages: item.result?.metadata?.baseImages || [],
+            ...item.result?.metadata,
+          },
+        },
+        error: item.error,
+        createdAt: item.createdAt,
+        updatedAt: item.updatedAt,
+        completedAt: item.completedAt,
+        startedAt: item.startedAt,
+      };
+      setSelectedJob(job);
+      setIsJobModalOpen(true);
+    }
+    // Failed items are not clickable (no modal opens)
   };
 
   const handleRefresh = async () => {
@@ -500,15 +558,15 @@ export const GalleryPage: React.FC = () => {
               {/* 3. Refresh Button (Updated) */}
               <button
                 onClick={handleRefresh}
-                // Now disabled if a manual refresh OR an auto-refresh is active
-                disabled={refreshing || isProcessing}
-                title={isProcessing ? 'Auto-refreshing...' : 'Refresh'}
+                // Disabled if manual refresh is active OR auto-refresh is running (recent items < 1 hour)
+                disabled={refreshing || hasRecentProcessingItems}
+                title={hasRecentProcessingItems ? 'Auto-refreshing (items < 1 hour old)...' : 'Refresh'}
                 className='flex items-center gap-2 rounded-lg p-2.5 text-sm text-gray-400 transition-colors hover:bg-white/10 hover:text-white disabled:opacity-50'
               >
                 <svg
                   // The icon spins if EITHER state is true
                   className={`h-5 w-5 ${
-                    refreshing || isProcessing ? 'animate-spin' : ''
+                    refreshing || hasRecentProcessingItems ? 'animate-spin' : ''
                   }`}
                   fill='none'
                   stroke='currentColor'
@@ -599,7 +657,7 @@ export const GalleryPage: React.FC = () => {
         )}
       </div>
 
-      {/* Gallery Detail Modal */}
+      {/* Gallery Detail Modal (for completed items) */}
       <GalleryDetailModal
         item={selectedItem}
         isOpen={isDetailModalOpen}
@@ -610,6 +668,27 @@ export const GalleryPage: React.FC = () => {
         onDelete={handleDelete}
         onRetry={handleRetry}
         onDownload={handleDownload}
+      />
+
+      {/* Gallery Job Modal (for queued/processing/pending items) */}
+      <GalleryJobModal
+        job={selectedJob}
+        isOpen={isJobModalOpen}
+        onClose={() => {
+          setIsJobModalOpen(false);
+          setSelectedJob(null);
+          // Refresh gallery to get latest status
+          loadGalleryItems(1, true, false);
+        }}
+        onJobUpdate={(updatedJob) => {
+          // Update selected job
+          setSelectedJob(updatedJob);
+          
+          // If job completed, refresh gallery
+          if (updatedJob.status === 'completed') {
+            loadGalleryItems(1, true, false);
+          }
+        }}
       />
     </Layout>
   );

@@ -1,6 +1,8 @@
 import React, { useState, useMemo } from 'react';
 import type { GalleryItem } from '../hooks/useGalleryService';
 import { Mascot } from './ui/Mascot';
+import { QueuedAnimation } from './ui/QueuedAnimation';
+import { ProcessingAnimation } from './ui/ProcessingAnimation';
 
 // Optimized Pixel Card Component for shimmer effects
 const PixelCard = React.memo(({
@@ -214,42 +216,25 @@ export const GalleryCard: React.FC<GalleryCardProps> = ({
 
   if (item.status === 'processing') {
     return (
-      <PixelCard
-        variant='processing'
-        className='group relative aspect-[4/5] cursor-pointer break-inside-avoid rounded-2xl'
+      <div
+        className='group relative aspect-[4/5] cursor-pointer break-inside-avoid rounded-2xl overflow-hidden'
+        onClick={() => onSelect?.(item)}
       >
-        <div className='absolute inset-0 rounded-2xl bg-gradient-to-br from-blue-600/30 to-cyan-500/30'>
-          <div className='absolute inset-0 animate-pulse bg-gradient-to-r from-transparent via-white/20 to-transparent' />
-          <div className='absolute inset-0 animate-ping bg-[radial-gradient(circle_at_50%_50%,rgba(59,130,246,0.4),transparent_60%)]' />
+        {/* Processing Animation Background */}
+        <div className='absolute inset-0'>
+          <ProcessingAnimation />
         </div>
-        <div className='absolute inset-0 rounded-2xl border border-white/30 bg-white/10 shadow-2xl backdrop-blur-md' />
 
-        {/* Content */}
-        <div className='relative flex h-full flex-col items-center justify-center p-3 text-center xs:p-4 sm:p-6 md:p-8'>
-          {/* Mascot Animation */}
-          <div className='mb-3 xs:mb-4 sm:mb-5 md:mb-6'>
-            <h2 className='mb-3 text-base font-bold tracking-wide text-white xs:text-lg sm:text-xl md:text-2xl'>
-              PROCESSING
-            </h2>
-            <div className='flex justify-center'>
-              <Mascot size='sm' className='!w-20 !h-20 xs:!w-24 xs:!h-24 sm:!w-28 sm:!h-28 md:!w-32 md:!h-32 lg:!w-40 lg:!h-40' animate={true} />
-            </div>
-          </div>
-
-          {/* Info */}
-          <div className='space-y-1.5 xs:space-y-2 sm:space-y-2.5 md:space-y-3'>
-            <p className='text-[10px] text-white/70 xs:text-xs sm:text-sm'>
-              {formatDate(item.createdAt)}
-            </p>
-            <p className='text-[10px] font-medium uppercase tracking-wider text-blue-200 xs:text-xs sm:text-sm'>
-              Generating your poster...
-            </p>
-          </div>
-
-          {/* Progress Bar */}
-          <div className='absolute bottom-0 left-0 right-0 h-1 animate-pulse rounded-b-2xl bg-gradient-to-r from-blue-400 via-cyan-400 to-blue-400' />
+        {/* Overlay with Info */}
+        <div className='absolute inset-0 flex flex-col items-center justify-end p-4 bg-gradient-to-t from-black/60 via-transparent to-transparent'>
+          <p className='text-xs text-white/90 font-medium'>
+            {formatDate(item.createdAt)}
+          </p>
+          <p className='text-sm font-bold text-white mt-1'>
+            Generating...
+          </p>
         </div>
-      </PixelCard>
+      </div>
     );
   }
 
@@ -291,39 +276,62 @@ export const GalleryCard: React.FC<GalleryCardProps> = ({
     );
   }
 
-  // Pending Card (Responsive) - This is the default return
-  return (
-    <PixelCard
-      variant='pending'
-      className='relative aspect-[4/5] cursor-pointer break-inside-avoid rounded-2xl'
-    >
-      <div className='absolute inset-0 rounded-2xl bg-gradient-to-br from-yellow-500/30 to-amber-500/30'>
-        <div className='absolute inset-0 animate-pulse bg-gradient-to-r from-transparent via-yellow-300/20 to-transparent' />
-      </div>
-      <div className='absolute inset-0 rounded-2xl border border-yellow-300/30 bg-white/10 shadow-2xl backdrop-blur-md' />
-
-      {/* Content */}
-      <div className='relative flex h-full flex-col items-center justify-center p-3 text-center xs:p-4 sm:p-6 md:p-8'>
-        {/* Mascot with Queue State */}
-        <div className='mb-3 xs:mb-4 sm:mb-5 md:mb-6'>
-          <h2 className='mb-3 text-base font-bold tracking-wide text-yellow-200 xs:mb-4 xs:text-lg sm:text-xl md:text-2xl'>
-            IN QUEUE
-          </h2>
-          <div className='flex justify-center'>
-            <Mascot size='sm' className='!w-20 !h-20 xs:!w-24 xs:!h-24 sm:!w-28 sm:!h-28 md:!w-32 md:!h-32 lg:!w-40 lg:!h-40 opacity-80' animate={true} />
-          </div>
+  // Pending Card - Check if it's actually pending (base images ready) or queued
+  // In the spec: pending = base images ready, should show "Click to proceed"
+  // But in current backend, pending might mean queued
+  // We'll treat "pending" status as either queued or base-images-ready based on context
+  
+  // For now, treat pending as "Click to proceed" (base images ready)
+  if (item.status === 'pending') {
+    return (
+      <div
+        className='group relative aspect-[4/5] cursor-pointer break-inside-avoid rounded-2xl overflow-hidden transition-all hover:scale-[1.02]'
+        onClick={() => onSelect?.(item)}
+      >
+        {/* Yellow/Green gradient for pending */}
+        <div className='absolute inset-0 bg-gradient-to-br from-yellow-400 to-amber-500'>
+          <div className='absolute inset-0 animate-pulse bg-gradient-to-r from-transparent via-white/20 to-transparent' />
         </div>
 
-        {/* Info */}
-        <div className='space-y-1.5 xs:space-y-2 sm:space-y-2.5 md:space-y-3'>
-          <p className='text-[10px] text-white/70 xs:text-xs sm:text-sm'>
+        {/* Content */}
+        <div className='absolute inset-0 flex flex-col items-center justify-center p-4 text-center'>
+          <div className='mb-4'>
+            <div className='text-5xl mb-3'>✨</div>
+            <h3 className='text-lg font-bold text-white'>
+              Ready to Enhance
+            </h3>
+          </div>
+          <p className='text-sm text-white/90 font-medium mb-2'>
+            Click to proceed
+          </p>
+          <p className='text-xs text-white/70'>
             {formatDate(item.createdAt)}
           </p>
-          <p className='text-[10px] font-medium uppercase tracking-wider text-yellow-200 xs:text-xs sm:text-sm'>
-            Waiting for processing...
-          </p>
         </div>
       </div>
-    </PixelCard>
+    );
+  }
+
+  // Default/Queued Card - Use QueuedAnimation
+  return (
+    <div
+      className='group relative aspect-[4/5] cursor-pointer break-inside-avoid rounded-2xl overflow-hidden'
+      onClick={() => onSelect?.(item)}
+    >
+      {/* Queued Animation Background */}
+      <div className='absolute inset-0'>
+        <QueuedAnimation />
+      </div>
+
+      {/* Overlay with Info */}
+      <div className='absolute inset-0 flex flex-col items-center justify-end p-4 bg-gradient-to-t from-black/60 via-transparent to-transparent'>
+        <p className='text-xs text-white/90 font-medium'>
+          {formatDate(item.createdAt)}
+        </p>
+        <p className='text-sm font-bold text-white mt-1'>
+          Waiting in queue...
+        </p>
+      </div>
+    </div>
   );
 };
