@@ -106,12 +106,12 @@ export const GalleryPage: React.FC = () => {
   // Auto-refresh for pending/processing items
   const autoRefreshInterval = useRef<NodeJS.Timeout>();
   
-  // Check if there are any recent (< 1 hour) processing/queued items
+  // Check if there are any recent (< 1 hour) processing/pending items
   const hasRecentProcessingItems = useMemo(() => {
     const oneHourAgo = Date.now() - (60 * 60 * 1000); // 1 hour in milliseconds
     
     return galleryItems.some(item => {
-      if (item.status !== 'queued' && item.status !== 'processing') {
+      if (item.status !== 'pending' && item.status !== 'processing') {
         return false;
       }
       
@@ -240,8 +240,8 @@ export const GalleryPage: React.FC = () => {
   };
 
   const handleItemSelect = (item: GalleryItem) => {
-    // Use GalleryJobModal for all statuses except failed
-    if (item.status !== 'failed') {
+    // Use GalleryJobModal for pending, processing, and completed statuses
+    if (item.status === 'pending' || item.status === 'processing' || item.status === 'completed') {
       // Convert GalleryItem to GenerationJob format
       const job: GenerationJob = {
         _id: item._id,
@@ -259,7 +259,7 @@ export const GalleryPage: React.FC = () => {
           diffusionProvider: 'fal-ai',
           posterSpecs: {
             aspectRatio: item.result?.metadata?.aspectRatio as any,
-            quality: item.generationContext?.posterSpecs?.quality || 1,
+            quality: (item.generationContext?.posterSpecs?.quality || 1) as 0.5 | 1 | 2,
           },
         },
         result: {

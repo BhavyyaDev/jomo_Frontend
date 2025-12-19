@@ -227,8 +227,7 @@ export const TemplateDetailModal: React.FC<TemplateDetailModalProps> = ({
           selectedAspectRatio,
           selectedQuality,
           'normal',
-          1,
-          selectedType
+          1
         );
 
         if (!response.success) {
