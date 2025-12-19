@@ -1,6 +1,5 @@
 import { useCallback } from 'react';
 import { useApiService } from '../services/apiService';
-import { success } from 'zod';
 
 // Poster Type
 export type PosterType = 'wish' | 'cta' | 'awareness';
@@ -16,6 +15,8 @@ export interface GenerationParameters {
   aspectRatio: AspectRatio;
   quality: Quality;
 }
+
+//test
 
 // Priority Types
 export type GenerationPriority = 'low' | 'normal' | 'high';
