@@ -166,8 +166,7 @@ export function useGenerationService() {
       aspectRatio: AspectRatio = '1:1',
       quality: Quality = 1,
       priority: GenerationPriority = 'normal',
-      creditsRequired: number = 1,
-      posterType?: 'wish' | 'cta' | 'awareness'
+      creditsRequired: number = 1
     ): Promise<GenerationResponse> => {
       try {
         const requestBody: GenerationRequest = {

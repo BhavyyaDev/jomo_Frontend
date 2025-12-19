@@ -64,7 +64,7 @@ export const ProcessingAnimation: React.FC = () => {
         </p>
       </div>
       
-      <style jsx>{`
+      <style>{`
         .bg-radial-processing {
           background: radial-gradient(
             circle at center,
