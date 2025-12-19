@@ -1,6 +1,5 @@
 import { useCallback } from 'react';
 import { useApiService } from '../services/apiService';
-import { success } from 'zod';
 
 // Poster Type
 export type PosterType = 'wish' | 'cta' | 'awareness';
