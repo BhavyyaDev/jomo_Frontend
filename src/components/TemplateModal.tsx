@@ -57,6 +57,7 @@ export const TemplateDetailModal: React.FC<TemplateDetailModalProps> = ({
 
   // Polling
   const pollingIntervalRef = useRef<NodeJS.Timeout | null>(null);
+  const isPollingInitializedRef = useRef<boolean>(false);
 
   // Error handling
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -75,14 +76,16 @@ export const TemplateDetailModal: React.FC<TemplateDetailModalProps> = ({
     setSelectedAspectRatio('1:1');
     setSelectedQuality(1);
     setErrorMessage(null);
+    isPollingInitializedRef.current = false;
   }, []);
 
   // Stop polling
   const stopPolling = useCallback(() => {
-    console.log("Trying to stop poll")
     if (pollingIntervalRef.current) {
+      console.log('[TEMPLATE MODAL] Stopping polling');
       clearInterval(pollingIntervalRef.current);
       pollingIntervalRef.current = null;
+      isPollingInitializedRef.current = false;
     }
   }, []);
 
@@ -133,37 +136,44 @@ export const TemplateDetailModal: React.FC<TemplateDetailModalProps> = ({
   // Start polling
   const startPolling = useCallback(
     (jobId: string) => {
+      // Prevent multiple polling instances
+      if (isPollingInitializedRef.current) {
+        console.log('[TEMPLATE MODAL] Polling already initialized, skipping');
+        return;
+      }
+
       stopPolling();
+      isPollingInitializedRef.current = true;
 
       const poll = async () => {
         try {
-          console.log('[POLLING] Fetching job status for:', jobId);
+          console.log('[TEMPLATE MODAL] Fetching job status for:', jobId);
           const job = await getJobStatus(jobId);
-          console.log('[POLLING] Job status:', job.status);
+          console.log('[TEMPLATE MODAL] Job status:', job.status);
           setCurrentJob(job);
 
           // Handle job status changes
           if (job.status === 'completed') {
-            console.log('[POLLING] Job completed, stopping polling');
+            console.log('[TEMPLATE MODAL] Job completed, stopping polling');
             stopPolling();
             setModalPhase('completed');
           } else if (job.status === 'failed') {
-            console.log('[POLLING] Job failed, stopping polling');
+            console.log('[TEMPLATE MODAL] Job failed, stopping polling');
             stopPolling();
             handleJobFailure(job);
           } else if (job.status === 'pending' && job.result?.metadata?.baseImages) {
-            console.log('[POLLING] Base images ready, stopping polling');
+            console.log('[TEMPLATE MODAL] Base images ready, stopping polling');
             stopPolling();
             setModalPhase('baseImagesReady');
           } else if (job.status === 'queued' || job.status === 'processing') {
-            console.log('[POLLING] Job still in progress, continuing polling');
+            console.log('[TEMPLATE MODAL] Job still in progress, continuing polling');
             // Keep polling - job is still in progress
           } else {
-            console.log('[POLLING] Unexpected status, continuing polling');
+            console.log('[TEMPLATE MODAL] Unexpected status, continuing polling');
             // Keep polling for any other status
           }
         } catch (error) {
-          console.error('[POLLING] Error fetching job status:', error);
+          console.error('[TEMPLATE MODAL] Error fetching job status:', error);
           // Continue polling on network errors
         }
       };
@@ -320,23 +330,21 @@ export const TemplateDetailModal: React.FC<TemplateDetailModalProps> = ({
 
   // Handle modal close
   const handleClose = useCallback(() => {
-    stopPolling();
     onClose();
-  }, [stopPolling, onClose]);
+    // stopPolling will be called by the useEffect when isOpen becomes false
+  }, [onClose]);
 
-  // Cleanup on unmount
-  useEffect(() => {
-    return () => {
-      stopPolling();
-    };
-  }, [stopPolling]);
-
-  // Reset state when modal closes
+  // Cleanup and reset when modal closes or unmounts
   useEffect(() => {
     if (!isOpen) {
       resetToInitialState();
       stopPolling();
     }
+    
+    // Cleanup on unmount
+    return () => {
+      stopPolling();
+    };
   }, [isOpen, resetToInitialState, stopPolling]);
 
   // Don't render anything if the modal is not open or there's no template
@@ -378,7 +386,7 @@ export const TemplateDetailModal: React.FC<TemplateDetailModalProps> = ({
                 }`}
               />
               {modalPhase === 'generating' && (
-                <div className='absolute inset-0 flex flex-col items-center justify-center bg-white/80 backdrop-blur-sm dark:bg-teal-900/80'>
+                <div className='absolute inset-0 flex flex-col items-center justify-center bg-black/50 backdrop-blur-sm dark:bg-teal-900/80'>
                   <Mascot size='md' animate={true} className='mb-3' />
                   <p className='text-center text-sm font-semibold text-gray-900 dark:text-white'>
                     {currentJob?.status === 'queued' && 'Queued...'}
@@ -390,11 +398,11 @@ export const TemplateDetailModal: React.FC<TemplateDetailModalProps> = ({
             </>
           )}
           {modalPhase === 'baseImagesReady' && currentJob?.result.metadata.baseImages && (
-            <div className='flex items-center justify-center p-4'>
+            <div className='h-[40vh] w-full flex items-center justify-center p-4'>
               <img
                 src={currentJob.result.metadata.baseImages[selectedBaseImageIndex]?.url || ''}
                 alt={`Selected preview ${selectedBaseImageIndex + 1}`}
-                className='max-h-[40vh] w-full rounded-lg object-contain shadow-lg'
+                className='max-h-full max-w-full rounded-lg object-contain shadow-lg'
               />
             </div>
           )}
@@ -405,7 +413,7 @@ export const TemplateDetailModal: React.FC<TemplateDetailModalProps> = ({
                 alt={`Enhancing preview ${selectedBaseImageIndex + 1}`}
                 className='h-auto max-h-[40vh] w-full object-contain p-4 opacity-30 transition-opacity duration-300'
               />
-              <div className='absolute inset-0 flex flex-col items-center justify-center bg-white/80 backdrop-blur-sm dark:bg-teal-900/80'>
+              <div className='absolute inset-0 flex flex-col items-center justify-center bg-black/50 backdrop-blur-sm dark:bg-teal-900/80'>
                 <Mascot size='md' animate={true} className='mb-3' />
                 <p className='text-center text-sm font-semibold text-gray-900 dark:text-white'>
                   {currentJob?.status === 'queued' && 'Queued...'}
@@ -419,11 +427,11 @@ export const TemplateDetailModal: React.FC<TemplateDetailModalProps> = ({
             </>
           )}
           {modalPhase === 'completed' && currentJob?.result.imageUrl && (
-            <div className='flex items-center justify-center p-4'>
+            <div className='h-[40vh] w-full flex items-center justify-center p-4'>
               <img
                 src={currentJob.result.imageUrl}
                 alt='Final poster'
-                className='max-h-[40vh] w-full rounded-lg object-contain shadow-lg'
+                className='max-h-full max-w-full rounded-lg object-contain shadow-lg'
               />
             </div>
           )}
