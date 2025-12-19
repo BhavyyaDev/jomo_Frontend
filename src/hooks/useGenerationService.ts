@@ -62,11 +62,16 @@ export interface GenerationJob {
   externalJobId?: string;
   creditsReserved: number;
   retryCount: number;
-  
+
   // Full Generation Context
   generationContext: {
     posterType: PosterType;
-    diffusionModel: 'nano_banana' | 'nano_banana_pro' | 'seeddream_4_5' | 'gpt_1_5_image' | 'midjourney';
+    diffusionModel:
+      | 'nano_banana'
+      | 'nano_banana_pro'
+      | 'seeddream_4_5'
+      | 'gpt_1_5_image'
+      | 'midjourney';
     diffusionProvider: 'fal-ai' | 'legnext';
     posterSpecs: {
       aspectRatio?: AspectRatio;
@@ -84,7 +89,7 @@ export interface GenerationJob {
     prompt?: string;
     enahancementMeta?: any;
   };
-  
+
   // Generation result
   result: {
     imageUrl?: string; // Final ImageKit URL
@@ -95,17 +100,17 @@ export interface GenerationJob {
       [key: string]: any;
     };
   };
-  
+
   // Webhook data (not exposed in API)
   webhookData?: any;
-  
+
   // Processing timing
   timing?: {
     promptGenerationTime?: number; // milliseconds
     imageGenerationTime?: number; // milliseconds
     totalProcessingTime?: number; // milliseconds
   };
-  
+
   // Error information
   error?: {
     message?: string;
@@ -114,7 +119,7 @@ export interface GenerationJob {
     details?: any;
     occurredAt?: string;
   };
-  
+
   // Timestamps
   createdAt: string;
   startedAt?: string;
@@ -252,7 +257,15 @@ export function useGenerationService() {
     }> => {
       try {
         const promises = posterTypes.map(type =>
-          generatePoster(profileId, templateId, type, aspectRatio, quality, priority, 1)
+          generatePoster(
+            profileId,
+            templateId,
+            type,
+            aspectRatio,
+            quality,
+            priority,
+            1
+          )
             .then(() => ({ type, success: true }))
             .catch(error => ({
               type,
@@ -328,7 +341,7 @@ export function useGenerationService() {
         if (!response.success) {
           throw new Error('Failed to fetch generation history');
         }
-
+        //done
         return {
           jobs: response.jobs,
           total: response.pagination.total,
@@ -431,10 +444,7 @@ export function useGenerationService() {
 
             onStatusUpdate?.(job);
 
-            if (
-              job.status === 'completed' ||
-              job.status === 'failed'
-            ) {
+            if (job.status === 'completed' || job.status === 'failed') {
               resolve(job);
               return;
             }
