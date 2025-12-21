@@ -36,7 +36,7 @@
       "@/assets/*": ["src/assets/*"]
     }
   },
-  "include": ["src", "../tmp/new modal ui"],
+  "include": ["src"],
   "exclude": [
     "src/**/__tests__/**",
     "src/**/*.test.*",

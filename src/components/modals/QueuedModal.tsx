@@ -142,7 +142,7 @@ export const QueuedModal: React.FC<QueuedModalProps> = ({
   };
 
   return (
-    <div className="relative flex h-full w-full flex-col overflow-hidden bg-[#0a0a0a] font-['Plus_Jakarta_Sans']">
+    <div className="fixed inset-0 z-50 flex h-full w-full flex-col overflow-hidden bg-[#0a0a0a] font-['Plus_Jakarta_Sans']">
       {/* Background Ambience */}
       <div className='absolute inset-0 bg-[radial-gradient(circle_at_center,_#1a1a1a_0%,_#000000_100%)]' />
       <div className='pointer-events-none absolute inset-x-0 bottom-0 z-[50] h-40 bg-gradient-to-t from-black via-black/80 to-transparent' />

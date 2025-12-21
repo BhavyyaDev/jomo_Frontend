@@ -15,8 +15,8 @@ interface CardProps {
 }
 
 const breakpointColumnsObj: Record<string, number> = {
-  default: 3,
-  1024: 3,
+  default: 4,
+  1024: 4,
   768: 2,
   500: 2,
 };
@@ -24,11 +24,18 @@ const breakpointColumnsObj: Record<string, number> = {
 const Card: React.FC<CardProps> = ({ template, onTemplateClick }) => {
   const [imageLoaded, setImageLoaded] = useState(false);
   const [imageError, setImageError] = useState(false);
+  const [aspectRatio, setAspectRatio] = useState('1 / 1'); // Start with 1:1 square
 
-  // Use aspect ratio from template (it's a string like "1:1", "16:9", etc.)
-  const aspectRatio = template.aspectRatio || '1/1';
+  const handleImageLoad = (e: React.SyntheticEvent<HTMLImageElement>) => {
+    const img = e.target as HTMLImageElement;
+    const width = img.naturalWidth;
+    const height = img.naturalHeight;
 
-  const handleImageLoad = () => {
+    // Update aspect ratio based on actual image dimensions
+    if (width && height) {
+      setAspectRatio(`${width} / ${height}`);
+    }
+
     setImageLoaded(true);
   };
 
@@ -46,9 +53,22 @@ const Card: React.FC<CardProps> = ({ template, onTemplateClick }) => {
   return (
     <div
       id={`template-card-${template.id}`}
+      role='button'
+      tabIndex={0}
       onClick={handleClick}
+      onKeyDown={e => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          handleClick();
+        }
+      }}
       className='group relative cursor-pointer break-inside-avoid overflow-hidden rounded-xl transition-all duration-500 hover:scale-[1.02] hover:shadow-2xl'
-      style={{ aspectRatio: aspectRatio.replace(':', '/') }} // Convert "1:1" to "1/1" for CSS
+      style={{
+        aspectRatio: aspectRatio,
+        willChange: imageLoaded ? 'auto' : 'aspect-ratio', // Optimize for aspect ratio change
+        transition:
+          'aspect-ratio 0.3s ease, transform 0.5s ease, box-shadow 0.5s ease',
+      }}
     >
       {/* Skeleton Placeholder - Glassmorphism with Black Backdrop */}
       {!imageLoaded && (

@@ -16,6 +16,8 @@ interface ProcessingModalProps {
   baseImages?: string[];
   onEnhance?: (imageUrl: string) => void;
   mode?: 'generation' | 'enhancement';
+  isFailed?: boolean;
+  errorMessage?: string;
 }
 
 // Time estimates based on quality (in seconds)
@@ -54,6 +56,8 @@ export const ProcessingModal: React.FC<ProcessingModalProps> = ({
   baseImages = [],
   onEnhance,
   mode = 'generation',
+  isFailed = false,
+  errorMessage,
 }) => {
   const config = {
     posterType: posterType as PosterType,
@@ -160,111 +164,57 @@ export const ProcessingModal: React.FC<ProcessingModalProps> = ({
     return () => clearInterval(timer);
   }, [quality, isPaused, jobStatus, stepsList.length]);
 
-  // Handle job status changes - Rapid completion when pending or completed
+  // Handle job status changes - Show immediately for static states
   useEffect(() => {
-    // console.log('[PROCESSING MODAL] Job status changed:', jobStatus);
+    // If failed, skip animation and show error immediately
+    if (isFailed) {
+      console.log('[PROCESSING MODAL] Job failed - showing error immediately');
+      setProgress(100);
+      setIsComplete(true);
+      setIsPaused(true);
+      // Don't set any images for failed state
+      return;
+    }
 
+    // If pending, show immediately (no animation needed - user needs to select an image)
     if (jobStatus === 'pending') {
-      console.log(
-        '[PROCESSING MODAL] Status is pending - starting rapid completion'
-      );
-      // Job is pending - rapidly complete to 100%
-      setIsPaused(true); // Stop normal progress
+      console.log('[PROCESSING MODAL] Status is pending - showing immediately');
+      setProgress(100);
+      setIsPaused(true);
+      setIsComplete(true);
 
-      // Rapidly complete to 100% regardless of baseImages
-      if (progress < 100) {
-        // console.log(
-        //   '[PROCESSING MODAL] Starting rapid completion from',
-        //   progress
-        // );
-        const rapidInterval = setInterval(() => {
-          setProgress(prev => {
-            const newProgress = prev + 1; // Increment by 1% very rapidly
-            if (newProgress >= 100) {
-              console.log('[PROCESSING MODAL] Reached 100%');
-              clearInterval(rapidInterval);
-
-              // Show results after reaching 100%
-              setTimeout(() => {
-                if (baseImages && baseImages.length > 0) {
-                  console.log(
-                    '[PROCESSING MODAL] Setting generated images:',
-                    baseImages
-                  );
-                  setGeneratedImages(baseImages);
-                } else {
-                  console.log(
-                    '[PROCESSING MODAL] No base images - showing placeholder'
-                  );
-                  // Set empty array to trigger complete state with placeholder
-                  setGeneratedImages([]);
-                }
-                setIsComplete(true);
-              }, 300);
-
-              return 100;
-            }
-            return newProgress;
-          });
-        }, 30); // Update every 30ms (100% in ~3 seconds max)
-
-        return () => clearInterval(rapidInterval);
-      }
-
-      // Already at 100%
-      console.log('[PROCESSING MODAL] Already at 100%');
       if (baseImages && baseImages.length > 0) {
+        console.log(
+          '[PROCESSING MODAL] Setting base images:',
+          baseImages.length
+        );
         setGeneratedImages(baseImages);
       } else {
+        console.log('[PROCESSING MODAL] No base images - showing placeholder');
         setGeneratedImages([]);
       }
-      setIsComplete(true);
-    } else if (jobStatus === 'completed' && mode === 'enhancement') {
-      console.log(
-        '[PROCESSING MODAL] Enhancement completed - starting rapid completion'
-      );
-      // Enhancement completed - rapidly complete to 100%
-      setIsPaused(true); // Stop normal progress
-
-      if (progress < 100) {
-        // console.log(
-        //   '[PROCESSING MODAL] Starting rapid completion from',
-        //   progress
-        // );
-        const rapidInterval = setInterval(() => {
-          setProgress(prev => {
-            const newProgress = prev + 1; // Increment by 1% very rapidly
-            if (newProgress >= 100) {
-              console.log('[PROCESSING MODAL] Reached 100%');
-              clearInterval(rapidInterval);
-
-              // Show final enhanced image after reaching 100%
-              setTimeout(() => {
-                // For enhancement, we show the final image from templateImageUrl
-                // The parent component should update this with the final enhanced image URL
-                console.log(
-                  '[PROCESSING MODAL] Setting final enhanced image:',
-                  templateImageUrl
-                );
-                setGeneratedImages([templateImageUrl]);
-                setIsComplete(true);
-              }, 300);
-
-              return 100;
-            }
-            return newProgress;
-          });
-        }, 30); // Update every 30ms (100% in ~3 seconds max)
-
-        return () => clearInterval(rapidInterval);
-      }
-
-      // Already at 100%
-      console.log('[PROCESSING MODAL] Already at 100%');
-      setGeneratedImages([templateImageUrl]);
-      setIsComplete(true);
+      return;
     }
-  }, [jobStatus, progress, baseImages, mode, templateImageUrl]);
+
+    // If completed (enhancement mode), show immediately (final result ready)
+    if (jobStatus === 'completed' && mode === 'enhancement') {
+      console.log(
+        '[PROCESSING MODAL] Enhancement completed - showing immediately'
+      );
+      setProgress(100);
+      setIsPaused(true);
+      setIsComplete(true);
+
+      if (templateImageUrl) {
+        console.log(
+          '[PROCESSING MODAL] Setting final enhanced image:',
+          templateImageUrl
+        );
+        setGeneratedImages([templateImageUrl]);
+      }
+      return;
+    }
+  }, [jobStatus, baseImages, mode, templateImageUrl, isFailed]);
 
   const handleDownload = async () => {
     if (isDownloading) return;
@@ -324,7 +274,7 @@ export const ProcessingModal: React.FC<ProcessingModalProps> = ({
   };
 
   return (
-    <div className="relative flex h-full w-full flex-col overflow-hidden bg-primaryDark font-['Plus_Jakarta_Sans'] text-white duration-500 animate-in fade-in md:flex-row">
+    <div className="fixed inset-0 z-50 flex h-full w-full flex-col overflow-hidden bg-primaryDark font-['Plus_Jakarta_Sans'] text-white duration-500 animate-in fade-in md:flex-row">
       <style>{`
         @keyframes particle-explode {
           0% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
@@ -588,27 +538,29 @@ export const ProcessingModal: React.FC<ProcessingModalProps> = ({
 
         {/* --- DESKTOP CONTENT --- */}
         <div className='no-scrollbar hidden flex-1 flex-col space-y-12 overflow-y-auto p-12 md:flex'>
-          {/* Status Section */}
-          <section className='relative'>
-            <div className='mb-4 flex items-baseline justify-between border-b border-white/5 pb-4'>
-              <span className='text-sm font-black uppercase tracking-[0.2em] text-white/50'>
-                STATUS
-              </span>
-              <div className='text-right'>
-                <span className='text-5xl font-black leading-none tracking-tighter text-white'>
-                  {Math.floor(progress)}%
+          {/* Status Section - Hidden for failed jobs */}
+          {!isFailed && (
+            <section className='relative'>
+              <div className='mb-4 flex items-baseline justify-between border-b border-white/5 pb-4'>
+                <span className='text-sm font-black uppercase tracking-[0.2em] text-white/50'>
+                  STATUS
                 </span>
+                <div className='text-right'>
+                  <span className='text-5xl font-black leading-none tracking-tighter text-white'>
+                    {Math.floor(progress)}%
+                  </span>
+                </div>
               </div>
-            </div>
-            <div className='flex items-center justify-between'>
-              <p className='text-xs font-medium uppercase tracking-widest text-textDim'>
-                {isComplete ? 'Rendering Complete' : stepsList[stepIndex]}...
-              </p>
-              {!isComplete && (
-                <div className='h-6 w-6 animate-spin rounded-full border-2 border-white/20 border-t-accent' />
-              )}
-            </div>
-          </section>
+              <div className='flex items-center justify-between'>
+                <p className='text-xs font-medium uppercase tracking-widest text-textDim'>
+                  {isComplete ? 'Rendering Complete' : stepsList[stepIndex]}...
+                </p>
+                {!isComplete && (
+                  <div className='h-6 w-6 animate-spin rounded-full border-2 border-white/20 border-t-accent' />
+                )}
+              </div>
+            </section>
+          )}
 
           {/* GENERATION MODE: Show Thumbnails and Parameters */}
           {mode === 'generation' && (
@@ -786,21 +738,48 @@ export const ProcessingModal: React.FC<ProcessingModalProps> = ({
                 </div>
               </section>
 
-              <div className='pt-4'>
-                <button
-                  onClick={handleDownload}
-                  disabled={isDownloading}
-                  className='flex w-full items-center justify-center gap-3 rounded-lg bg-white py-6 text-sm font-black uppercase tracking-[0.3em] text-primaryDark shadow-2xl transition-all duration-300 hover:scale-[1.02] hover:bg-gray-200 disabled:cursor-not-allowed disabled:opacity-50'
-                >
-                  {isDownloading ? (
-                    <>
-                      <div className='h-5 w-5 animate-spin rounded-full border-2 border-primaryDark border-t-transparent' />
-                      Downloading...
-                    </>
-                  ) : (
-                    <>
+              {/* Download Button - Hidden for failed status */}
+              {!isFailed && (
+                <div className='pt-4'>
+                  <button
+                    onClick={handleDownload}
+                    disabled={isDownloading}
+                    className='flex w-full items-center justify-center gap-3 rounded-lg bg-white py-6 text-sm font-black uppercase tracking-[0.3em] text-primaryDark shadow-2xl transition-all duration-300 hover:scale-[1.02] hover:bg-gray-200 disabled:cursor-not-allowed disabled:opacity-50'
+                  >
+                    {isDownloading ? (
+                      <>
+                        <div className='h-5 w-5 animate-spin rounded-full border-2 border-primaryDark border-t-transparent' />
+                        Downloading...
+                      </>
+                    ) : (
+                      <>
+                        <svg
+                          className='h-5 w-5'
+                          fill='none'
+                          stroke='currentColor'
+                          viewBox='0 0 24 24'
+                        >
+                          <path
+                            strokeLinecap='round'
+                            strokeLinejoin='round'
+                            strokeWidth='2.5'
+                            d='M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4'
+                          />
+                        </svg>
+                        Download Poster
+                      </>
+                    )}
+                  </button>
+                </div>
+              )}
+
+              {/* Error Message for Failed Status */}
+              {isFailed && (
+                <div className='pt-4'>
+                  <div className='rounded-xl border border-red-500/30 bg-red-500/10 p-6 backdrop-blur-md'>
+                    <div className='flex items-center gap-3'>
                       <svg
-                        className='h-5 w-5'
+                        className='h-6 w-6 text-red-400'
                         fill='none'
                         stroke='currentColor'
                         viewBox='0 0 24 24'
@@ -808,23 +787,34 @@ export const ProcessingModal: React.FC<ProcessingModalProps> = ({
                         <path
                           strokeLinecap='round'
                           strokeLinejoin='round'
-                          strokeWidth='2.5'
-                          d='M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4'
+                          strokeWidth='2'
+                          d='M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z'
                         />
                       </svg>
-                      Download Poster
-                    </>
-                  )}
-                </button>
-              </div>
+                      <div>
+                        <p className='text-sm font-bold uppercase tracking-widest text-red-400'>
+                          Generation Failed
+                        </p>
+                        <p className='mt-1 text-xs text-white/60'>
+                          {errorMessage ||
+                            'An error occurred during generation. Please try again.'}
+                        </p>
+                        <p className='mt-2 text-xs font-medium text-green-400'>
+                          ✓ Reserved credits have been released
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              )}
             </div>
           )}
         </div>
 
         {/* --- MOBILE OVERLAY CONTENT --- */}
 
-        {/* Mobile: Processing State Overlay */}
-        {!isComplete && (
+        {/* Mobile: Processing State Overlay - Hidden for failed jobs */}
+        {!isComplete && !isFailed && (
           <div className='pointer-events-auto w-full bg-gradient-to-t from-black/90 to-transparent p-6 pt-20 md:hidden'>
             <div className='mb-2 flex items-end justify-between'>
               <span className='text-xs font-black uppercase tracking-widest text-white'>
@@ -1008,20 +998,30 @@ export const ProcessingModal: React.FC<ProcessingModalProps> = ({
                 </svg>
               </button>
 
-              <button
-                onClick={handleDownload}
-                disabled={isDownloading}
-                className='flex h-14 flex-1 items-center justify-center rounded-full bg-accent text-xs font-black uppercase tracking-widest text-primaryDark shadow-[0_0_25px_rgba(0,223,216,0.3)] transition-transform active:scale-95 disabled:cursor-not-allowed disabled:opacity-50'
-              >
-                {isDownloading ? (
-                  <>
-                    <div className='mr-2 h-4 w-4 animate-spin rounded-full border-2 border-primaryDark border-t-transparent' />
-                    Downloading...
-                  </>
-                ) : (
-                  'Download'
-                )}
-              </button>
+              {/* Download Button - Hidden for failed status */}
+              {!isFailed && (
+                <button
+                  onClick={handleDownload}
+                  disabled={isDownloading}
+                  className='flex h-14 flex-1 items-center justify-center rounded-full bg-accent text-xs font-black uppercase tracking-widest text-primaryDark shadow-[0_0_25px_rgba(0,223,216,0.3)] transition-transform active:scale-95 disabled:cursor-not-allowed disabled:opacity-50'
+                >
+                  {isDownloading ? (
+                    <>
+                      <div className='mr-2 h-4 w-4 animate-spin rounded-full border-2 border-primaryDark border-t-transparent' />
+                      Downloading...
+                    </>
+                  ) : (
+                    'Download'
+                  )}
+                </button>
+              )}
+
+              {/* Error Badge for Failed Status */}
+              {isFailed && (
+                <div className='flex h-14 flex-1 items-center justify-center rounded-full border border-red-500/30 bg-red-500/10 text-xs font-black uppercase tracking-widest text-red-400 backdrop-blur-md'>
+                  Generation Failed
+                </div>
+              )}
 
               {/* <div className='flex gap-3'>
                 <button className='flex h-12 w-12 items-center justify-center rounded-full border border-white/10 bg-white/10 text-white backdrop-blur-md transition-transform active:scale-90'>
@@ -1065,10 +1065,18 @@ export const ProcessingModal: React.FC<ProcessingModalProps> = ({
         className={`ease-[cubic-bezier(0.16,1,0.3,1)] fixed inset-0 z-[60] flex flex-col justify-end transition-all duration-500 md:hidden ${showMobileInfoDrawer ? 'pointer-events-auto' : 'pointer-events-none'} `}
       >
         <div
+          role='button'
+          tabIndex={0}
           className={`absolute inset-0 bg-black/80 backdrop-blur-md transition-opacity duration-500 ${
             showMobileInfoDrawer ? 'opacity-100' : 'opacity-0'
           }`}
           onClick={() => setShowMobileInfoDrawer(false)}
+          onKeyDown={e => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              setShowMobileInfoDrawer(false);
+            }
+          }}
         />
 
         <div
@@ -1104,6 +1112,39 @@ export const ProcessingModal: React.FC<ProcessingModalProps> = ({
 
           <div className='flex-1 space-y-6 overflow-y-auto px-8 py-8'>
             <div className='space-y-4'>
+              {/* Error Message for Failed Status */}
+              {isFailed && (
+                <div className='rounded-xl border border-red-500/30 bg-red-500/10 p-4 backdrop-blur-md'>
+                  <div className='flex items-center gap-3'>
+                    <svg
+                      className='h-5 w-5 text-red-400'
+                      fill='none'
+                      stroke='currentColor'
+                      viewBox='0 0 24 24'
+                    >
+                      <path
+                        strokeLinecap='round'
+                        strokeLinejoin='round'
+                        strokeWidth='2'
+                        d='M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z'
+                      />
+                    </svg>
+                    <div>
+                      <p className='text-xs font-bold uppercase tracking-widest text-red-400'>
+                        Generation Failed
+                      </p>
+                      <p className='mt-1 text-[10px] text-white/60'>
+                        {errorMessage ||
+                          'An error occurred during generation. Please try again.'}
+                      </p>
+                      <p className='mt-2 text-[10px] font-medium text-green-400'>
+                        ✓ Reserved credits have been released
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              )}
+
               <div className='rounded-xl border border-white/5 bg-black/40 p-4'>
                 <span className='mb-1 block text-[10px] uppercase tracking-widest text-accent'>
                   Configuration

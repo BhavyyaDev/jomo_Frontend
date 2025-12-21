@@ -34,15 +34,71 @@ interface ModalProps {
   isLoadingMore?: boolean;
 }
 
+// Carousel Thumbnail Component - MOVED OUTSIDE to prevent re-creation
+const CarouselThumbnail: React.FC<{
+  template: Template;
+  isActive: boolean;
+  onClick: () => void;
+}> = React.memo(function CarouselThumbnail({ template, isActive, onClick }) {
+  const [imageLoaded, setImageLoaded] = useState(false);
+
+  return (
+    <button
+      id={`thumb-${template.id}`}
+      onClick={onClick}
+      className={`relative h-20 w-16 flex-shrink-0 snap-center overflow-hidden rounded-lg transition-all duration-300 ease-out ${
+        isActive
+          ? 'z-10 scale-110 opacity-100 shadow-xl shadow-black/50'
+          : 'scale-90 opacity-60'
+      }`}
+    >
+      {/* Loading Placeholder */}
+      {!imageLoaded && (
+        <div className='absolute inset-0 bg-white/5'>
+          {/* Shimmer effect */}
+          <div className='absolute inset-0 -translate-x-full animate-shimmer bg-gradient-to-r from-transparent via-white/10 to-transparent' />
+          {/* Icon placeholder */}
+          <div className='flex h-full w-full items-center justify-center'>
+            <svg
+              className='h-6 w-6 text-white/20'
+              fill='none'
+              stroke='currentColor'
+              viewBox='0 0 24 24'
+            >
+              <path
+                strokeLinecap='round'
+                strokeLinejoin='round'
+                strokeWidth={1.5}
+                d='M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z'
+              />
+            </svg>
+          </div>
+        </div>
+      )}
+
+      {/* Actual Image */}
+      <img
+        src={template.previewUrl}
+        className={`h-full w-full object-cover transition-opacity duration-300 ${
+          imageLoaded ? 'opacity-100' : 'opacity-0'
+        }`}
+        alt={template.name}
+        loading='lazy'
+        onLoad={() => setImageLoaded(true)}
+      />
+    </button>
+  );
+});
+
 // --- MOBILE COMPONENT (Phones < 768px) ---
 const CreativeMobileView: React.FC<
   ModalProps & {
     posterType: PosterType;
-    setPosterType: any;
+    setPosterType: (value: PosterType) => void;
     aspectRatio: string;
-    setAspectRatio: any;
+    setAspectRatio: (value: string) => void;
     quality: number;
-    setQuality: any;
+    setQuality: (value: number) => void;
     isSubmitting: boolean;
     handleGenerate: () => void;
   }
@@ -70,7 +126,7 @@ const CreativeMobileView: React.FC<
   const [showThumbHint, setShowThumbHint] = useState(true);
   const [showDrawerHint, setShowDrawerHint] = useState(true);
 
-  // Auto-center current template thumbnail
+  // Auto-center current template thumbnail whenever it changes
   useEffect(() => {
     if (scrollContainerRef.current) {
       const activeElement = document.getElementById(`thumb-${template.id}`);
@@ -80,6 +136,8 @@ const CreativeMobileView: React.FC<
           activeElement.offsetLeft -
           container.clientWidth / 2 +
           activeElement.clientWidth / 2;
+
+        // Use scrollTo with smooth behavior to center the active thumbnail
         container.scrollTo({ left: scrollLeft, behavior: 'smooth' });
       }
     }
@@ -101,7 +159,8 @@ const CreativeMobileView: React.FC<
 
     if (!onLoadMore || isLoadingMore) return;
     const { scrollLeft, scrollWidth, clientWidth } = e.currentTarget;
-    if ((scrollLeft + clientWidth) / scrollWidth > 0.8) {
+    // Trigger load more when scrolled 90% through
+    if ((scrollLeft + clientWidth) / scrollWidth > 0.9) {
       onLoadMore();
     }
   };
@@ -188,18 +247,12 @@ const CreativeMobileView: React.FC<
             {allTemplates.map(t => {
               const isActive = t.id === template.id;
               return (
-                <button
+                <CarouselThumbnail
                   key={t.id}
-                  id={`thumb-${t.id}`}
+                  template={t}
+                  isActive={isActive}
                   onClick={() => handleTemplateSwitch(t)}
-                  className={`relative h-20 w-16 flex-shrink-0 snap-center overflow-hidden rounded-lg transition-all duration-300 ease-out ${isActive ? 'z-10 scale-110 opacity-100 shadow-xl shadow-black/50' : 'scale-90 opacity-60'} `}
-                >
-                  <img
-                    src={t.previewUrl}
-                    className='h-full w-full object-cover'
-                    alt={t.name}
-                  />
-                </button>
+                />
               );
             })}
 
@@ -262,8 +315,16 @@ const CreativeMobileView: React.FC<
         className={`ease-[cubic-bezier(0.16,1,0.3,1)] fixed inset-0 z-[60] flex flex-col justify-end transition-all duration-500 ${showDrawer ? 'pointer-events-auto' : 'pointer-events-none'} `}
       >
         <div
+          role='button'
+          tabIndex={0}
           className={`absolute inset-0 bg-black/80 backdrop-blur-md transition-opacity duration-500 ${showDrawer ? 'opacity-100' : 'opacity-0'}`}
           onClick={() => setShowDrawer(false)}
+          onKeyDown={e => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              setShowDrawer(false);
+            }
+          }}
         />
 
         <div
@@ -394,6 +455,16 @@ const CreativeStudioModal: React.FC<ModalProps> = props => {
     return () => window.removeEventListener('resize', checkMobile);
   }, []);
 
+  // Stop polling function
+  const stopPolling = useCallback(() => {
+    if (pollingIntervalRef.current) {
+      console.log('[CREATIVE STUDIO] Stopping polling');
+      clearInterval(pollingIntervalRef.current);
+      pollingIntervalRef.current = null;
+      isPollingInitializedRef.current = false;
+    }
+  }, []);
+
   // Cleanup polling on unmount or modal close
   useEffect(() => {
     if (!props.isOpen) {
@@ -411,17 +482,7 @@ const CreativeStudioModal: React.FC<ModalProps> = props => {
     return () => {
       stopPolling();
     };
-  }, [props.isOpen]);
-
-  // Stop polling function
-  const stopPolling = useCallback(() => {
-    if (pollingIntervalRef.current) {
-      console.log('[CREATIVE STUDIO] Stopping polling');
-      clearInterval(pollingIntervalRef.current);
-      pollingIntervalRef.current = null;
-      isPollingInitializedRef.current = false;
-    }
-  }, []);
+  }, [props.isOpen, stopPolling]);
 
   // Start polling function
   const startPolling = useCallback(
@@ -543,7 +604,8 @@ const CreativeStudioModal: React.FC<ModalProps> = props => {
                 '[CREATIVE STUDIO] Base images found, extracting URLs'
               );
               const imageUrls = job.result.metadata.baseImages.map(
-                (img: any) => img.url || img
+                (img: { url?: string } | string) =>
+                  typeof img === 'string' ? img : img.url || ''
               );
               console.log('[CREATIVE STUDIO] Extracted image URLs:', imageUrls);
               setBaseImages(imageUrls);
@@ -607,7 +669,7 @@ const CreativeStudioModal: React.FC<ModalProps> = props => {
       // Then poll every POLLING_INTERVAL_MS
       pollingIntervalRef.current = setInterval(poll, POLLING_INTERVAL_MS);
     },
-    [getJobStatus, stopPolling, workflowMode]
+    [getJobStatus, stopPolling]
   );
 
   // Map frontend types to backend types

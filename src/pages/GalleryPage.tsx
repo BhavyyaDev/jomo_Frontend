@@ -1,9 +1,18 @@
-import React, { useState, useEffect, useCallback, useRef, useMemo } from 'react';
+import React, {
+  useState,
+  useEffect,
+  useCallback,
+  useRef,
+  useMemo,
+} from 'react';
 import { useRecoilState } from 'recoil';
 import { Layout } from '../components/layout';
 import { GalleryCard } from '../components/GalleryCard';
 import { GalleryDetailModal } from '../components/GalleryDetailModal';
-import { GalleryJobModal } from '../components/GalleryJobModal';
+import { QueuedModal } from '../components/modals/QueuedModal';
+import ProcessingModal from '../components/modals/ProcessingModal';
+import { ModalPortal } from '../components/ui/ModalPortal';
+import { useGenerationService } from '../hooks/useGenerationService';
 import type { GenerationJob } from '../hooks/useGenerationService';
 import { Button } from '../components/ui/Button';
 import { Spinner } from '../components/ui/Spinner';
@@ -85,8 +94,21 @@ export const GalleryPage: React.FC = () => {
   const [hasMore, setHasMore] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
   const [isDetailModalOpen, setIsDetailModalOpen] = useState(false);
-  const [isJobModalOpen, setIsJobModalOpen] = useState(false);
-  const [selectedJob, setSelectedJob] = useState<GenerationJob | null>(null);
+
+  // New modal system states
+  const [showQueuedModal, setShowQueuedModal] = useState(false);
+  const [showProcessingModal, setShowProcessingModal] = useState(false);
+  const [currentJobId, setCurrentJobId] = useState<string | null>(null);
+  const [currentJob, setCurrentJob] = useState<GenerationJob | null>(null);
+  const [currentJobStatus, setCurrentJobStatus] = useState<
+    'processing' | 'pending' | 'completed'
+  >('processing');
+  const [baseImages, setBaseImages] = useState<string[]>([]);
+  const [finalImageUrl, setFinalImageUrl] = useState<string | null>(null);
+  const [workflowMode, setWorkflowMode] = useState<
+    'generation' | 'enhancement'
+  >('generation');
+
   const [refreshing, setRefreshing] = useState(false);
   const [isPopoverOpen, setIsPopoverOpen] = useState(false);
   const popoverRef = useRef<HTMLDivElement>(null);
@@ -94,6 +116,12 @@ export const GalleryPage: React.FC = () => {
 
   const observerRef = useRef<IntersectionObserver>();
   const galleryService = useGalleryService();
+  const { getJobStatus, enhanceImage } = useGenerationService();
+
+  // Polling refs
+  const pollingIntervalRef = useRef<NodeJS.Timeout | null>(null);
+  const isPollingInitializedRef = useRef<boolean>(false);
+  const workflowModeRef = useRef<'generation' | 'enhancement'>('generation');
 
   // --- Define Sort Options ---
   const sortOptions = [
@@ -103,18 +131,18 @@ export const GalleryPage: React.FC = () => {
     { label: 'Recently Completed', sortBy: 'completedAt', sortOrder: 'desc' },
   ];
 
-  // Auto-refresh for pending/processing items
+  // Auto-refresh for queued/processing items
   const autoRefreshInterval = useRef<NodeJS.Timeout>();
-  
-  // Check if there are any recent (< 1 hour) processing/pending items
+
+  // Check if there are any recent (< 1 hour) queued/processing items
   const hasRecentProcessingItems = useMemo(() => {
-    const oneHourAgo = Date.now() - (60 * 60 * 1000); // 1 hour in milliseconds
-    
+    const oneHourAgo = Date.now() - 60 * 60 * 1000; // 1 hour in milliseconds
+
     return galleryItems.some(item => {
-      if (item.status !== 'pending' && item.status !== 'processing') {
+      if (item.status !== 'queued' && item.status !== 'processing') {
         return false;
       }
-      
+
       const createdAt = new Date(item.createdAt).getTime();
       return createdAt > oneHourAgo;
     });
@@ -162,9 +190,9 @@ export const GalleryPage: React.FC = () => {
   // Initial load and filter changes
   useEffect(() => {
     loadGalleryItems(1, true);
-  }, [filters]);
+  }, [filters, loadGalleryItems]);
 
-  // --- Smart Auto-refresh (only for recent items < 1 hour old) ---
+  // --- Smart Auto-refresh (only for recent queued/processing items < 1 hour old) ---
   useEffect(() => {
     // Clear any existing interval first
     if (autoRefreshInterval.current) {
@@ -172,16 +200,20 @@ export const GalleryPage: React.FC = () => {
       autoRefreshInterval.current = undefined;
     }
 
-    // Only start auto-refresh if there are recent processing/queued items
+    // Only start auto-refresh if there are recent queued/processing items
     if (hasRecentProcessingItems) {
-      console.log('[GALLERY] Starting auto-refresh - recent processing items detected');
+      console.log(
+        '[GALLERY] Starting auto-refresh - recent queued/processing items detected'
+      );
       autoRefreshInterval.current = setInterval(() => {
         console.log('[GALLERY] Auto-refreshing...');
         // Don't show the main loading spinner, just refresh in the background
         loadGalleryItems(1, true, false);
       }, 30000); // Refresh every 30 seconds
     } else {
-      console.log('[GALLERY] Auto-refresh stopped - no recent processing items');
+      console.log(
+        '[GALLERY] Auto-refresh stopped - no recent queued/processing items'
+      );
     }
 
     // Cleanup on unmount
@@ -191,8 +223,7 @@ export const GalleryPage: React.FC = () => {
         autoRefreshInterval.current = undefined;
       }
     };
-  }, [hasRecentProcessingItems]); // Only depend on the boolean flag
-
+  }, [hasRecentProcessingItems, loadGalleryItems]); // Only depend on the boolean flag
 
   // Click outside to close filter popover
   useEffect(() => {
@@ -234,53 +265,258 @@ export const GalleryPage: React.FC = () => {
     [loading, loadingMore, hasMore, currentPage, loadGalleryItems]
   );
 
+  // Stop polling function
+  const stopPolling = useCallback(() => {
+    if (pollingIntervalRef.current) {
+      console.log('[GALLERY] Stopping polling');
+      clearInterval(pollingIntervalRef.current);
+      pollingIntervalRef.current = null;
+      isPollingInitializedRef.current = false;
+    }
+  }, []);
+
+  // Start polling function
+  const startPolling = useCallback(
+    (jobId: string) => {
+      // Always stop existing polling first
+      stopPolling();
+
+      console.log('[GALLERY] Starting polling for job:', jobId);
+      isPollingInitializedRef.current = true;
+
+      const poll = async () => {
+        try {
+          console.log('[GALLERY] Fetching job status for:', jobId);
+          const job = await getJobStatus(jobId);
+          console.log('[GALLERY] Job status:', job.status);
+
+          if (job.status === 'completed') {
+            console.log('[GALLERY] Job completed');
+
+            if (workflowModeRef.current === 'enhancement') {
+              if (job.result?.imageUrl) {
+                setFinalImageUrl(job.result.imageUrl);
+                setCurrentJobStatus('completed');
+                setShowProcessingModal(true);
+                stopPolling();
+              }
+            } else {
+              stopPolling();
+            }
+          } else if (job.status === 'failed') {
+            console.log('[GALLERY] Job failed');
+            stopPolling();
+
+            if (workflowModeRef.current === 'enhancement') {
+              setCurrentJobStatus('pending');
+              setShowProcessingModal(true);
+              setShowQueuedModal(false);
+            } else {
+              setShowQueuedModal(false);
+              setShowProcessingModal(false);
+            }
+          } else if (job.status === 'pending') {
+            console.log('[GALLERY] Job status is pending');
+            setCurrentJobStatus('pending');
+
+            if (
+              job.result?.metadata?.baseImages &&
+              job.result.metadata.baseImages.length > 0
+            ) {
+              const imageUrls = job.result.metadata.baseImages.map(
+                (img: { url?: string } | string) =>
+                  typeof img === 'string' ? img : img.url || ''
+              );
+              setBaseImages(imageUrls);
+            }
+
+            setShowProcessingModal(true);
+            setShowQueuedModal(false);
+            stopPolling();
+          } else if (job.status === 'queued' || job.status === 'processing') {
+            if (job.status === 'queued') {
+              setShowQueuedModal(true);
+              setShowProcessingModal(false);
+              setCurrentJobStatus('processing');
+            } else {
+              setShowQueuedModal(false);
+              setShowProcessingModal(true);
+              setCurrentJobStatus('processing');
+            }
+          }
+        } catch (error) {
+          console.error('[GALLERY] Error fetching job status:', error);
+        }
+      };
+
+      poll();
+      pollingIntervalRef.current = setInterval(poll, 30000);
+    },
+    [getJobStatus, stopPolling]
+  );
+
   const handleFiltersChange = (newFilters: GalleryFilters) => {
     setFilters(newFilters);
     setCurrentPage(1);
   };
 
   const handleItemSelect = (item: GalleryItem) => {
-    // Use GalleryJobModal for pending, processing, and completed statuses
-    if (item.status === 'pending' || item.status === 'processing' || item.status === 'completed') {
-      // Convert GalleryItem to GenerationJob format
-      const job: GenerationJob = {
-        _id: item._id,
-        id: item._id,
-        userId: item.userId,
-        profileId: typeof item.profileId === 'string' ? item.profileId : item.profileId._id,
-        templateId: typeof item.templateId === 'string' ? item.templateId : item.templateId._id,
-        priority: item.priority,
-        status: item.status as any,
-        creditsReserved: item.creditsReserved,
-        retryCount: item.retryCount,
-        generationContext: {
-          posterType: item.generationContext?.posterType || 'wish',
-          diffusionModel: item.aiProvider?.diffusion as any || 'nano_banana',
-          diffusionProvider: 'fal-ai',
-          posterSpecs: {
-            aspectRatio: item.result?.metadata?.aspectRatio as any,
-            quality: (item.generationContext?.posterSpecs?.quality || 1) as 0.5 | 1 | 2,
-          },
+    console.log('[GALLERY] Item selected:', item.status, item._id);
+
+    // Convert GalleryItem to GenerationJob format
+    const job: GenerationJob = {
+      _id: item._id,
+      id: item._id,
+      userId: item.userId,
+      profileId:
+        typeof item.profileId === 'string'
+          ? item.profileId
+          : item.profileId._id,
+      templateId:
+        typeof item.templateId === 'string'
+          ? item.templateId
+          : item.templateId._id,
+      priority: item.priority,
+      status: item.status as 'queued' | 'processing' | 'completed' | 'failed',
+      creditsReserved: item.creditsReserved,
+      retryCount: item.retryCount,
+      generationContext: {
+        posterType: item.generationContext?.posterType || 'wish',
+        diffusionModel:
+          (item.aiProvider?.diffusion as
+            | 'nano_banana'
+            | 'nano_banana_pro'
+            | 'seeddream_4_5'
+            | 'gpt_1_5_image'
+            | 'midjourney') || 'nano_banana',
+        diffusionProvider: 'fal-ai',
+        posterSpecs: {
+          aspectRatio: (item.result?.metadata?.aspectRatio || '1:1') as
+            | '1:1'
+            | '16:9'
+            | '9:16'
+            | '4:3',
+          quality: (item.generationContext?.posterSpecs?.quality || 1) as
+            | 0.5
+            | 1
+            | 2,
         },
-        result: {
-          imageUrl: item.result?.imageUrl,
-          imagekitFileId: item.result?.imagekitFileId,
-          thumbnailUrl: item.result?.thumbnailUrl,
-          metadata: {
-            baseImages: item.result?.metadata?.baseImages || [],
-            ...item.result?.metadata,
-          },
+      },
+      result: {
+        imageUrl: item.result?.imageUrl,
+        imagekitFileId: item.result?.imagekitFileId,
+        thumbnailUrl: item.result?.thumbnailUrl,
+        metadata: {
+          baseImages: item.result?.metadata?.baseImages || [],
+          ...item.result?.metadata,
         },
-        error: item.error,
-        createdAt: item.createdAt,
-        updatedAt: item.updatedAt,
-        completedAt: item.completedAt,
-        startedAt: item.startedAt,
-      };
-      setSelectedJob(job);
-      setIsJobModalOpen(true);
+      },
+      error: item.error,
+      createdAt: item.createdAt,
+      updatedAt: item.updatedAt,
+      completedAt: item.completedAt,
+      startedAt: item.startedAt,
+    };
+
+    console.log('[GALLERY] Setting currentJob and currentJobId');
+
+    // Stop any existing polling first
+    stopPolling();
+
+    setCurrentJob(job);
+    setCurrentJobId(job.id || job._id);
+
+    // Handle different status types
+    if (item.status === 'queued') {
+      console.log('[GALLERY] Opening QueuedModal for queued status');
+
+      // Open QueuedModal and start polling
+      setShowQueuedModal(true);
+      setShowProcessingModal(false);
+      setWorkflowMode('generation');
+      workflowModeRef.current = 'generation';
+
+      console.log('[GALLERY] Modal states set - showQueuedModal: true');
+
+      // Start polling to track when it moves to processing
+      startPolling(job.id || job._id);
+    } else if (item.status === 'processing') {
+      // Determine if it's generation or enhancement mode
+      const isEnhancementMode = !!item.result;
+
+      console.log(
+        '[GALLERY] Processing card - Enhancement mode:',
+        isEnhancementMode
+      );
+      console.log('[GALLERY] Opening ProcessingModal for processing status');
+
+      setWorkflowMode(isEnhancementMode ? 'enhancement' : 'generation');
+      workflowModeRef.current = isEnhancementMode
+        ? 'enhancement'
+        : 'generation';
+
+      // Open ProcessingModal with appropriate mode
+      setShowQueuedModal(false);
+      setShowProcessingModal(true);
+      setCurrentJobStatus('processing');
+
+      console.log('[GALLERY] Modal states set - showProcessingModal: true');
+
+      // Only start polling for processing items
+      startPolling(job.id || job._id);
+    } else if (item.status === 'pending') {
+      console.log('[GALLERY] Opening ProcessingModal for pending status');
+
+      // Open ProcessingModal in pending state (shows base images for selection)
+      // NO POLLING - this is a static state waiting for user to select an image
+      setShowQueuedModal(false);
+      setShowProcessingModal(true);
+      setCurrentJobStatus('pending');
+      setWorkflowMode('generation');
+      workflowModeRef.current = 'generation';
+
+      if (item.result?.metadata?.baseImages) {
+        const imageUrls = item.result.metadata.baseImages.map(
+          (img: { url?: string } | string) =>
+            typeof img === 'string' ? img : img.url || ''
+        );
+        setBaseImages(imageUrls);
+        console.log('[GALLERY] Base images set:', imageUrls.length);
+      }
+
+      console.log('[GALLERY] Modal states set - showProcessingModal: true');
+    } else if (item.status === 'completed') {
+      console.log('[GALLERY] Opening ProcessingModal for completed status');
+
+      // Open ProcessingModal showing final image with download
+      // NO POLLING - this is final state
+      setShowQueuedModal(false);
+      setShowProcessingModal(true);
+      setCurrentJobStatus('completed');
+      setWorkflowMode('enhancement');
+      workflowModeRef.current = 'enhancement';
+      setFinalImageUrl(item.result?.imageUrl || null);
+
+      console.log(
+        '[GALLERY] Modal states set - showProcessingModal: true, finalImageUrl:',
+        item.result?.imageUrl
+      );
+    } else if (item.status === 'failed') {
+      console.log('[GALLERY] Opening ProcessingModal for failed status');
+
+      // Open ProcessingModal with error state (no download button)
+      // NO POLLING - this is final state
+      setShowQueuedModal(false);
+      setShowProcessingModal(true);
+      setCurrentJobStatus('completed'); // Use completed layout but with error
+      setWorkflowMode('enhancement');
+      workflowModeRef.current = 'enhancement';
+      setFinalImageUrl(null); // No image for failed
+
+      console.log(
+        '[GALLERY] Modal states set - showProcessingModal: true, isFailed: true'
+      );
     }
-    // Failed items are not clickable (no modal opens)
   };
 
   const handleRefresh = async () => {
@@ -345,7 +581,7 @@ export const GalleryPage: React.FC = () => {
     <Layout>
       {/* --- NEW HEADER (UI ONLY) --- */}
       {/* 1. Updated 'sticky' and added new gradient background */}
-      <div className='sticky -top-2 z-20 border-b-2 dark:bg-gradient-to-br from-[#0F1918] to-[#112827]'>
+      <div className='sticky -top-2 z-20 border-b-2 from-[#0F1918] to-[#112827] dark:bg-gradient-to-br'>
         <div className='mx-auto max-w-7xl px-4 sm:px-6 lg:px-8'>
           {/* Single Toolbar Row */}
           <div className='flex items-center justify-between gap-4 py-4'>
@@ -521,8 +757,11 @@ export const GalleryPage: React.FC = () => {
                               onClick={() => {
                                 handleFiltersChange({
                                   ...filters,
-                                  sortBy: option.sortBy as any,
-                                  sortOrder: option.sortOrder as any,
+                                  sortBy: option.sortBy as
+                                    | 'createdAt'
+                                    | 'updatedAt'
+                                    | 'completedAt',
+                                  sortOrder: option.sortOrder as 'asc' | 'desc',
                                 });
                                 setIsPopoverOpen(false); // Close popover
                               }}
@@ -560,7 +799,11 @@ export const GalleryPage: React.FC = () => {
                 onClick={handleRefresh}
                 // Disabled if manual refresh is active OR auto-refresh is running (recent items < 1 hour)
                 disabled={refreshing || hasRecentProcessingItems}
-                title={hasRecentProcessingItems ? 'Auto-refreshing (items < 1 hour old)...' : 'Refresh'}
+                title={
+                  hasRecentProcessingItems
+                    ? 'Auto-refreshing (items < 1 hour old)...'
+                    : 'Refresh'
+                }
                 className='flex items-center gap-2 rounded-lg p-2.5 text-sm text-gray-400 transition-colors hover:bg-white/10 hover:text-white disabled:opacity-50'
               >
                 <svg
@@ -589,7 +832,7 @@ export const GalleryPage: React.FC = () => {
       {/* --- END OF NEW HEADER --- */}
 
       {/* Gallery Content */}
-      <div className='mx-auto max-w-7xl py-6 lg:px-8'>
+      <div className='mx-auto min-h-screen max-w-7xl py-6 lg:px-8'>
         {loading ? (
           <div className='grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3'>
             {Array.from({ length: 12 }).map((_, index) => (
@@ -623,7 +866,9 @@ export const GalleryPage: React.FC = () => {
             {/* End of Results */}
             {!hasMore && galleryItems.length > 0 && (
               <div className='py-8 text-center'>
-                <p className='text-sm text-gray-500'>You've reached the end</p>
+                <p className='text-sm text-gray-500'>
+                  You&apos;ve reached the end
+                </p>
               </div>
             )}
           </>
@@ -670,26 +915,125 @@ export const GalleryPage: React.FC = () => {
         onDownload={handleDownload}
       />
 
-      {/* Gallery Job Modal (for queued/processing/pending items) */}
-      <GalleryJobModal
-        job={selectedJob}
-        isOpen={isJobModalOpen}
-        onClose={() => {
-          setIsJobModalOpen(false);
-          setSelectedJob(null);
-          // Refresh gallery to get latest status
-          loadGalleryItems(1, true, false);
-        }}
-        onJobUpdate={(updatedJob) => {
-          // Update selected job
-          setSelectedJob(updatedJob);
-          
-          // If job completed, refresh gallery
-          if (updatedJob.status === 'completed') {
-            loadGalleryItems(1, true, false);
-          }
-        }}
-      />
+      {/* Queued Modal */}
+      {(() => {
+        console.log('[GALLERY RENDER] showQueuedModal:', showQueuedModal);
+        console.log('[GALLERY RENDER] currentJobId:', currentJobId);
+        console.log('[GALLERY RENDER] currentJob:', !!currentJob);
+        console.log(
+          '[GALLERY RENDER] Should render QueuedModal:',
+          showQueuedModal && currentJobId && currentJob
+        );
+        return null;
+      })()}
+
+      {showQueuedModal && currentJobId && currentJob && (
+        <ModalPortal>
+          <QueuedModal
+            jobId={currentJobId}
+            templateName={currentJob.templateId as string}
+            onClose={() => {
+              setShowQueuedModal(false);
+              stopPolling();
+              setCurrentJobId(null);
+              setCurrentJob(null);
+              loadGalleryItems(1, true, false);
+            }}
+          />
+        </ModalPortal>
+      )}
+
+      {/* Processing Modal */}
+      {(() => {
+        console.log(
+          '[GALLERY RENDER] showProcessingModal:',
+          showProcessingModal
+        );
+        console.log('[GALLERY RENDER] currentJobId:', currentJobId);
+        console.log('[GALLERY RENDER] currentJob:', !!currentJob);
+        console.log(
+          '[GALLERY RENDER] Should render modal:',
+          showProcessingModal && currentJobId && currentJob
+        );
+        return null;
+      })()}
+
+      {showProcessingModal && currentJobId && currentJob && (
+        <ModalPortal>
+          <ProcessingModal
+            jobId={currentJobId}
+            templateName={currentJob.templateId as string}
+            templateImageUrl={
+              finalImageUrl || currentJob.result?.imageUrl || ''
+            }
+            posterType={currentJob.generationContext?.posterType || 'wish'}
+            aspectRatio={
+              currentJob.generationContext?.posterSpecs?.aspectRatio || '1:1'
+            }
+            quality={currentJob.generationContext?.posterSpecs?.quality || 1}
+            brandName={
+              typeof currentJob.profileId === 'string'
+                ? currentJob.profileId
+                : 'Brand'
+            }
+            onClose={() => {
+              setShowProcessingModal(false);
+              stopPolling();
+              setCurrentJobId(null);
+              setCurrentJob(null);
+              setBaseImages([]);
+              setFinalImageUrl(null);
+              loadGalleryItems(1, true, false);
+            }}
+            jobStatus={currentJobStatus}
+            baseImages={baseImages}
+            mode={workflowMode}
+            isFailed={currentJob.status === 'failed'}
+            errorMessage={currentJob.error?.message}
+            onEnhance={async imageUrl => {
+              console.log('[GALLERY] Enhance requested for:', imageUrl);
+
+              if (!currentJobId) {
+                console.error('[GALLERY] No job ID available for enhancement');
+                return;
+              }
+
+              try {
+                const response = await enhanceImage(currentJobId, imageUrl);
+
+                if (!response.success) {
+                  return;
+                }
+
+                // Update workflow mode to enhancement
+                setWorkflowMode('enhancement');
+                workflowModeRef.current = 'enhancement';
+
+                // Reset job status to processing
+                setCurrentJobStatus('processing');
+
+                // Show queued modal first
+                setShowQueuedModal(true);
+                setShowProcessingModal(false);
+
+                // Refresh gallery to update the card status (pending -> processing/queued)
+                console.log(
+                  '[GALLERY] Refreshing gallery after enhancement request'
+                );
+                loadGalleryItems(1, true, false);
+
+                // Start polling for the enhancement job
+                console.log(
+                  '[GALLERY] Enhancement job created, starting polling'
+                );
+                startPolling(currentJobId);
+              } catch (error) {
+                console.error('[GALLERY] Enhancement failed:', error);
+              }
+            }}
+          />
+        </ModalPortal>
+      )}
     </Layout>
   );
 };

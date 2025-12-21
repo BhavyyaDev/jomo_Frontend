@@ -165,8 +165,8 @@ const SearchBar: React.FC = () => {
                     const [sortBy, sortOrder] = e.target.value.split('-');
                     handleFiltersChange({
                       ...filters,
-                      sortBy: sortBy as any,
-                      sortOrder: sortOrder as any,
+                      sortBy: sortBy as 'popularity' | 'newest' | 'name',
+                      sortOrder: sortOrder as 'asc' | 'desc',
                     });
                   }}
                   className='rounded-md border border-border bg-background px-2 py-1.5 text-xs transition-colors focus:outline-none focus:ring-2 focus:ring-teal-500 sm:rounded-lg sm:px-3 sm:py-2 sm:text-sm'
@@ -270,10 +270,19 @@ const SearchBar: React.FC = () => {
               ].map(item => (
                 <div
                   key={item.name}
+                  role='button'
+                  tabIndex={0}
                   className='group relative aspect-square cursor-pointer overflow-hidden rounded-lg bg-gray-100 dark:bg-gray-800 sm:rounded-xl'
                   onClick={() => {
                     handleTagToggle(item.name.toLowerCase());
                     setIsSearchExpanded(false);
+                  }}
+                  onKeyDown={e => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      handleTagToggle(item.name.toLowerCase());
+                      setIsSearchExpanded(false);
+                    }
                   }}
                 >
                   <img
@@ -505,7 +514,7 @@ export const TemplatePage: React.FC = () => {
       <SearchBar />
 
       {/* Masonry Grid */}
-      <div className='mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8'>
+      <div className='mx-auto min-h-screen max-w-7xl px-4 py-6 sm:px-6 lg:px-8'>
         <MasonryGrid
           templates={templates}
           loading={loading}
