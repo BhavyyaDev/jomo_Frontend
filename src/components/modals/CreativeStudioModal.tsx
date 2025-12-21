@@ -1,6 +1,21 @@
-import React, { useState, useEffect, useRef } from 'react';
+﻿import React, { useState, useEffect, useRef, useCallback } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { useRecoilValue } from 'recoil';
 import type { PosterType } from '../../types/modal';
+
 import CreativeConfigPanel from './CreativeConfigPanel';
+import { QueuedModal } from './QueuedModal';
+import ProcessingModal from './ProcessingModal';
+import { useGenerationService } from '../../hooks/useGenerationService';
+import {
+  userProfileDataState,
+  activeProfileIdState,
+  businessProfilesState,
+} from '../../state/atoms';
+import { toast } from 'sonner';
+
+// Configuration - Easily adjustable polling interval
+const POLLING_INTERVAL_MS = 30000; // 30 seconds
 
 interface Template {
   id: string;
@@ -344,6 +359,34 @@ const CreativeStudioModal: React.FC<ModalProps> = props => {
   const [quality, setQuality] = useState(1);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
+  // State for Job/Polling
+  const [currentJobId, setCurrentJobId] = useState<string | null>(null);
+  const [showQueuedModal, setShowQueuedModal] = useState(false);
+  const [showProcessingModal, setShowProcessingModal] = useState(false);
+  const [currentJobStatus, setCurrentJobStatus] = useState<
+    'processing' | 'pending' | 'completed'
+  >('processing');
+  const [baseImages, setBaseImages] = useState<string[]>([]);
+  const [finalImageUrl, setFinalImageUrl] = useState<string | null>(null);
+  const [workflowMode, setWorkflowMode] = useState<
+    'generation' | 'enhancement'
+  >('generation');
+  const workflowModeRef = useRef<'generation' | 'enhancement'>('generation');
+  const pollingIntervalRef = useRef<NodeJS.Timeout | null>(null);
+  const isPollingInitializedRef = useRef<boolean>(false);
+
+  // API hooks
+  const { generatePoster, getJobStatus, enhanceImage } = useGenerationService();
+  const navigate = useNavigate();
+  const userProfileData = useRecoilValue(userProfileDataState);
+  const activeProfileId = useRecoilValue(activeProfileIdState);
+  const businessProfiles = useRecoilValue(businessProfilesState);
+
+  // Get active brand name
+  const activeBrandName =
+    businessProfiles.find(profile => profile.id === activeProfileId)?.name ||
+    'Unknown Brand';
+
   useEffect(() => {
     const checkMobile = () => setIsMobile(window.innerWidth < 768);
     checkMobile();
@@ -351,19 +394,305 @@ const CreativeStudioModal: React.FC<ModalProps> = props => {
     return () => window.removeEventListener('resize', checkMobile);
   }, []);
 
-  // Handle generate click - Phase 1: Just show loading state
-  const handleGenerateRequest = () => {
-    setIsSubmitting(true);
+  // Cleanup polling on unmount or modal close
+  useEffect(() => {
+    if (!props.isOpen) {
+      stopPolling();
+      setCurrentJobId(null);
+      setShowQueuedModal(false);
+      setShowProcessingModal(false);
+      setCurrentJobStatus('processing');
+      setBaseImages([]);
+      setFinalImageUrl(null);
+      setWorkflowMode('generation');
+      workflowModeRef.current = 'generation';
+    }
 
-    // Simulate loading for 3 seconds then reset
-    setTimeout(() => {
+    return () => {
+      stopPolling();
+    };
+  }, [props.isOpen]);
+
+  // Stop polling function
+  const stopPolling = useCallback(() => {
+    if (pollingIntervalRef.current) {
+      console.log('[CREATIVE STUDIO] Stopping polling');
+      clearInterval(pollingIntervalRef.current);
+      pollingIntervalRef.current = null;
+      isPollingInitializedRef.current = false;
+    }
+  }, []);
+
+  // Start polling function
+  const startPolling = useCallback(
+    (jobId: string) => {
+      // Prevent multiple polling instances
+      if (isPollingInitializedRef.current) {
+        console.log('[CREATIVE STUDIO] Polling already initialized, skipping');
+        return;
+      }
+
+      stopPolling();
+      isPollingInitializedRef.current = true;
+
+      const poll = async () => {
+        try {
+          console.log('[CREATIVE STUDIO] Fetching job status for:', jobId);
+          const job = await getJobStatus(jobId);
+          console.log('[CREATIVE STUDIO] Job status:', job.status);
+
+          // Handle job status changes
+          if (job.status === 'completed') {
+            console.log('[CREATIVE STUDIO] Job completed');
+            console.log(
+              '[CREATIVE STUDIO] Current workflow mode:',
+              workflowModeRef.current
+            );
+
+            if (workflowModeRef.current === 'enhancement') {
+              console.log(
+                '[CREATIVE STUDIO] Enhancement completed, updating state'
+              );
+
+              // Check if final image exists
+              if (job.result?.imageUrl) {
+                console.log(
+                  '[CREATIVE STUDIO] Final image URL:',
+                  job.result.imageUrl
+                );
+                setFinalImageUrl(job.result.imageUrl);
+                setCurrentJobStatus('completed');
+                // Keep showing processing modal - it will show final image
+                setShowProcessingModal(true);
+                stopPolling();
+              } else {
+                console.error(
+                  '[CREATIVE STUDIO] Enhancement completed but no imageUrl in result'
+                );
+                stopPolling();
+
+                // Reset to pending state modal
+                setCurrentJobStatus('pending');
+                setShowProcessingModal(true);
+                setShowQueuedModal(false);
+
+                // Show error toast
+                toast.error('Enhancement Failed', {
+                  description:
+                    'The enhanced image could not be retrieved. Please try again.',
+                  duration: 5000,
+                });
+              }
+            } else {
+              console.log(
+                '[CREATIVE STUDIO] Generation completed (unexpected), stopping polling'
+              );
+              stopPolling();
+            }
+          } else if (job.status === 'failed') {
+            console.log('[CREATIVE STUDIO] Job failed, stopping polling');
+            stopPolling();
+
+            if (workflowModeRef.current === 'enhancement') {
+              // For enhancement failures, reset to pending state modal
+              setCurrentJobStatus('pending');
+              setShowProcessingModal(true);
+              setShowQueuedModal(false);
+
+              // Show error toast
+              toast.error('Enhancement Failed', {
+                description:
+                  job.error?.message ||
+                  'There was an error enhancing your poster. Please try again.',
+                duration: 5000,
+              });
+            } else {
+              // For generation failures, reset to configuration page
+              setShowQueuedModal(false);
+              setShowProcessingModal(false);
+              setCurrentJobId(null);
+              setCurrentJobStatus('processing');
+              setBaseImages([]);
+
+              // Show error toast
+              toast.error('Generation Failed', {
+                description:
+                  job.error?.message ||
+                  'There was an error generating your poster. Please try again.',
+                duration: 5000,
+              });
+            }
+          } else if (job.status === 'pending') {
+            console.log(
+              '[CREATIVE STUDIO] Job status is pending - stopping polling'
+            );
+            console.log('[CREATIVE STUDIO] Job result:', job.result);
+            console.log(
+              '[CREATIVE STUDIO] Base images:',
+              job.result?.metadata?.baseImages
+            );
+
+            // Update state to pending
+            setCurrentJobStatus('pending');
+
+            if (
+              job.result?.metadata?.baseImages &&
+              job.result.metadata.baseImages.length > 0
+            ) {
+              console.log(
+                '[CREATIVE STUDIO] Base images found, extracting URLs'
+              );
+              const imageUrls = job.result.metadata.baseImages.map(
+                (img: any) => img.url || img
+              );
+              console.log('[CREATIVE STUDIO] Extracted image URLs:', imageUrls);
+              setBaseImages(imageUrls);
+            } else {
+              console.log('[CREATIVE STUDIO] No base images found in result');
+            }
+
+            // Keep showing processing modal - it will complete to 100%
+            setShowProcessingModal(true);
+            setShowQueuedModal(false);
+
+            // Stop polling - job is done processing
+            stopPolling();
+          } else if (job.status === 'queued' || job.status === 'processing') {
+            console.log(
+              '[CREATIVE STUDIO] Job still in progress, continuing polling'
+            );
+            // Show queued modal only when status is 'queued'
+            if (job.status === 'queued') {
+              setShowQueuedModal(true);
+              setShowProcessingModal(false);
+              setCurrentJobStatus('processing');
+            } else {
+              // Show processing modal when status is 'processing'
+              setShowQueuedModal(false);
+              setShowProcessingModal(true);
+              setCurrentJobStatus('processing');
+            }
+            // Keep polling - job is still in progress
+          } else {
+            console.log(
+              '[CREATIVE STUDIO] Unexpected status:',
+              job.status,
+              'Full job:',
+              job
+            );
+            // Keep polling for any other status
+          }
+        } catch (error) {
+          console.error('[CREATIVE STUDIO] Error fetching job status:', error);
+
+          // For network errors during enhancement, reset to pending state
+          if (workflowModeRef.current === 'enhancement') {
+            stopPolling();
+            setCurrentJobStatus('pending');
+            setShowProcessingModal(true);
+            setShowQueuedModal(false);
+
+            toast.error('Network Error', {
+              description: 'Unable to check job status. Please try again.',
+              duration: 5000,
+            });
+          }
+          // For generation, continue polling on network errors
+        }
+      };
+
+      // Poll immediately
+      poll();
+
+      // Then poll every POLLING_INTERVAL_MS
+      pollingIntervalRef.current = setInterval(poll, POLLING_INTERVAL_MS);
+    },
+    [getJobStatus, stopPolling, workflowMode]
+  );
+
+  // Map frontend types to backend types
+  const mapPosterTypeToBackend = (
+    type: PosterType
+  ): 'wish' | 'awareness' | 'cta' => {
+    const mapping: Record<PosterType, 'wish' | 'awareness' | 'cta'> = {
+      Wishing: 'wish',
+      Awareness: 'awareness',
+      CTA: 'cta',
+    };
+    return mapping[type];
+  };
+
+  // Handle generate click with API integration
+  const handleGenerateRequest = async () => {
+    if (!props.template) return;
+
+    console.log('[CREATIVE STUDIO] Generate button clicked');
+
+    // Check 1: Is there an active brand?
+    if (!activeProfileId) {
+      console.log('[CREATIVE STUDIO] No active profile, redirecting to brands');
+      toast.error('Please select an active brand first');
+      navigate('/brands');
+      props.onClose();
+      return;
+    }
+
+    // Check 2: Does user have at least 1 credit?
+    if (userProfileData && userProfileData.credits.availableCredits < 1) {
+      console.log(
+        '[CREATIVE STUDIO] No credits available, redirecting to subscription'
+      );
+      toast.error('You need at least 1 credit. Please upgrade your plan.');
+      navigate('/subscription?tab=plans');
+      props.onClose();
+      return;
+    }
+
+    console.log(
+      '[CREATIVE STUDIO] All checks passed, proceeding with generation'
+    );
+
+    try {
+      setIsSubmitting(true);
+
+      const backendPosterType = mapPosterTypeToBackend(posterType);
+
+      const response = await generatePoster(
+        activeProfileId,
+        props.template.id,
+        backendPosterType,
+        aspectRatio as '1:1' | '9:16' | '16:9' | '4:3',
+        quality as 0.5 | 1 | 2,
+        'normal',
+        1
+      );
+
+      if (!response.success) {
+        toast.error('Generation Failed', {
+          description: 'Unable to submit your request. Please try again.',
+          duration: 5000,
+        });
+        setIsSubmitting(false);
+        return;
+      }
+
+      const jobId = response.job.id || response.job._id;
+
+      setCurrentJobId(jobId);
       setIsSubmitting(false);
-      console.log('[Phase 1] Generate clicked:', {
-        posterType,
-        aspectRatio,
-        quality,
+      setShowQueuedModal(true); // Show queued modal immediately
+
+      // Start polling for job status
+      console.log('[CREATIVE STUDIO] Job created:', jobId);
+      startPolling(jobId);
+    } catch (error) {
+      console.error('[CREATIVE STUDIO] Generation failed:', error);
+      toast.error('Generation Failed', {
+        description: 'Unable to submit your request. Please try again.',
+        duration: 5000,
       });
-    }, 3000);
+      setIsSubmitting(false);
+    }
   };
 
   const sharedProps = {
@@ -378,11 +707,174 @@ const CreativeStudioModal: React.FC<ModalProps> = props => {
   };
 
   if (isMobile) {
+    // Show queued modal for mobile
+    if (showQueuedModal && currentJobId) {
+      return (
+        <QueuedModal
+          jobId={currentJobId}
+          templateName={props.template.name}
+          onClose={props.onClose}
+        />
+      );
+    }
+
+    // Show processing modal for mobile
+    if (showProcessingModal && currentJobId) {
+      return (
+        <ProcessingModal
+          jobId={currentJobId}
+          templateName={props.template.name}
+          templateImageUrl={finalImageUrl || props.template.previewUrl}
+          posterType={posterType}
+          aspectRatio={aspectRatio}
+          quality={quality}
+          brandName={activeBrandName}
+          onClose={props.onClose}
+          jobStatus={currentJobStatus}
+          baseImages={baseImages}
+          mode={workflowMode}
+          onEnhance={async imageUrl => {
+            console.log('[CREATIVE STUDIO] Enhance requested for:', imageUrl);
+
+            if (!currentJobId) {
+              console.error(
+                '[CREATIVE STUDIO] No job ID available for enhancement'
+              );
+              toast.error('Enhancement Failed', {
+                description: 'Unable to enhance image. Please try again.',
+                duration: 5000,
+              });
+              return;
+            }
+
+            try {
+              // Call enhancement API
+              const response = await enhanceImage(currentJobId, imageUrl);
+
+              if (!response.success) {
+                toast.error('Enhancement Failed', {
+                  description:
+                    'Unable to submit enhancement request. Please try again.',
+                  duration: 5000,
+                });
+                return;
+              }
+
+              // Update workflow mode to enhancement
+              setWorkflowMode('enhancement');
+              workflowModeRef.current = 'enhancement';
+
+              // Reset job status to processing
+              setCurrentJobStatus('processing');
+
+              // Show queued modal first
+              setShowQueuedModal(true);
+              setShowProcessingModal(false);
+
+              // Start polling for the enhancement job
+              console.log(
+                '[CREATIVE STUDIO] Enhancement job created, starting polling'
+              );
+              startPolling(currentJobId);
+            } catch (error) {
+              console.error('[CREATIVE STUDIO] Enhancement failed:', error);
+              toast.error('Enhancement Failed', {
+                description:
+                  'Unable to submit enhancement request. Please try again.',
+                duration: 5000,
+              });
+            }
+          }}
+        />
+      );
+    }
     return <CreativeMobileView {...props} {...sharedProps} />;
   }
 
   // DESKTOP/TABLET VIEW
   const { template, onClose } = props;
+
+  // Show queued modal overlay when job is queued
+  if (showQueuedModal && currentJobId) {
+    return (
+      <QueuedModal
+        jobId={currentJobId}
+        templateName={template.name}
+        onClose={onClose}
+      />
+    );
+  }
+
+  // Show processing modal overlay when job is processing
+  if (showProcessingModal && currentJobId) {
+    return (
+      <ProcessingModal
+        jobId={currentJobId}
+        templateName={template.name}
+        templateImageUrl={finalImageUrl || template.previewUrl}
+        posterType={posterType}
+        aspectRatio={aspectRatio}
+        quality={quality}
+        brandName={activeBrandName}
+        onClose={onClose}
+        jobStatus={currentJobStatus}
+        baseImages={baseImages}
+        mode={workflowMode}
+        onEnhance={async imageUrl => {
+          console.log('[CREATIVE STUDIO] Enhance requested for:', imageUrl);
+
+          if (!currentJobId) {
+            console.error(
+              '[CREATIVE STUDIO] No job ID available for enhancement'
+            );
+            toast.error('Enhancement Failed', {
+              description: 'Unable to enhance image. Please try again.',
+              duration: 5000,
+            });
+            return;
+          }
+
+          try {
+            // Call enhancement API
+            const response = await enhanceImage(currentJobId, imageUrl);
+
+            if (!response.success) {
+              toast.error('Enhancement Failed', {
+                description:
+                  'Unable to submit enhancement request. Please try again.',
+                duration: 5000,
+              });
+              return;
+            }
+
+            // Update workflow mode to enhancement
+            setWorkflowMode('enhancement');
+            workflowModeRef.current = 'enhancement';
+
+            // Reset job status to processing
+            setCurrentJobStatus('processing');
+
+            // Show queued modal first
+            setShowQueuedModal(true);
+            setShowProcessingModal(false);
+
+            // Start polling for the enhancement job
+            console.log(
+              '[CREATIVE STUDIO] Enhancement job created, starting polling'
+            );
+            startPolling(currentJobId);
+          } catch (error) {
+            console.error('[CREATIVE STUDIO] Enhancement failed:', error);
+            toast.error('Enhancement Failed', {
+              description:
+                'Unable to submit enhancement request. Please try again.',
+              duration: 5000,
+            });
+          }
+        }}
+      />
+    );
+  }
 
   return (
     <div className='relative flex h-full w-full flex-row overflow-hidden bg-primaryDark'>

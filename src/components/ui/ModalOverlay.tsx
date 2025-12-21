@@ -31,7 +31,7 @@ const ModalOverlay: React.FC<Props> = ({ isOpen, onClose, children }) => {
           className='absolute inset-0 cursor-default bg-primaryDark/95 backdrop-blur-2xl'
           onClick={onClose}
         />
-        <div className='relative flex h-full w-full flex-col overflow-hidden bg-black shadow-[0_0_80px_rgba(0,0,0,0.9)] duration-500 animate-in fade-in zoom-in lg:max-h-[90vh] lg:max-w-7xl lg:rounded-[2rem] lg:border lg:border-white/10 lg:p-0'>
+        <div className='relative flex h-full w-full flex-col overflow-hidden bg-black shadow-[0_0_80px_rgba(0,0,0,0.9)] duration-500 animate-in fade-in zoom-in lg:max-h-[90vh] lg:max-w-6xl lg:rounded-[2rem] lg:border lg:border-white/10 lg:p-0'>
           {children}
         </div>
       </div>
