@@ -1,0 +1,118 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>TealPoster Studio</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#1a2423', // Deeper Dark Teal
+                        primaryLight: '#253331',
+                        primaryDark: '#0f1716',
+                        accent: '#00dfd8', // Electric Cyan/Teal for high contrast
+                        accentMuted: '#008080', // Classic Teal
+                        accentHover: '#33fff9',
+                        textMain: '#ffffff',
+                        textDim: '#a1b1af'
+                    },
+                    backgroundImage: {
+                        'gradient-teal': 'linear-gradient(135deg, #1a2423 0%, #2b3b39 50%, #0f1716 100%)',
+                        'gradient-glow': 'radial-gradient(circle at center, rgba(0, 223, 216, 0.15) 0%, transparent 70%)',
+                    },
+                    animation: {
+                        first: "moveVertical 30s ease infinite",
+                        second: "moveInCircle 20s reverse infinite",
+                        third: "moveInCircle 40s linear infinite",
+                        fourth: "moveHorizontal 40s ease infinite",
+                        fifth: "moveInCircle 20s ease infinite",
+                    },
+                    keyframes: {
+                        moveHorizontal: {
+                            "0%": { transform: "translateX(-50%) translateY(-10%)" },
+                            "50%": { transform: "translateX(50%) translateY(10%)" },
+                            "100%": { transform: "translateX(-50%) translateY(-10%)" },
+                        },
+                        moveInCircle: {
+                            "0%": { transform: "rotate(0deg)" },
+                            "50%": { transform: "rotate(180deg)" },
+                            "100%": { transform: "rotate(360deg)" },
+                        },
+                        moveVertical: {
+                            "0%": { transform: "translateY(-50%)" },
+                            "50%": { transform: "translateY(50%)" },
+                            "100%": { transform: "translateY(-50%)" },
+                        },
+                    },
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #1a2423;
+            color: #ffffff;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+        /* UPDATED: Default to 2 columns for mobile/Android */
+        .masonry-grid {
+            columns: 2;
+        }
+        /* Breakpoints */
+        @media (min-width: 768px) { .masonry-grid { columns: 3; } }
+        @media (min-width: 1024px) { .masonry-grid { columns: 3; } }
+        @media (min-width: 1280px) { .masonry-grid { columns: 4; } }
+
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        ::-webkit-scrollbar {
+          width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+          background: #0f1716;
+        }
+        ::-webkit-scrollbar-thumb {
+          background: #253331;
+          border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+          background: #00dfd8;
+        }
+        
+        .glass-panel {
+            background: rgba(37, 51, 49, 0.7);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+    </style>
+<script type="importmap">
+{
+  "imports": {
+    "react-dom/": "https://esm.sh/react-dom@^19.2.3/",
+    "react/": "https://esm.sh/react@^19.2.3/",
+    "react": "https://esm.sh/react@^19.2.3",
+    "clsx": "https://esm.sh/clsx@^2.1.0",
+    "tailwind-merge": "https://esm.sh/tailwind-merge@^2.2.0"
+  }
+}
+</script>
+<link rel="stylesheet" href="/index.css">
+</head>
+<body>
+    <div id="root"></div>
+<script type="module" src="/index.tsx"></script>
+</body>
+</html>

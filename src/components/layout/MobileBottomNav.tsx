@@ -27,9 +27,9 @@ export const MobileBottomNav: React.FC = () => {
   const location = useLocation();
 
   return (
-    <nav className="fixed bottom-0 left-0 right-0 z-40 bg-card/95 backdrop-blur-xl border-t border-border lg:hidden">
-      <div className="flex items-center justify-around px-1 xs:px-2 py-2">
-        {primaryNavigation.map((item) => {
+    <nav className='to- fixed bottom-0 left-0 right-0 z-40 border-t border-border bg-gradient-to-br from-dark to-background backdrop-blur-xl lg:hidden'>
+      <div className='flex items-center justify-around px-1 py-2 xs:px-2'>
+        {primaryNavigation.map(item => {
           const isActive = location.pathname === item.href;
           const Icon = item.icon;
 
@@ -37,17 +37,16 @@ export const MobileBottomNav: React.FC = () => {
             <NavLink
               key={item.name}
               to={item.href}
-              className={`
-                flex flex-col items-center justify-center px-1 xs:px-3 py-2 rounded-lg
-                min-w-0 flex-1 text-xs font-medium transition-colors duration-200
-                ${isActive
-                  ? 'text-primary bg-primary/10'
+              className={`flex min-w-0 flex-1 flex-col items-center justify-center rounded-lg px-1 py-2 text-xs font-medium transition-colors duration-200 xs:px-3 ${
+                isActive
+                  ? 'bg-primary/10 text-primary'
                   : 'text-muted-foreground hover:text-foreground'
-                }
-              `}
+              } `}
             >
-              <Icon className={`h-4 w-4 xs:h-5 xs:w-5 mb-1 ${isActive ? 'text-primary' : ''}`} />
-              <span className="truncate text-xs xs:text-xs">{item.name}</span>
+              <Icon
+                className={`mb-1 h-4 w-4 xs:h-5 xs:w-5 ${isActive ? 'text-primary' : ''}`}
+              />
+              <span className='truncate text-xs xs:text-xs'>{item.name}</span>
             </NavLink>
           );
         })}

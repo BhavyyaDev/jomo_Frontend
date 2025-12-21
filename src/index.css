@@ -6,11 +6,20 @@
 
 /* Hide scrollbar for horizontal scrolling */
 .scrollbar-hide {
-  -ms-overflow-style: none;  /* Internet Explorer 10+ */
-  scrollbar-width: none;  /* Firefox */
+  -ms-overflow-style: none; /* Internet Explorer 10+ */
+  scrollbar-width: none; /* Firefox */
 }
-.scrollbar-hide::-webkit-scrollbar { 
-  display: none;  /* Safari and Chrome */
+.scrollbar-hide::-webkit-scrollbar {
+  display: none; /* Safari and Chrome */
+}
+
+/* No scrollbar utility */
+.no-scrollbar {
+  -ms-overflow-style: none; /* Internet Explorer 10+ */
+  scrollbar-width: none; /* Firefox */
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none; /* Safari and Chrome */
 }
 
 @layer base {
@@ -40,6 +49,7 @@
 
   .dark {
     /* Dark theme - Rich teal-based dark colors */
+    --dark: 0 0% 4%;
     --background: 174 25% 8%;
     --foreground: 174 15% 90%;
     --card: 174 20% 12%;
@@ -106,7 +116,6 @@
 }
 
 @layer utilities {
-
   /* Light theme gradient backgrounds - Enhanced teal branding */
   .bg-gradient-light {
     @apply bg-gradient-to-br from-white via-teal-50 to-teal-100;
