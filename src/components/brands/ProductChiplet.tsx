@@ -16,20 +16,22 @@ const ProductChiplet: React.FC<ProductChipletProps> = ({
   return (
     <div
       className={cn(
-        'inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-sm',
-        'bg-primary/10 text-primary border border-primary/20',
+        'inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-sm',
+        'border border-primary/20 bg-primary/10 text-primary',
         'transition-all duration-200'
       )}
     >
-      {suggested && <Sparkles className="w-3 h-3 flex-shrink-0" aria-label="AI suggested" />}
+      {suggested && (
+        <Sparkles className='h-3 w-3 flex-shrink-0' aria-label='AI suggested' />
+      )}
       <span>{label}</span>
       <button
         onClick={onRemove}
-        className="hover:bg-primary/20 rounded-full p-0.5 transition-colors focus:outline-none focus:ring-2 focus:ring-primary/50"
+        className='rounded-full p-0.5 transition-colors hover:bg-primary/20 focus:outline-none focus:ring-2 focus:ring-primary/50'
         aria-label={`Remove ${label}`}
-        type="button"
+        type='button'
       >
-        <X className="w-3 h-3" />
+        <X className='h-3 w-3' />
       </button>
     </div>
   );

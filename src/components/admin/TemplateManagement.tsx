@@ -1,5 +1,10 @@
 import React, { useEffect, useState } from 'react';
-import type { AdminTemplate, AdminTemplateFilters, BatchOperation, UploadTemplateData } from '../../types/admin';
+import type {
+  AdminTemplate,
+  AdminTemplateFilters,
+  BatchOperation,
+  UploadTemplateData,
+} from '../../types/admin';
 import { adminService } from '../../services/adminService';
 import { Card } from '../ui/Card';
 import { Input } from '../ui/Input';
@@ -24,8 +29,10 @@ const TemplateGrid: React.FC<TemplateGridProps> = ({
   onSelectAll,
   onUpdateStatus,
 }) => {
-  const allSelected = templates.length > 0 && selectedTemplates.length === templates.length;
-  const someSelected = selectedTemplates.length > 0 && selectedTemplates.length < templates.length;
+  const allSelected =
+    templates.length > 0 && selectedTemplates.length === templates.length;
+  const someSelected =
+    selectedTemplates.length > 0 && selectedTemplates.length < templates.length;
 
   const getStatusBadge = (status: AdminTemplate['status']) => {
     const statusConfig = {
@@ -37,69 +44,80 @@ const TemplateGrid: React.FC<TemplateGridProps> = ({
   };
 
   return (
-    <div className="space-y-4">
+    <div className='space-y-4'>
       {/* Select All Header */}
-      <div className="flex items-center space-x-2 p-4 bg-gray-50 rounded-lg">
+      <div className='flex items-center space-x-2 rounded-lg bg-gray-50 p-4'>
         <input
-          type="checkbox"
+          type='checkbox'
           checked={allSelected}
-          ref={(input) => {
+          ref={input => {
             if (input) input.indeterminate = someSelected;
           }}
-          onChange={(e) => onSelectAll(e.target.checked)}
-          className="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+          onChange={e => onSelectAll(e.target.checked)}
+          className='rounded border-gray-300 text-blue-600 focus:ring-blue-500'
         />
-        <span className="text-sm text-gray-600">
+        <span className='text-sm text-gray-600'>
           Select all templates ({templates.length})
         </span>
       </div>
 
       {/* Template Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-        {templates.map((template) => (
-          <div key={template.id} className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
-            <div className="relative">
+      <div className='grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4'>
+        {templates.map(template => (
+          <div
+            key={template.id}
+            className='overflow-hidden rounded-lg border border-gray-200 bg-white shadow-sm'
+          >
+            <div className='relative'>
               <input
-                type="checkbox"
+                type='checkbox'
                 checked={selectedTemplates.includes(template.id)}
                 onChange={() => onSelectTemplate(template.id)}
-                className="absolute top-2 left-2 rounded border-gray-300 text-blue-600 focus:ring-blue-500 z-10"
+                className='absolute left-2 top-2 z-10 rounded border-gray-300 text-blue-600 focus:ring-blue-500'
               />
               <img
                 src={template.thumbnail}
                 alt={template.name}
-                className="w-full h-48 object-cover"
+                className='h-48 w-full object-cover'
               />
-              <div className="absolute top-2 right-2">
-                <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${getStatusBadge(template.status)}`}>
+              <div className='absolute right-2 top-2'>
+                <span
+                  className={`inline-flex rounded-full px-2 py-1 text-xs font-semibold ${getStatusBadge(template.status)}`}
+                >
                   {template.status}
                 </span>
               </div>
             </div>
-            <div className="p-4">
-              <h3 className="font-semibold text-gray-900 mb-1">{template.name}</h3>
-              <p className="text-sm text-gray-600 mb-2 line-clamp-2">{template.description}</p>
-              <div className="flex items-center justify-between text-xs text-gray-500 mb-3">
+            <div className='p-4'>
+              <h3 className='mb-1 font-semibold text-gray-900'>
+                {template.name}
+              </h3>
+              <p className='mb-2 line-clamp-2 text-sm text-gray-600'>
+                {template.description}
+              </p>
+              <div className='mb-3 flex items-center justify-between text-xs text-gray-500'>
                 <span>{template.category}</span>
                 <span>{template.usageCount} uses</span>
               </div>
-              <div className="flex items-center justify-between">
-                <div className="flex items-center space-x-1">
-                  <span className="text-yellow-400">★</span>
-                  <span className="text-sm text-gray-600">{template.rating.toFixed(1)}</span>
+              <div className='flex items-center justify-between'>
+                <div className='flex items-center space-x-1'>
+                  <span className='text-yellow-400'>★</span>
+                  <span className='text-sm text-gray-600'>
+                    {template.rating.toFixed(1)}
+                  </span>
                 </div>
-                <div className="space-x-1">
+                <div className='space-x-1'>
                   {template.status === 'pending' && (
                     <>
                       <button
                         onClick={() => onUpdateStatus(template.id, 'active')}
-                        className="text-xs px-2 py-1 bg-green-100 text-green-800 rounded hover:bg-green-200"
+                        className='rounded bg-green-100 px-2 py-1 text-xs text-green-800 hover:bg-green-200'
                       >
                         Approve
                       </button>
                       <button
                         onClick={() => onUpdateStatus(template.id, 'inactive')}
-                        className="text-xs px-2 py-1 bg-red-100 text-red-800 rounded hover:bg-red-200"
+                        className='rounded bg-red-100 px-2 py-1 text-xs text-red-800 hover:bg-red-200'
                       >
                         Reject
                       </button>
@@ -108,7 +126,7 @@ const TemplateGrid: React.FC<TemplateGridProps> = ({
                   {template.status === 'active' && (
                     <button
                       onClick={() => onUpdateStatus(template.id, 'inactive')}
-                      className="text-xs px-2 py-1 bg-gray-100 text-gray-800 rounded hover:bg-gray-200"
+                      className='rounded bg-gray-100 px-2 py-1 text-xs text-gray-800 hover:bg-gray-200'
                     >
                       Deactivate
                     </button>
@@ -116,7 +134,7 @@ const TemplateGrid: React.FC<TemplateGridProps> = ({
                   {template.status === 'inactive' && (
                     <button
                       onClick={() => onUpdateStatus(template.id, 'active')}
-                      className="text-xs px-2 py-1 bg-green-100 text-green-800 rounded hover:bg-green-200"
+                      className='rounded bg-green-100 px-2 py-1 text-xs text-green-800 hover:bg-green-200'
                     >
                       Activate
                     </button>
@@ -160,7 +178,10 @@ const UploadTemplateModal: React.FC<UploadTemplateModalProps> = ({
       setUploading(true);
       await onUpload({
         ...formData,
-        tags: formData.tags.split(',').map(tag => tag.trim()).filter(Boolean),
+        tags: formData.tags
+          .split(',')
+          .map(tag => tag.trim())
+          .filter(Boolean),
         file,
         thumbnail: thumbnail || undefined,
       });
@@ -176,40 +197,46 @@ const UploadTemplateModal: React.FC<UploadTemplateModalProps> = ({
   };
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} title="Upload Template" size="lg">
-      <form onSubmit={handleSubmit} className="space-y-4">
+    <Modal isOpen={isOpen} onClose={onClose} title='Upload Template' size='lg'>
+      <form onSubmit={handleSubmit} className='space-y-4'>
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">
+          <label className='mb-1 block text-sm font-medium text-gray-700'>
             Template Name
           </label>
           <Input
             value={formData.name}
-            onChange={(e) => setFormData(prev => ({ ...prev, name: e.target.value }))}
+            onChange={e =>
+              setFormData(prev => ({ ...prev, name: e.target.value }))
+            }
             required
           />
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">
+          <label className='mb-1 block text-sm font-medium text-gray-700'>
             Description
           </label>
           <Textarea
             value={formData.description}
-            onChange={(e) => setFormData(prev => ({ ...prev, description: e.target.value }))}
+            onChange={e =>
+              setFormData(prev => ({ ...prev, description: e.target.value }))
+            }
             rows={3}
             required
           />
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">
+          <label className='mb-1 block text-sm font-medium text-gray-700'>
             Category
           </label>
           <Select
             value={formData.category}
-            onChange={(e) => setFormData(prev => ({ ...prev, category: e.target.value }))}
+            onChange={e =>
+              setFormData(prev => ({ ...prev, category: e.target.value }))
+            }
             required
-            placeholder="Select Category"
+            placeholder='Select Category'
             options={[
               { value: 'Business', label: 'Business' },
               { value: 'Events', label: 'Events' },
@@ -221,46 +248,48 @@ const UploadTemplateModal: React.FC<UploadTemplateModalProps> = ({
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">
+          <label className='mb-1 block text-sm font-medium text-gray-700'>
             Tags (comma-separated)
           </label>
           <Input
             value={formData.tags}
-            onChange={(e) => setFormData(prev => ({ ...prev, tags: e.target.value }))}
-            placeholder="business, professional, modern"
+            onChange={e =>
+              setFormData(prev => ({ ...prev, tags: e.target.value }))
+            }
+            placeholder='business, professional, modern'
           />
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">
+          <label className='mb-1 block text-sm font-medium text-gray-700'>
             Template File
           </label>
           <input
-            type="file"
-            accept=".psd,.ai,.svg,.png,.jpg,.jpeg"
-            onChange={(e) => setFile(e.target.files?.[0] || null)}
-            className="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100"
+            type='file'
+            accept='.psd,.ai,.svg,.png,.jpg,.jpeg'
+            onChange={e => setFile(e.target.files?.[0] || null)}
+            className='block w-full text-sm text-gray-500 file:mr-4 file:rounded-full file:border-0 file:bg-blue-50 file:px-4 file:py-2 file:text-sm file:font-semibold file:text-blue-700 hover:file:bg-blue-100'
             required
           />
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">
+          <label className='mb-1 block text-sm font-medium text-gray-700'>
             Thumbnail (optional)
           </label>
           <input
-            type="file"
-            accept=".png,.jpg,.jpeg"
-            onChange={(e) => setThumbnail(e.target.files?.[0] || null)}
-            className="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100"
+            type='file'
+            accept='.png,.jpg,.jpeg'
+            onChange={e => setThumbnail(e.target.files?.[0] || null)}
+            className='block w-full text-sm text-gray-500 file:mr-4 file:rounded-full file:border-0 file:bg-blue-50 file:px-4 file:py-2 file:text-sm file:font-semibold file:text-blue-700 hover:file:bg-blue-100'
           />
         </div>
 
-        <div className="flex justify-end space-x-3 pt-4">
-          <Button type="button" variant="outline" onClick={onClose}>
+        <div className='flex justify-end space-x-3 pt-4'>
+          <Button type='button' variant='outline' onClick={onClose}>
             Cancel
           </Button>
-          <Button type="submit" loading={uploading}>
+          <Button type='submit' loading={uploading}>
             Upload Template
           </Button>
         </div>
@@ -301,10 +330,15 @@ export const TemplateManagement: React.FC = () => {
   };
 
   const handleSelectAll = (selected: boolean) => {
-    setSelectedTemplates(selected ? templates.map(template => template.id) : []);
+    setSelectedTemplates(
+      selected ? templates.map(template => template.id) : []
+    );
   };
 
-  const handleUpdateStatus = async (templateId: string, status: AdminTemplate['status']) => {
+  const handleUpdateStatus = async (
+    templateId: string,
+    status: AdminTemplate['status']
+  ) => {
     try {
       await adminService.updateTemplateStatus(templateId, status);
       await fetchTemplates();
@@ -338,26 +372,28 @@ export const TemplateManagement: React.FC = () => {
   };
 
   return (
-    <div className="space-y-6">
+    <div className='space-y-6'>
       {/* Header */}
-      <div className="flex justify-between items-center">
-        <h2 className="text-2xl font-bold text-gray-900">Template Management</h2>
+      <div className='flex items-center justify-between'>
+        <h2 className='text-2xl font-bold text-gray-900'>
+          Template Management
+        </h2>
         <Button onClick={() => setShowUploadModal(true)}>
           Upload Template
         </Button>
       </div>
 
       {/* Filters */}
-      <Card className="p-6">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+      <Card className='p-6'>
+        <div className='grid grid-cols-1 gap-4 md:grid-cols-4'>
           <Input
-            placeholder="Search templates..."
+            placeholder='Search templates...'
             value={filters.search || ''}
-            onChange={(e) => handleFilterChange('search', e.target.value)}
+            onChange={e => handleFilterChange('search', e.target.value)}
           />
           <Select
             value={filters.category || ''}
-            onChange={(e) => handleFilterChange('category', e.target.value)}
+            onChange={e => handleFilterChange('category', e.target.value)}
             options={[
               { value: '', label: 'All Categories' },
               { value: 'Business', label: 'Business' },
@@ -369,7 +405,7 @@ export const TemplateManagement: React.FC = () => {
           />
           <Select
             value={filters.status || 'all'}
-            onChange={(e) => handleFilterChange('status', e.target.value)}
+            onChange={e => handleFilterChange('status', e.target.value)}
             options={[
               { value: 'all', label: 'All Status' },
               { value: 'active', label: 'Active' },
@@ -377,8 +413,8 @@ export const TemplateManagement: React.FC = () => {
               { value: 'pending', label: 'Pending' },
             ]}
           />
-          <div className="flex space-x-2">
-            <Button variant="outline" size="sm" onClick={() => setFilters({})}>
+          <div className='flex space-x-2'>
+            <Button variant='outline' size='sm' onClick={() => setFilters({})}>
               Clear Filters
             </Button>
           </div>
@@ -387,29 +423,30 @@ export const TemplateManagement: React.FC = () => {
 
       {/* Batch Actions */}
       {selectedTemplates.length > 0 && (
-        <Card className="p-4">
-          <div className="flex items-center justify-between">
-            <span className="text-sm text-gray-600">
-              {selectedTemplates.length} template{selectedTemplates.length > 1 ? 's' : ''} selected
+        <Card className='p-4'>
+          <div className='flex items-center justify-between'>
+            <span className='text-sm text-gray-600'>
+              {selectedTemplates.length} template
+              {selectedTemplates.length > 1 ? 's' : ''} selected
             </span>
-            <div className="space-x-2">
+            <div className='space-x-2'>
               <Button
-                variant="outline"
-                size="sm"
+                variant='outline'
+                size='sm'
                 onClick={() => handleBatchOperation('activate')}
               >
                 Activate
               </Button>
               <Button
-                variant="outline"
-                size="sm"
+                variant='outline'
+                size='sm'
                 onClick={() => handleBatchOperation('deactivate')}
               >
                 Deactivate
               </Button>
               <Button
-                variant="danger"
-                size="sm"
+                variant='danger'
+                size='sm'
                 onClick={() => handleBatchOperation('delete')}
               >
                 Delete
@@ -420,10 +457,10 @@ export const TemplateManagement: React.FC = () => {
       )}
 
       {/* Templates Grid */}
-      <Card className="p-6">
+      <Card className='p-6'>
         {loading ? (
-          <div className="flex items-center justify-center h-64">
-            <Spinner size="lg" />
+          <div className='flex h-64 items-center justify-center'>
+            <Spinner size='lg' />
           </div>
         ) : (
           <TemplateGrid

@@ -40,8 +40,8 @@ const tierConfig = {
           d='M5 21C5 21 5 16 5 16L3 9L7 12L12 4L17 12L21 9L19 16C19 16 19 21 19 21H5Z'
           fill='url(#crownGradient)'
           stroke='#D4AF37'
-          stroke-width='0.8'
-          stroke-linejoin='round'
+          strokeWidth='0.8'
+          strokeLinejoin='round'
         />
         <circle cx='7' cy='12' r='1.5' fill='#FFD700' />
         <circle cx='12' cy='4' r='1.5' fill='#FFD700' />
@@ -56,9 +56,9 @@ const tierConfig = {
             y2='21'
             gradientUnits='userSpaceOnUse'
           >
-            <stop offset='0%' stop-color='#FFD700' />
-            <stop offset='50%' stop-color='#FFA500' />
-            <stop offset='100%' stop-color='#FF8C00' />
+            <stop offset='0%' stopColor='#FFD700' />
+            <stop offset='50%' stopColor='#FFA500' />
+            <stop offset='100%' stopColor='#FF8C00' />
           </linearGradient>
         </defs>
       </svg>
@@ -206,7 +206,7 @@ export const SubscriptionBadge: React.FC<SubscriptionBadgeProps> = ({
       aria-label={`Subscription tier: ${config.fullName}`}
     >
       <div
-        className={` ${sizeStyles.containerClass} border-white dark:border-gray-900 flex transform items-center justify-center rounded-full shadow-lg transition-all duration-300 ease-in-out hover:scale-110`}
+        className={` ${sizeStyles.containerClass} flex transform items-center justify-center rounded-full border-white shadow-lg transition-all duration-300 ease-in-out hover:scale-110 dark:border-gray-900`}
       >
         {/*
           THE MAIN CHANGE IS HERE:
@@ -218,27 +218,8 @@ export const SubscriptionBadge: React.FC<SubscriptionBadgeProps> = ({
       {/* Your tooltip code is perfect and can stay exactly the same */}
       {showTooltip && (
         <div
-          className="
-            absolute
-            bottom-full
-            right-0
-            mb-2
-            px-2
-            py-1
-            bg-gray-900
-            text-white
-            text-xs
-            rounded
-            whitespace-nowrap
-            opacity-0
-            group-hover:opacity-100
-            transition-opacity
-            duration-200
-            pointer-events-none
-            shadow-lg
-            z-[100000]
-          "
-          role="tooltip"
+          className='pointer-events-none absolute bottom-full right-0 z-[100000] mb-2 whitespace-nowrap rounded bg-gray-900 px-2 py-1 text-xs text-white opacity-0 shadow-lg transition-opacity duration-200 group-hover:opacity-100'
+          role='tooltip'
         >
           {config.fullName}
           <div className='absolute right-2 top-full h-0 w-0 border-l-4 border-r-4 border-t-4 border-l-transparent border-r-transparent border-t-gray-900' />

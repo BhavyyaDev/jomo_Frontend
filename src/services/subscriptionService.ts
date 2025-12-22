@@ -9,10 +9,15 @@ import type {
   CancelRequest,
   CancelResponse,
 } from '../types/subscription';
-import { createSubscriptionError, handleSubscriptionError, type ErrorHandlerOptions } from '../utils/subscriptionErrors';
+import {
+  createSubscriptionError,
+  handleSubscriptionError,
+  type ErrorHandlerOptions,
+} from '../utils/subscriptionErrors';
 
 // API base URL from environment variables
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:3000';
+const API_BASE_URL =
+  import.meta.env.VITE_API_BASE_URL || 'http://localhost:3000';
 
 /**
  * Subscription Service
@@ -37,7 +42,7 @@ class SubscriptionService {
         method: 'GET',
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`,
+          Authorization: `Bearer ${token}`,
         },
       });
 
@@ -57,15 +62,20 @@ class SubscriptionService {
    * Get current user's subscription
    * Requires authentication
    */
-  async getCurrentSubscription(token: string): Promise<CurrentSubscriptionResponse | null> {
+  async getCurrentSubscription(
+    token: string
+  ): Promise<CurrentSubscriptionResponse | null> {
     try {
-      const response = await fetch(`${API_BASE_URL}/api/subscriptions/current`, {
-        method: 'GET',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`,
-        },
-      });
+      const response = await fetch(
+        `${API_BASE_URL}/api/subscriptions/current`,
+        {
+          method: 'GET',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
 
       // Handle 404 as no subscription (return null without error)
       if (response.status === 404) {
@@ -104,7 +114,7 @@ class SubscriptionService {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`,
+          Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify({
           planId,
@@ -138,7 +148,7 @@ class SubscriptionService {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`,
+          Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify(paymentData),
       });
@@ -164,14 +174,17 @@ class SubscriptionService {
     upgradeData: UpgradeRequest
   ): Promise<UpgradeResponse> {
     try {
-      const response = await fetch(`${API_BASE_URL}/api/subscriptions/upgrade`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`,
-        },
-        body: JSON.stringify(upgradeData),
-      });
+      const response = await fetch(
+        `${API_BASE_URL}/api/subscriptions/upgrade`,
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify(upgradeData),
+        }
+      );
 
       if (!response.ok) {
         const error = await createSubscriptionError(response);
@@ -198,7 +211,7 @@ class SubscriptionService {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`,
+          Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify(cancelData),
       });
@@ -246,10 +259,16 @@ class SubscriptionService {
       name: plan.name || plan.planId,
       displayName: plan.displayName || plan.name,
       price: plan.pricing?.amount || plan.price || 0,
-      currency: (plan.pricing?.currency || plan.currency || 'INR') as 'INR' | 'USD',
-      interval: (plan.pricing?.interval || plan.interval || 'month') as 'month' | 'year',
-      creditsPerMonth: plan.features?.credits?.monthly || plan.creditsPerMonth || 0,
-      maxProfiles: plan.features?.businessProfiles?.limit || plan.maxProfiles || 1,
+      currency: (plan.pricing?.currency || plan.currency || 'INR') as
+        | 'INR'
+        | 'USD',
+      interval: (plan.pricing?.interval || plan.interval || 'month') as
+        | 'month'
+        | 'year',
+      creditsPerMonth:
+        plan.features?.credits?.monthly || plan.creditsPerMonth || 0,
+      maxProfiles:
+        plan.features?.businessProfiles?.limit || plan.maxProfiles || 1,
       features: plan.features?.list || plan.features || [],
       popular: plan.popular || false,
       description: plan.description || '',
@@ -263,13 +282,16 @@ class SubscriptionService {
    */
   async getBillingHistory(token?: string): Promise<any[]> {
     try {
-      const response = await fetch(`${API_BASE_URL}/api/subscriptions/billing-history`, {
-        method: 'GET',
-        headers: {
-          'Content-Type': 'application/json',
-          ...(token && { 'Authorization': `Bearer ${token}` }),
-        },
-      });
+      const response = await fetch(
+        `${API_BASE_URL}/api/subscriptions/billing-history`,
+        {
+          method: 'GET',
+          headers: {
+            'Content-Type': 'application/json',
+            ...(token && { Authorization: `Bearer ${token}` }),
+          },
+        }
+      );
 
       if (!response.ok) {
         const error = await createSubscriptionError(response);
@@ -289,12 +311,15 @@ class SubscriptionService {
    */
   async downloadInvoice(billingId: string, token?: string): Promise<Blob> {
     try {
-      const response = await fetch(`${API_BASE_URL}/api/subscriptions/invoice/${billingId}`, {
-        method: 'GET',
-        headers: {
-          ...(token && { 'Authorization': `Bearer ${token}` }),
-        },
-      });
+      const response = await fetch(
+        `${API_BASE_URL}/api/subscriptions/invoice/${billingId}`,
+        {
+          method: 'GET',
+          headers: {
+            ...(token && { Authorization: `Bearer ${token}` }),
+          },
+        }
+      );
 
       if (!response.ok) {
         const error = await createSubscriptionError(response);
@@ -313,13 +338,16 @@ class SubscriptionService {
    */
   async getPaymentMethods(token?: string): Promise<any[]> {
     try {
-      const response = await fetch(`${API_BASE_URL}/api/subscriptions/payment-methods`, {
-        method: 'GET',
-        headers: {
-          'Content-Type': 'application/json',
-          ...(token && { 'Authorization': `Bearer ${token}` }),
-        },
-      });
+      const response = await fetch(
+        `${API_BASE_URL}/api/subscriptions/payment-methods`,
+        {
+          method: 'GET',
+          headers: {
+            'Content-Type': 'application/json',
+            ...(token && { Authorization: `Bearer ${token}` }),
+          },
+        }
+      );
 
       if (!response.ok) {
         const error = await createSubscriptionError(response);
@@ -337,15 +365,21 @@ class SubscriptionService {
    * Set default payment method
    * Requires authentication
    */
-  async setDefaultPaymentMethod(paymentMethodId: string, token?: string): Promise<void> {
+  async setDefaultPaymentMethod(
+    paymentMethodId: string,
+    token?: string
+  ): Promise<void> {
     try {
-      const response = await fetch(`${API_BASE_URL}/api/subscriptions/payment-methods/${paymentMethodId}/default`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          ...(token && { 'Authorization': `Bearer ${token}` }),
-        },
-      });
+      const response = await fetch(
+        `${API_BASE_URL}/api/subscriptions/payment-methods/${paymentMethodId}/default`,
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            ...(token && { Authorization: `Bearer ${token}` }),
+          },
+        }
+      );
 
       if (!response.ok) {
         const error = await createSubscriptionError(response);
@@ -360,15 +394,21 @@ class SubscriptionService {
    * Remove payment method
    * Requires authentication
    */
-  async removePaymentMethod(paymentMethodId: string, token?: string): Promise<void> {
+  async removePaymentMethod(
+    paymentMethodId: string,
+    token?: string
+  ): Promise<void> {
     try {
-      const response = await fetch(`${API_BASE_URL}/api/subscriptions/payment-methods/${paymentMethodId}`, {
-        method: 'DELETE',
-        headers: {
-          'Content-Type': 'application/json',
-          ...(token && { 'Authorization': `Bearer ${token}` }),
-        },
-      });
+      const response = await fetch(
+        `${API_BASE_URL}/api/subscriptions/payment-methods/${paymentMethodId}`,
+        {
+          method: 'DELETE',
+          headers: {
+            'Content-Type': 'application/json',
+            ...(token && { Authorization: `Bearer ${token}` }),
+          },
+        }
+      );
 
       if (!response.ok) {
         const error = await createSubscriptionError(response);

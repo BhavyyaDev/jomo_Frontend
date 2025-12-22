@@ -99,9 +99,9 @@ describe('ProfileList', () => {
       />
     );
 
-    const skeletons = screen.getAllByRole('generic').filter(el => 
-      el.className.includes('animate-pulse')
-    );
+    const skeletons = screen
+      .getAllByRole('generic')
+      .filter(el => el.className.includes('animate-pulse'));
     expect(skeletons.length).toBeGreaterThan(0);
   });
 
@@ -119,12 +119,14 @@ describe('ProfileList', () => {
     );
 
     expect(screen.getByText('No profiles yet')).toBeInTheDocument();
-    expect(screen.getByText('Create your first business profile to get started.')).toBeInTheDocument();
+    expect(
+      screen.getByText('Create your first business profile to get started.')
+    ).toBeInTheDocument();
   });
 
   it('filters profiles by search term', async () => {
     const user = userEvent.setup();
-    
+
     render(
       <ProfileList
         profiles={mockProfiles}
@@ -143,7 +145,7 @@ describe('ProfileList', () => {
 
   it('handles search input changes', async () => {
     const user = userEvent.setup();
-    
+
     render(
       <ProfileList
         profiles={mockProfiles}
@@ -167,7 +169,7 @@ describe('ProfileList', () => {
 
   it('handles sort changes', async () => {
     const user = userEvent.setup();
-    
+
     render(
       <ProfileList
         profiles={mockProfiles}
@@ -191,7 +193,7 @@ describe('ProfileList', () => {
 
   it('calls action handlers correctly', async () => {
     const user = userEvent.setup();
-    
+
     render(
       <ProfileList
         profiles={mockProfiles}
@@ -205,7 +207,9 @@ describe('ProfileList', () => {
     );
 
     // Test create profile
-    const createButton = screen.getByRole('button', { name: /create profile/i });
+    const createButton = screen.getByRole('button', {
+      name: /create profile/i,
+    });
     await user.click(createButton);
     expect(mockOnCreateProfile).toHaveBeenCalled();
 
@@ -222,7 +226,7 @@ describe('ProfileList', () => {
 
   it('shows delete confirmation modal', async () => {
     const user = userEvent.setup();
-    
+
     render(
       <ProfileList
         profiles={mockProfiles}
@@ -242,11 +246,15 @@ describe('ProfileList', () => {
     // Check if modal is shown
     await waitFor(() => {
       expect(screen.getByText('Delete Profile')).toBeInTheDocument();
-      expect(screen.getByText(/are you sure you want to delete/i)).toBeInTheDocument();
+      expect(
+        screen.getByText(/are you sure you want to delete/i)
+      ).toBeInTheDocument();
     });
 
     // Confirm deletion
-    const confirmButton = screen.getByRole('button', { name: /delete profile/i });
+    const confirmButton = screen.getByRole('button', {
+      name: /delete profile/i,
+    });
     await user.click(confirmButton);
 
     expect(mockOnDeleteProfile).toHaveBeenCalledWith('1');

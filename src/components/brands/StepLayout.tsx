@@ -40,7 +40,7 @@ const StepLayout: React.FC<StepLayoutProps> = ({
   hideNavigation = false,
 }) => {
   return (
-    <div className="min-h-screen bg-background pb-32 lg:pb-8">
+    <div className='min-h-screen bg-background pb-32 lg:pb-8'>
       <ProgressIndicator
         current={currentStep}
         total={totalSteps}
@@ -48,7 +48,7 @@ const StepLayout: React.FC<StepLayoutProps> = ({
         onStepClick={onStepClick}
       />
 
-      <div className="max-w-5xl mx-auto px-4 py-6 lg:px-3 lg:py-2">
+      <div className='mx-auto max-w-5xl px-4 py-6 lg:px-3 lg:py-2'>
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
@@ -58,43 +58,43 @@ const StepLayout: React.FC<StepLayoutProps> = ({
           tabIndex={-1}
         >
           {/* Step Header */}
-          <div className="text-center mb-6 lg:mb-8">
-            <div className="inline-flex items-center justify-center w-14 h-14 lg:w-16 lg:h-16 bg-primary/10 rounded-full mb-4">
+          <div className='mb-6 text-center lg:mb-8'>
+            <div className='mb-4 inline-flex h-14 w-14 items-center justify-center rounded-full bg-primary/10 lg:h-16 lg:w-16'>
               {icon}
             </div>
-            <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-foreground mb-2">
+            <h1 className='mb-2 text-2xl font-bold text-foreground sm:text-3xl lg:text-4xl'>
               {title}
             </h1>
-            <p className="text-sm sm:text-base text-muted-foreground max-w-2xl mx-auto">
+            <p className='mx-auto max-w-2xl text-sm text-muted-foreground sm:text-base'>
               {description}
             </p>
           </div>
 
           {/* Step Content */}
-          <div className="mb-6 lg:mb-8">{children}</div>
+          <div className='mb-6 lg:mb-8'>{children}</div>
         </motion.div>
       </div>
 
       {/* Step Navigation - Sticky on mobile with safe area padding */}
       {!hideNavigation && (
-        <div className="fixed bottom-0 left-0 right-0 p-4 pb-20 sm:pb-6 bg-background/95 backdrop-blur-sm border-t border-border z-50 lg:relative lg:border-0 lg:bg-transparent lg:backdrop-blur-none lg:p-0 lg:z-auto safe-area-inset-bottom">
-          <div className="flex justify-between items-center max-w-4xl mx-auto gap-3">
+        <div className='safe-area-inset-bottom fixed bottom-0 left-0 right-0 z-50 border-t border-border bg-background/95 p-4 pb-20 backdrop-blur-sm sm:pb-6 lg:relative lg:z-auto lg:border-0 lg:bg-transparent lg:p-0 lg:backdrop-blur-none'>
+          <div className='mx-auto flex max-w-4xl items-center justify-between gap-3'>
             <Button
-              variant="outline"
+              variant='outline'
               onClick={onBack}
               disabled={currentStep === 0}
-              icon={<ArrowLeft className="w-4 h-4" />}
-              className="h-11 sm:h-10 flex-shrink-0"
+              icon={<ArrowLeft className='h-4 w-4' />}
+              className='h-11 flex-shrink-0 sm:h-10'
             >
               Back
             </Button>
 
-            <div className="flex gap-2 sm:gap-3">
+            <div className='flex gap-2 sm:gap-3'>
               {showSkip && (
                 <Button
-                  variant="ghost"
+                  variant='ghost'
                   onClick={onSkip}
-                  className="h-11 sm:h-10"
+                  className='h-11 sm:h-10'
                 >
                   Skip
                 </Button>
@@ -103,8 +103,8 @@ const StepLayout: React.FC<StepLayoutProps> = ({
                 onClick={onNext}
                 disabled={!canProceed || isLoading}
                 loading={isLoading}
-                icon={<ArrowRight className="w-4 h-4" />}
-                className="h-11 sm:h-10 min-w-[100px] sm:min-w-[120px]"
+                icon={<ArrowRight className='h-4 w-4' />}
+                className='h-11 min-w-[100px] sm:h-10 sm:min-w-[120px]'
               >
                 {currentStep === totalSteps - 1 ? 'Preview' : 'Next'}
               </Button>

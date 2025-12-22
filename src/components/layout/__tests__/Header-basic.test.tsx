@@ -17,7 +17,7 @@ describe('Header Component - Basic Test', () => {
         </RecoilRoot>
       </MemoryRouter>
     );
-    
+
     expect(screen.getByText('Jomobit')).toBeInTheDocument();
   });
 });

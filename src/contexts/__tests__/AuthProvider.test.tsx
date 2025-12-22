@@ -11,14 +11,15 @@ const mockUseAuth0 = useAuth0 as vi.MockedFunction<typeof useAuth0>;
 // Test component that uses our auth hook
 const TestComponent = () => {
   const { user, isAuthenticated, isLoading } = useAuth();
-  
-  if (isLoading) return <div data-testid="loading">Loading...</div>;
-  if (!isAuthenticated) return <div data-testid="not-authenticated">Not authenticated</div>;
-  
+
+  if (isLoading) return <div data-testid='loading'>Loading...</div>;
+  if (!isAuthenticated)
+    return <div data-testid='not-authenticated'>Not authenticated</div>;
+
   return (
-    <div data-testid="authenticated">
-      <span data-testid="user-name">{user?.name}</span>
-      <span data-testid="user-role">{user?.role}</span>
+    <div data-testid='authenticated'>
+      <span data-testid='user-name'>{user?.name}</span>
+      <span data-testid='user-role'>{user?.role}</span>
     </div>
   );
 };
@@ -129,11 +130,11 @@ describe('AuthProvider', () => {
   it('throws error when useAuth is used outside AuthProvider', () => {
     // Suppress console.error for this test
     const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
-    
+
     expect(() => {
       render(<TestComponent />);
     }).toThrow('useAuth must be used within an AuthProvider');
-    
+
     consoleSpy.mockRestore();
   });
 });

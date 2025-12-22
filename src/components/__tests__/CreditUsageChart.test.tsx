@@ -31,13 +31,13 @@ describe('CreditUsageChart', () => {
 
     expect(screen.getByText('75')).toBeInTheDocument();
     expect(screen.getByText('Credits Used')).toBeInTheDocument();
-    
+
     expect(screen.getByText('25')).toBeInTheDocument();
     expect(screen.getByText('Credits Remaining')).toBeInTheDocument();
-    
+
     expect(screen.getByText('30')).toBeInTheDocument();
     expect(screen.getByText('Generations')).toBeInTheDocument();
-    
+
     expect(screen.getByText('2.5')).toBeInTheDocument();
     expect(screen.getByText('Avg Credits/Gen')).toBeInTheDocument();
   });
@@ -54,7 +54,7 @@ describe('CreditUsageChart', () => {
     render(<CreditUsageChart analytics={mockAnalytics} />);
 
     expect(screen.getByText('Daily Usage')).toBeInTheDocument();
-    
+
     // Check if daily usage values are displayed
     expect(screen.getByText('10')).toBeInTheDocument(); // First day usage
     expect(screen.getByText('15')).toBeInTheDocument(); // Second day usage
@@ -68,7 +68,7 @@ describe('CreditUsageChart', () => {
     expect(screen.getByText('Business')).toBeInTheDocument();
     expect(screen.getByText('Festival')).toBeInTheDocument();
     expect(screen.getByText('Social')).toBeInTheDocument();
-    
+
     expect(screen.getByText('15 generations')).toBeInTheDocument();
     expect(screen.getByText('10 generations')).toBeInTheDocument();
     expect(screen.getByText('5 generations')).toBeInTheDocument();
@@ -78,10 +78,24 @@ describe('CreditUsageChart', () => {
     render(<CreditUsageChart analytics={mockAnalytics} />);
 
     expect(screen.getByText('💡 Usage Tips')).toBeInTheDocument();
-    expect(screen.getByText('Simple templates use fewer credits than complex ones')).toBeInTheDocument();
-    expect(screen.getByText('Batch generate multiple posters to maximize your credits')).toBeInTheDocument();
-    expect(screen.getByText('Preview templates before generating to avoid wasted credits')).toBeInTheDocument();
-    expect(screen.getByText('Unused credits roll over to the next month on paid plans')).toBeInTheDocument();
+    expect(
+      screen.getByText('Simple templates use fewer credits than complex ones')
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        'Batch generate multiple posters to maximize your credits'
+      )
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        'Preview templates before generating to avoid wasted credits'
+      )
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        'Unused credits roll over to the next month on paid plans'
+      )
+    ).toBeInTheDocument();
   });
 
   it('should handle empty daily usage data', () => {
@@ -92,7 +106,9 @@ describe('CreditUsageChart', () => {
 
     render(<CreditUsageChart analytics={emptyAnalytics} />);
 
-    expect(screen.getByText('No usage data available for the selected period')).toBeInTheDocument();
+    expect(
+      screen.getByText('No usage data available for the selected period')
+    ).toBeInTheDocument();
   });
 
   it('should handle empty category data', () => {
@@ -112,7 +128,7 @@ describe('CreditUsageChart', () => {
     // Business category: 15/30 = 50%
     // Festival category: 10/30 = 33.33%
     // Social category: 5/30 = 16.67%
-    
+
     // The progress bars should reflect these percentages
     const progressBars = screen.getAllByRole('progressbar', { hidden: true });
     expect(progressBars.length).toBeGreaterThan(0);
@@ -151,7 +167,7 @@ describe('CreditUsageChart', () => {
     // Check if weekday abbreviations are shown (last 7 days)
     const dailyUsageSection = screen.getByText('Daily Usage').closest('div');
     expect(dailyUsageSection).toBeInTheDocument();
-    
+
     // Should show the last 7 days of data
     expect(screen.getAllByText(/^\d+$/).length).toBeGreaterThan(7); // Numbers for usage amounts
   });
@@ -176,7 +192,7 @@ describe('CreditUsageChart', () => {
     // The highest usage day (20 credits) should have the tallest bar
     const chartContainer = screen.getByText('Daily Usage').closest('div');
     expect(chartContainer).toBeInTheDocument();
-    
+
     // Check that chart elements are rendered
     const chartBars = chartContainer?.querySelectorAll('[style*="height"]');
     expect(chartBars?.length).toBeGreaterThan(0);

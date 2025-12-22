@@ -13,7 +13,9 @@ jest.mock('../../services', () => ({
   },
 }));
 
-const mockSubscriptionService = subscriptionService as jest.Mocked<typeof subscriptionService>;
+const mockSubscriptionService = subscriptionService as jest.Mocked<
+  typeof subscriptionService
+>;
 
 // Mock window.confirm
 global.confirm = jest.fn();
@@ -55,7 +57,9 @@ describe('PaymentMethods', () => {
   });
 
   it('should render payment methods successfully', async () => {
-    mockSubscriptionService.getPaymentMethods.mockResolvedValue(mockPaymentMethods);
+    mockSubscriptionService.getPaymentMethods.mockResolvedValue(
+      mockPaymentMethods
+    );
 
     render(<PaymentMethods />);
 
@@ -77,7 +81,9 @@ describe('PaymentMethods', () => {
   });
 
   it('should display default payment method badge', async () => {
-    mockSubscriptionService.getPaymentMethods.mockResolvedValue(mockPaymentMethods);
+    mockSubscriptionService.getPaymentMethods.mockResolvedValue(
+      mockPaymentMethods
+    );
 
     render(<PaymentMethods />);
 
@@ -91,7 +97,9 @@ describe('PaymentMethods', () => {
   });
 
   it('should display card expiry information', async () => {
-    mockSubscriptionService.getPaymentMethods.mockResolvedValue(mockPaymentMethods);
+    mockSubscriptionService.getPaymentMethods.mockResolvedValue(
+      mockPaymentMethods
+    );
 
     render(<PaymentMethods />);
 
@@ -102,7 +110,9 @@ describe('PaymentMethods', () => {
   });
 
   it('should display creation dates', async () => {
-    mockSubscriptionService.getPaymentMethods.mockResolvedValue(mockPaymentMethods);
+    mockSubscriptionService.getPaymentMethods.mockResolvedValue(
+      mockPaymentMethods
+    );
 
     render(<PaymentMethods />);
 
@@ -134,7 +144,9 @@ describe('PaymentMethods', () => {
     fireEvent.click(setDefaultButtons[0]);
 
     await waitFor(() => {
-      expect(mockSubscriptionService.setDefaultPaymentMethod).toHaveBeenCalledWith('pm-2');
+      expect(
+        mockSubscriptionService.setDefaultPaymentMethod
+      ).toHaveBeenCalledWith('pm-2');
     });
 
     expect(mockSubscriptionService.getPaymentMethods).toHaveBeenCalledTimes(2);
@@ -161,7 +173,9 @@ describe('PaymentMethods', () => {
     );
 
     await waitFor(() => {
-      expect(mockSubscriptionService.removePaymentMethod).toHaveBeenCalledWith('pm-2');
+      expect(mockSubscriptionService.removePaymentMethod).toHaveBeenCalledWith(
+        'pm-2'
+      );
     });
 
     expect(mockSubscriptionService.getPaymentMethods).toHaveBeenCalledTimes(2);
@@ -169,7 +183,9 @@ describe('PaymentMethods', () => {
 
   it('should not remove payment method if user cancels confirmation', async () => {
     (global.confirm as jest.Mock).mockReturnValue(false);
-    mockSubscriptionService.getPaymentMethods.mockResolvedValue(mockPaymentMethods);
+    mockSubscriptionService.getPaymentMethods.mockResolvedValue(
+      mockPaymentMethods
+    );
 
     render(<PaymentMethods />);
 
@@ -185,7 +201,9 @@ describe('PaymentMethods', () => {
   });
 
   it('should disable remove button for default payment method', async () => {
-    mockSubscriptionService.getPaymentMethods.mockResolvedValue(mockPaymentMethods);
+    mockSubscriptionService.getPaymentMethods.mockResolvedValue(
+      mockPaymentMethods
+    );
 
     render(<PaymentMethods />);
 
@@ -197,14 +215,18 @@ describe('PaymentMethods', () => {
     // The default payment method should not have a "Set Default" button
     // and its "Remove" button should be disabled
     const defaultCard = screen.getByText('VISA •••• 4242').closest('div');
-    const removeButton = defaultCard?.querySelector('button:contains("Remove")');
-    
+    const removeButton = defaultCard?.querySelector(
+      'button:contains("Remove")'
+    );
+
     // Check that default payment method doesn't show "Set Default" button
     expect(screen.queryByText('Set Default')).not.toBeInTheDocument();
   });
 
   it('should show loading state during actions', async () => {
-    mockSubscriptionService.getPaymentMethods.mockResolvedValue(mockPaymentMethods);
+    mockSubscriptionService.getPaymentMethods.mockResolvedValue(
+      mockPaymentMethods
+    );
     mockSubscriptionService.setDefaultPaymentMethod.mockImplementation(
       () => new Promise(resolve => setTimeout(resolve, 1000))
     );
@@ -232,7 +254,11 @@ describe('PaymentMethods', () => {
       expect(screen.getByText('No payment methods')).toBeInTheDocument();
     });
 
-    expect(screen.getByText('Add a payment method to manage your subscription and make payments.')).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        'Add a payment method to manage your subscription and make payments.'
+      )
+    ).toBeInTheDocument();
     expect(screen.getByText('Add Payment Method')).toBeInTheDocument();
   });
 
@@ -244,7 +270,9 @@ describe('PaymentMethods', () => {
     render(<PaymentMethods />);
 
     await waitFor(() => {
-      expect(screen.getByText('Failed to load payment methods')).toBeInTheDocument();
+      expect(
+        screen.getByText('Failed to load payment methods')
+      ).toBeInTheDocument();
     });
 
     expect(screen.getByText('Try Again')).toBeInTheDocument();
@@ -272,7 +300,9 @@ describe('PaymentMethods', () => {
   });
 
   it('should handle set default error', async () => {
-    mockSubscriptionService.getPaymentMethods.mockResolvedValue(mockPaymentMethods);
+    mockSubscriptionService.getPaymentMethods.mockResolvedValue(
+      mockPaymentMethods
+    );
     mockSubscriptionService.setDefaultPaymentMethod.mockRejectedValue(
       new Error('Failed to set default payment method')
     );
@@ -287,12 +317,16 @@ describe('PaymentMethods', () => {
     fireEvent.click(setDefaultButton);
 
     await waitFor(() => {
-      expect(screen.getByText('Failed to set default payment method')).toBeInTheDocument();
+      expect(
+        screen.getByText('Failed to set default payment method')
+      ).toBeInTheDocument();
     });
   });
 
   it('should handle remove error', async () => {
-    mockSubscriptionService.getPaymentMethods.mockResolvedValue(mockPaymentMethods);
+    mockSubscriptionService.getPaymentMethods.mockResolvedValue(
+      mockPaymentMethods
+    );
     mockSubscriptionService.removePaymentMethod.mockRejectedValue(
       new Error('Failed to remove payment method')
     );
@@ -307,7 +341,9 @@ describe('PaymentMethods', () => {
     fireEvent.click(removeButton);
 
     await waitFor(() => {
-      expect(screen.getByText('Failed to remove payment method')).toBeInTheDocument();
+      expect(
+        screen.getByText('Failed to remove payment method')
+      ).toBeInTheDocument();
     });
   });
 
@@ -357,7 +393,9 @@ describe('PaymentMethods', () => {
   });
 
   it('should show add new payment method button', async () => {
-    mockSubscriptionService.getPaymentMethods.mockResolvedValue(mockPaymentMethods);
+    mockSubscriptionService.getPaymentMethods.mockResolvedValue(
+      mockPaymentMethods
+    );
 
     render(<PaymentMethods />);
 
@@ -367,13 +405,21 @@ describe('PaymentMethods', () => {
   });
 
   it('should display security notice', async () => {
-    mockSubscriptionService.getPaymentMethods.mockResolvedValue(mockPaymentMethods);
+    mockSubscriptionService.getPaymentMethods.mockResolvedValue(
+      mockPaymentMethods
+    );
 
     render(<PaymentMethods />);
 
     await waitFor(() => {
-      expect(screen.getByText('Your payment information is securely processed by Razorpay.')).toBeInTheDocument();
-      expect(screen.getByText('We never store your complete card details.')).toBeInTheDocument();
+      expect(
+        screen.getByText(
+          'Your payment information is securely processed by Razorpay.'
+        )
+      ).toBeInTheDocument();
+      expect(
+        screen.getByText('We never store your complete card details.')
+      ).toBeInTheDocument();
     });
   });
 });

@@ -1,13 +1,13 @@
 /**
  * useScrollAnimation Hook
- * 
+ *
  * Custom hook for triggering animations when elements scroll into view.
  * Uses Intersection Observer API for performance-optimized scroll detection.
- * 
+ *
  * @example
  * ```tsx
  * const { ref, isVisible } = useScrollAnimation();
- * 
+ *
  * return (
  *   <div
  *     ref={ref}
@@ -29,13 +29,13 @@ export interface UseScrollAnimationOptions {
    * @default 0.2 (20% of element visible)
    */
   threshold?: number;
-  
+
   /**
    * Root margin for intersection observer
    * @default '0px'
    */
   rootMargin?: string;
-  
+
   /**
    * Whether to trigger animation only once
    * @default true
@@ -48,7 +48,7 @@ export interface UseScrollAnimationReturn {
    * Ref to attach to the element you want to animate
    */
   ref: React.RefObject<HTMLDivElement>;
-  
+
   /**
    * Whether the element is currently visible
    */
@@ -61,11 +61,7 @@ export interface UseScrollAnimationReturn {
 export const useScrollAnimation = (
   options: UseScrollAnimationOptions = {}
 ): UseScrollAnimationReturn => {
-  const {
-    threshold = 0.2,
-    rootMargin = '0px',
-    triggerOnce = true,
-  } = options;
+  const { threshold = 0.2, rootMargin = '0px', triggerOnce = true } = options;
 
   const [isVisible, setIsVisible] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
@@ -78,7 +74,7 @@ export const useScrollAnimation = (
       ([entry]) => {
         if (entry.isIntersecting) {
           setIsVisible(true);
-          
+
           // If triggerOnce is true, disconnect after first trigger
           if (triggerOnce) {
             observer.disconnect();
@@ -106,11 +102,11 @@ export const useScrollAnimation = (
 
 /**
  * Hook for staggered animations on multiple elements
- * 
+ *
  * @example
  * ```tsx
  * const { ref, getItemProps } = useStaggeredAnimation({ itemCount: 3 });
- * 
+ *
  * return (
  *   <div ref={ref}>
  *     {items.map((item, index) => (
@@ -126,12 +122,13 @@ export const useScrollAnimation = (
  * );
  * ```
  */
-export interface UseStaggeredAnimationOptions extends UseScrollAnimationOptions {
+export interface UseStaggeredAnimationOptions
+  extends UseScrollAnimationOptions {
   /**
    * Number of items to stagger
    */
   itemCount: number;
-  
+
   /**
    * Delay between each item animation (in ms)
    * @default 100
@@ -144,12 +141,12 @@ export interface UseStaggeredAnimationReturn {
    * Ref to attach to the container element
    */
   ref: React.RefObject<HTMLDivElement>;
-  
+
   /**
    * Whether the container is visible
    */
   isVisible: boolean;
-  
+
   /**
    * Get props for individual items with staggered animation
    */
@@ -167,7 +164,7 @@ export const useStaggeredAnimation = (
 
   const getItemProps = (index: number) => {
     const delay = index * staggerDelay;
-    
+
     return {
       style: {
         transitionDelay: isVisible ? `${delay}ms` : '0ms',

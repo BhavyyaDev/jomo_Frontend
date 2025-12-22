@@ -34,30 +34,31 @@ const Step4_Description: React.FC<Step4_DescriptionProps> = ({
   const isApproachingLimit = charCount > 900;
 
   return (
-    <div className="space-y-4 max-w-2xl mx-auto">
+    <div className='mx-auto max-w-2xl space-y-4'>
       <Textarea
-        label="Business Description"
+        label='Business Description'
         value={value}
         onChange={handleChange}
-        placeholder="Describe your business, products, and services..."
+        placeholder='Describe your business, products, and services...'
         error={validationError}
         rows={6}
         maxLength={1000}
         fullWidth
-        aria-required="true"
+        aria-required='true'
       />
 
-      <div className="flex justify-between items-start text-sm gap-4">
-        <p className="text-muted-foreground flex-1">
-          Tell us about your business, what you offer, and what makes you unique.
+      <div className='flex items-start justify-between gap-4 text-sm'>
+        <p className='flex-1 text-muted-foreground'>
+          Tell us about your business, what you offer, and what makes you
+          unique.
         </p>
         <p
           className={cn(
-            'font-medium flex-shrink-0',
+            'flex-shrink-0 font-medium',
             isApproachingLimit && 'text-destructive',
             !isApproachingLimit && 'text-muted-foreground'
           )}
-          aria-live="polite"
+          aria-live='polite'
           aria-label={`Character count: ${charCount} of 1000`}
         >
           {charCount} / 1000

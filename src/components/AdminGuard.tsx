@@ -8,22 +8,22 @@ interface AdminGuardProps {
   fallbackPath?: string;
 }
 
-export const AdminGuard: React.FC<AdminGuardProps> = ({ 
-  component: Component, 
-  fallbackPath = '/dashboard' 
+export const AdminGuard: React.FC<AdminGuardProps> = ({
+  component: Component,
+  fallbackPath = '/dashboard',
 }) => {
   const { user, isLoading, isAuthenticated } = useAuth();
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-gray-50">
+      <div className='min-h-screen bg-gray-50'>
         <PageLoader />
       </div>
     );
   }
 
   if (!isAuthenticated) {
-    return <Navigate to="/login" replace />;
+    return <Navigate to='/login' replace />;
   }
 
   if (user?.role !== 'admin') {
@@ -38,9 +38,9 @@ interface RequireAdminProps {
   fallback?: React.ReactNode;
 }
 
-export const RequireAdmin: React.FC<RequireAdminProps> = ({ 
-  children, 
-  fallback = null 
+export const RequireAdmin: React.FC<RequireAdminProps> = ({
+  children,
+  fallback = null,
 }) => {
   const { user, isLoading } = useAuth();
 

@@ -37,7 +37,7 @@ export const TemplateSelector: React.FC<TemplateSelectorProps> = ({
         search: searchQuery || undefined,
         category: selectedCategory || undefined,
         sortBy: 'popularity',
-        sortOrder: 'desc'
+        sortOrder: 'desc',
       };
 
       const response = await templateService.getTemplates(filters, 1, 20);
@@ -56,36 +56,36 @@ export const TemplateSelector: React.FC<TemplateSelectorProps> = ({
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center py-12">
-        <Spinner size="lg" />
-        <span className="ml-3 text-muted-foreground">Loading templates...</span>
+      <div className='flex items-center justify-center py-12'>
+        <Spinner size='lg' />
+        <span className='ml-3 text-muted-foreground'>Loading templates...</span>
       </div>
     );
   }
 
   if (error) {
     return (
-      <div className="text-center py-12">
-        <div className="mb-4">
+      <div className='py-12 text-center'>
+        <div className='mb-4'>
           <svg
-            className="mx-auto h-12 w-12 text-destructive"
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke="currentColor"
+            className='mx-auto h-12 w-12 text-destructive'
+            fill='none'
+            viewBox='0 0 24 24'
+            stroke='currentColor'
           >
             <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
+              strokeLinecap='round'
+              strokeLinejoin='round'
               strokeWidth={2}
-              d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.732 16.5c-.77.833.192 2.5 1.732 2.5z"
+              d='M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.732 16.5c-.77.833.192 2.5 1.732 2.5z'
             />
           </svg>
         </div>
-        <h3 className="text-lg font-medium text-foreground mb-2">
+        <h3 className='mb-2 text-lg font-medium text-foreground'>
           Failed to Load Templates
         </h3>
-        <p className="text-muted-foreground mb-4">{error}</p>
-        <Button onClick={loadTemplates} variant="outline">
+        <p className='mb-4 text-muted-foreground'>{error}</p>
+        <Button onClick={loadTemplates} variant='outline'>
           Try Again
         </Button>
       </div>
@@ -93,33 +93,34 @@ export const TemplateSelector: React.FC<TemplateSelectorProps> = ({
   }
 
   return (
-    <div className="space-y-4">
-      <div className="mb-6">
-        <h3 className="text-lg font-medium text-foreground mb-2">
+    <div className='space-y-4'>
+      <div className='mb-6'>
+        <h3 className='mb-2 text-lg font-medium text-foreground'>
           Choose Template
         </h3>
-        <p className="text-muted-foreground">
-          Select a template design for your poster. The template will be customized with your business profile.
+        <p className='text-muted-foreground'>
+          Select a template design for your poster. The template will be
+          customized with your business profile.
         </p>
       </div>
 
       {/* Search and Filters */}
-      <div className="space-y-4">
+      <div className='space-y-4'>
         <Input
-          type="text"
-          placeholder="Search templates..."
+          type='text'
+          placeholder='Search templates...'
           value={searchQuery}
-          onChange={(e) => setSearchQuery(e.target.value)}
-          className="w-full"
+          onChange={e => setSearchQuery(e.target.value)}
+          className='w-full'
         />
 
         {/* Category Filters */}
-        <div className="flex flex-wrap gap-2">
-          {categories.map((category) => (
+        <div className='flex flex-wrap gap-2'>
+          {categories.map(category => (
             <Button
               key={category}
               variant={selectedCategory === category ? 'primary' : 'outline'}
-              size="sm"
+              size='sm'
               onClick={() => handleCategoryFilter(category)}
             >
               {category}
@@ -130,65 +131,65 @@ export const TemplateSelector: React.FC<TemplateSelectorProps> = ({
 
       {/* Templates Grid */}
       {templates.length === 0 ? (
-        <div className="text-center py-12">
-          <div className="mb-4">
+        <div className='py-12 text-center'>
+          <div className='mb-4'>
             <svg
-              className="mx-auto h-12 w-12 text-muted-foreground"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
+              className='mx-auto h-12 w-12 text-muted-foreground'
+              fill='none'
+              viewBox='0 0 24 24'
+              stroke='currentColor'
             >
               <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
+                strokeLinecap='round'
+                strokeLinejoin='round'
                 strokeWidth={2}
-                d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"
+                d='M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z'
               />
             </svg>
           </div>
-          <h3 className="text-lg font-medium text-foreground mb-2">
+          <h3 className='mb-2 text-lg font-medium text-foreground'>
             No Templates Found
           </h3>
-          <p className="text-muted-foreground">
+          <p className='text-muted-foreground'>
             Try adjusting your search or filter criteria.
           </p>
         </div>
       ) : (
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 max-h-96 overflow-y-auto">
-          {templates.map((template) => (
+        <div className='grid max-h-96 grid-cols-2 gap-4 overflow-y-auto md:grid-cols-3 lg:grid-cols-4'>
+          {templates.map(template => (
             <Card
               key={template.id}
               className={`cursor-pointer transition-all hover:shadow-md ${
                 selectedTemplateId === template.id
-                  ? 'ring-2 ring-accent-medium border-accent-medium'
+                  ? 'ring-accent-medium border-accent-medium ring-2'
                   : 'hover:border-accent-light'
               }`}
               onClick={() => onSelect(template.id)}
             >
-              <div className="relative">
+              <div className='relative'>
                 {/* Template Image */}
-                <div className="aspect-square overflow-hidden rounded-t-lg">
+                <div className='aspect-square overflow-hidden rounded-t-lg'>
                   <img
                     src={template.thumbnail}
                     alt={template.name}
-                    className="w-full h-full object-cover"
-                    loading="lazy"
+                    className='h-full w-full object-cover'
+                    loading='lazy'
                   />
                 </div>
 
                 {/* Selection Indicator */}
                 {selectedTemplateId === template.id && (
-                  <div className="absolute top-2 right-2">
-                    <div className="w-6 h-6 bg-accent-medium rounded-full flex items-center justify-center">
+                  <div className='absolute right-2 top-2'>
+                    <div className='bg-accent-medium flex h-6 w-6 items-center justify-center rounded-full'>
                       <svg
-                        className="w-4 h-4 text-white"
-                        fill="currentColor"
-                        viewBox="0 0 20 20"
+                        className='h-4 w-4 text-white'
+                        fill='currentColor'
+                        viewBox='0 0 20 20'
                       >
                         <path
-                          fillRule="evenodd"
-                          d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
-                          clipRule="evenodd"
+                          fillRule='evenodd'
+                          d='M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z'
+                          clipRule='evenodd'
                         />
                       </svg>
                     </div>
@@ -196,14 +197,14 @@ export const TemplateSelector: React.FC<TemplateSelectorProps> = ({
                 )}
 
                 {/* Complexity Badge */}
-                <div className="absolute top-2 left-2">
+                <div className='absolute left-2 top-2'>
                   <span
-                    className={`inline-flex items-center px-2 py-1 rounded-md text-xs font-medium ${
+                    className={`inline-flex items-center rounded-md px-2 py-1 text-xs font-medium ${
                       template.complexity === 'simple'
                         ? 'bg-green-100 text-green-800'
                         : template.complexity === 'medium'
-                        ? 'bg-yellow-100 text-yellow-800'
-                        : 'bg-red-100 text-red-800'
+                          ? 'bg-yellow-100 text-yellow-800'
+                          : 'bg-red-100 text-red-800'
                     }`}
                   >
                     {template.complexity}
@@ -212,45 +213,45 @@ export const TemplateSelector: React.FC<TemplateSelectorProps> = ({
               </div>
 
               {/* Template Info */}
-              <div className="p-3">
-                <h4 className="text-sm font-medium text-foreground truncate">
+              <div className='p-3'>
+                <h4 className='truncate text-sm font-medium text-foreground'>
                   {template.name}
                 </h4>
-                <p className="text-xs text-muted-foreground mt-1 line-clamp-2">
+                <p className='mt-1 line-clamp-2 text-xs text-muted-foreground'>
                   {template.description}
                 </p>
-                
+
                 {/* Tags */}
-                <div className="flex flex-wrap gap-1 mt-2">
+                <div className='mt-2 flex flex-wrap gap-1'>
                   {template.tags.slice(0, 2).map((tag, index) => (
                     <span
                       key={index}
-                      className="inline-flex items-center px-1.5 py-0.5 rounded text-xs bg-muted text-muted-foreground"
+                      className='inline-flex items-center rounded bg-muted px-1.5 py-0.5 text-xs text-muted-foreground'
                     >
                       {tag}
                     </span>
                   ))}
                   {template.tags.length > 2 && (
-                    <span className="inline-flex items-center px-1.5 py-0.5 rounded text-xs bg-muted text-muted-foreground">
+                    <span className='inline-flex items-center rounded bg-muted px-1.5 py-0.5 text-xs text-muted-foreground'>
                       +{template.tags.length - 2}
                     </span>
                   )}
                 </div>
 
                 {/* Aspect Ratio */}
-                <div className="flex items-center justify-between mt-2">
-                  <span className="text-xs text-muted-foreground">
+                <div className='mt-2 flex items-center justify-between'>
+                  <span className='text-xs text-muted-foreground'>
                     {template.aspectRatio}
                   </span>
-                  <div className="flex items-center">
+                  <div className='flex items-center'>
                     <svg
-                      className="w-3 h-3 text-yellow-500 mr-1"
-                      fill="currentColor"
-                      viewBox="0 0 20 20"
+                      className='mr-1 h-3 w-3 text-yellow-500'
+                      fill='currentColor'
+                      viewBox='0 0 20 20'
                     >
-                      <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+                      <path d='M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z' />
                     </svg>
-                    <span className="text-xs text-muted-foreground">
+                    <span className='text-xs text-muted-foreground'>
                       {template.popularity}
                     </span>
                   </div>

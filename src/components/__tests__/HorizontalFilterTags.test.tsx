@@ -13,28 +13,29 @@ Object.defineProperty(HTMLElement.prototype, 'scrollTo', {
 
 // Mock scrollWidth and clientWidth for testing scroll shadows
 Object.defineProperty(HTMLElement.prototype, 'scrollWidth', {
-  get: function() { return 1000; },
+  get: function () {
+    return 1000;
+  },
   configurable: true,
 });
 
 Object.defineProperty(HTMLElement.prototype, 'clientWidth', {
-  get: function() { return 500; },
+  get: function () {
+    return 500;
+  },
   configurable: true,
 });
 
 describe('HorizontalFilterTags', () => {
   const mockOnTagToggle = vi.fn();
-  
+
   beforeEach(() => {
     mockOnTagToggle.mockClear();
   });
 
   it('renders all filter categories', () => {
     render(
-      <HorizontalFilterTags
-        selectedTags={[]}
-        onTagToggle={mockOnTagToggle}
-      />
+      <HorizontalFilterTags selectedTags={[]} onTagToggle={mockOnTagToggle} />
     );
 
     // Check that all categories are rendered
@@ -45,29 +46,25 @@ describe('HorizontalFilterTags', () => {
 
   it('renders category icons', () => {
     render(
-      <HorizontalFilterTags
-        selectedTags={[]}
-        onTagToggle={mockOnTagToggle}
-      />
+      <HorizontalFilterTags selectedTags={[]} onTagToggle={mockOnTagToggle} />
     );
 
     // Check for emoji icons (they should be present as text content)
-    const festivalsSection = screen.getByText('Indian Festivals').closest('div');
+    const festivalsSection = screen
+      .getByText('Indian Festivals')
+      .closest('div');
     expect(festivalsSection).toHaveTextContent('🎉');
-    
+
     const businessSection = screen.getByText('Business Types').closest('div');
     expect(businessSection).toHaveTextContent('🏢');
-    
+
     const colorsSection = screen.getByText('Colors').closest('div');
     expect(colorsSection).toHaveTextContent('🎨');
   });
 
   it('renders all tags for each category', () => {
     render(
-      <HorizontalFilterTags
-        selectedTags={[]}
-        onTagToggle={mockOnTagToggle}
-      />
+      <HorizontalFilterTags selectedTags={[]} onTagToggle={mockOnTagToggle} />
     );
 
     // Check some festival tags
@@ -88,7 +85,7 @@ describe('HorizontalFilterTags', () => {
 
   it('shows selected tags with different styling', () => {
     const selectedTags = ['diwali', 'restaurant', 'red'];
-    
+
     render(
       <HorizontalFilterTags
         selectedTags={selectedTags}
@@ -113,10 +110,7 @@ describe('HorizontalFilterTags', () => {
 
   it('calls onTagToggle when a tag is clicked', () => {
     render(
-      <HorizontalFilterTags
-        selectedTags={[]}
-        onTagToggle={mockOnTagToggle}
-      />
+      <HorizontalFilterTags selectedTags={[]} onTagToggle={mockOnTagToggle} />
     );
 
     const diwaliTag = screen.getByText('Diwali');
@@ -127,15 +121,14 @@ describe('HorizontalFilterTags', () => {
 
   it('shows color indicators for color tags', () => {
     render(
-      <HorizontalFilterTags
-        selectedTags={[]}
-        onTagToggle={mockOnTagToggle}
-      />
+      <HorizontalFilterTags selectedTags={[]} onTagToggle={mockOnTagToggle} />
     );
 
     const redTag = screen.getByText('Red');
-    const colorIndicator = redTag.querySelector('span[style*="background-color"]');
-    
+    const colorIndicator = redTag.querySelector(
+      'span[style*="background-color"]'
+    );
+
     expect(colorIndicator).toBeInTheDocument();
     expect(colorIndicator).toHaveStyle('background-color: #FF0000');
   });
@@ -149,8 +142,10 @@ describe('HorizontalFilterTags', () => {
     );
 
     const diwaliTag = screen.getByText('Diwali');
-    const selectionIndicator = diwaliTag.parentElement?.querySelector('.absolute.-top-1.-right-1');
-    
+    const selectionIndicator = diwaliTag.parentElement?.querySelector(
+      '.absolute.-top-1.-right-1'
+    );
+
     expect(selectionIndicator).toBeInTheDocument();
     expect(selectionIndicator).toHaveClass('bg-teal-400', 'rounded-full');
   });
@@ -187,7 +182,7 @@ describe('HorizontalFilterTags', () => {
       <HorizontalFilterTags
         selectedTags={[]}
         onTagToggle={mockOnTagToggle}
-        className="custom-class"
+        className='custom-class'
       />
     );
 
@@ -196,43 +191,38 @@ describe('HorizontalFilterTags', () => {
 
   it('has proper accessibility attributes', () => {
     render(
-      <HorizontalFilterTags
-        selectedTags={[]}
-        onTagToggle={mockOnTagToggle}
-      />
+      <HorizontalFilterTags selectedTags={[]} onTagToggle={mockOnTagToggle} />
     );
 
     const diwaliTag = screen.getByText('Diwali');
-    
+
     expect(diwaliTag).toHaveAttribute('type', 'button');
-    expect(diwaliTag).toHaveClass('focus:outline-none', 'focus:ring-2', 'focus:ring-teal-500');
+    expect(diwaliTag).toHaveClass(
+      'focus:outline-none',
+      'focus:ring-2',
+      'focus:ring-teal-500'
+    );
   });
 
   it('handles touch interactions properly', () => {
     render(
-      <HorizontalFilterTags
-        selectedTags={[]}
-        onTagToggle={mockOnTagToggle}
-      />
+      <HorizontalFilterTags selectedTags={[]} onTagToggle={mockOnTagToggle} />
     );
 
     const diwaliTag = screen.getByText('Diwali');
-    
+
     // Check that the button has the proper touch styles
     expect(diwaliTag).toHaveAttribute('style');
     const style = diwaliTag.getAttribute('style');
     expect(style).toContain('-webkit-tap-highlight-color: transparent');
-    
+
     // Check that it's a button element for proper touch handling
     expect(diwaliTag.tagName).toBe('BUTTON');
   });
 
   it('shows scroll shadows when content overflows', async () => {
     const { container } = render(
-      <HorizontalFilterTags
-        selectedTags={[]}
-        onTagToggle={mockOnTagToggle}
-      />
+      <HorizontalFilterTags selectedTags={[]} onTagToggle={mockOnTagToggle} />
     );
 
     // Wait for useEffect to run

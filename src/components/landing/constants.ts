@@ -1,6 +1,6 @@
 /**
  * Static content data for Landing Page components
- * 
+ *
  * This file contains all the static content used across the landing page,
  * making it easy to update copy and maintain consistency.
  */
@@ -187,8 +187,7 @@ export const FEATURES: Feature[] = [
   {
     icon: Users,
     title: 'Multiple Brand Profiles',
-    description:
-      'Manage multiple businesses or brands from a single account.',
+    description: 'Manage multiple businesses or brands from a single account.',
     benefit: 'Perfect for agencies and multi-brand businesses',
   },
   {
@@ -207,7 +206,8 @@ export const FEATURES: Feature[] = [
   },
 ];
 
-export const FEATURES_SECTION_HEADING = 'Everything You Need to Shine on Social Media';
+export const FEATURES_SECTION_HEADING =
+  'Everything You Need to Shine on Social Media';
 export const FEATURES_SECTION_SUBHEADING =
   'Powerful features designed to make festival marketing effortless';
 
@@ -244,7 +244,7 @@ export const TESTIMONIALS: Testimonial[] = [
   },
   {
     quote:
-      'As a small business owner, I can\'t afford a designer. JOMO gives me professional results at a fraction of the cost.',
+      "As a small business owner, I can't afford a designer. JOMO gives me professional results at a fraction of the cost.",
     author: 'Rajesh Kumar',
     role: 'Owner',
     company: 'Kumar Electronics',
@@ -344,7 +344,8 @@ export const PRICING_PLANS = [
 ];
 
 export const PRICING_SECTION_HEADING = 'Simple, Transparent Pricing';
-export const PRICING_SECTION_SUBHEADING = 'Choose the perfect plan for your business needs';
+export const PRICING_SECTION_SUBHEADING =
+  'Choose the perfect plan for your business needs';
 
 // ============================================================================
 // FAQ Section Content
@@ -477,73 +478,85 @@ export const TEMPLATE_PREVIEWS = [
     id: 'christmas-1',
     name: 'Christmas Celebration',
     category: 'Christmas',
-    thumbnail: 'https://dalovinium-templates-bucket.s3.us-east-2.amazonaws.com/fe153a5c-af7b-5df3-af52-553e0045fda7.png',
+    thumbnail:
+      'https://dalovinium-templates-bucket.s3.us-east-2.amazonaws.com/fe153a5c-af7b-5df3-af52-553e0045fda7.png',
   },
   {
     id: 'newyear-1',
     name: 'New Year Sparkle',
     category: 'New Year',
-    thumbnail: 'https://dalovinium-templates-bucket.s3.us-east-2.amazonaws.com/f4a8485f-35cd-50ff-8057-98c62375a916.png',
+    thumbnail:
+      'https://dalovinium-templates-bucket.s3.us-east-2.amazonaws.com/f4a8485f-35cd-50ff-8057-98c62375a916.png',
   },
   {
     id: 'holi-1',
     name: 'Holi Colors',
     category: 'Holi',
-    thumbnail: 'https://dalovinium-templates-bucket.s3.amazonaws.com/fa2339a5-c58f-5ff2-bf3c-d007b59de14f.png',
+    thumbnail:
+      'https://dalovinium-templates-bucket.s3.amazonaws.com/fa2339a5-c58f-5ff2-bf3c-d007b59de14f.png',
   },
   {
     id: 'eid-1',
     name: 'Eid Mubarak',
     category: 'Eid',
-    thumbnail: 'https://dalovinium-templates-bucket.s3.amazonaws.com/3dff79f8-d906-5fc4-8223-c0afdfb3efe9.png',
+    thumbnail:
+      'https://dalovinium-templates-bucket.s3.amazonaws.com/3dff79f8-d906-5fc4-8223-c0afdfb3efe9.png',
   },
   {
     id: 'independence-1',
     name: 'Independence Day',
     category: 'Independence Day',
-    thumbnail: 'https://dalovinium-templates-bucket.s3.us-east-2.amazonaws.com/43cdf4f6-60dd-5172-926c-fc4a1f3b4563.png',
+    thumbnail:
+      'https://dalovinium-templates-bucket.s3.us-east-2.amazonaws.com/43cdf4f6-60dd-5172-926c-fc4a1f3b4563.png',
   },
   {
     id: 'rakhi-1',
     name: 'Raksha Bandhan',
     category: 'Raksha Bandhan',
-    thumbnail: 'https://dalovinium-templates-bucket.s3.amazonaws.com/48969fe6-f545-50be-b88c-79b8075b599e.png',
+    thumbnail:
+      'https://dalovinium-templates-bucket.s3.amazonaws.com/48969fe6-f545-50be-b88c-79b8075b599e.png',
   },
   {
     id: 'dussehra-1',
     name: 'Dussehra Victory',
     category: 'Dussehra',
-    thumbnail: 'https://dalovinium-templates-bucket.s3.amazonaws.com/fa2339a5-c58f-5ff2-bf3c-d007b59de14f.png',
+    thumbnail:
+      'https://dalovinium-templates-bucket.s3.amazonaws.com/fa2339a5-c58f-5ff2-bf3c-d007b59de14f.png',
   },
   {
     id: 'diwali-1',
     name: 'Diwali Festival of Lights',
     category: 'Diwali',
-    thumbnail: 'https://dalovinium-templates-bucket.s3.us-east-2.amazonaws.com/f4a8485f-35cd-50ff-8057-98c62375a916.png',
+    thumbnail:
+      'https://dalovinium-templates-bucket.s3.us-east-2.amazonaws.com/f4a8485f-35cd-50ff-8057-98c62375a916.png',
   },
   {
     id: 'womens-day-1',
-    name: 'Women\'s Day Celebration',
-    category: 'Women\'s Day',
-    thumbnail: 'https://dalovinium-templates-bucket.s3.amazonaws.com/48969fe6-f545-50be-b88c-79b8075b599e.png',
+    name: "Women's Day Celebration",
+    category: "Women's Day",
+    thumbnail:
+      'https://dalovinium-templates-bucket.s3.amazonaws.com/48969fe6-f545-50be-b88c-79b8075b599e.png',
   },
   {
     id: 'chhath-1',
     name: 'Chhath Puja',
     category: 'Chhath Puja',
-    thumbnail: 'https://dalovinium-templates-bucket.s3.amazonaws.com/3dff79f8-d906-5fc4-8223-c0afdfb3efe9.png',
+    thumbnail:
+      'https://dalovinium-templates-bucket.s3.amazonaws.com/3dff79f8-d906-5fc4-8223-c0afdfb3efe9.png',
   },
   {
     id: 'janmashtami-1',
     name: 'Janmashtami',
     category: 'Janmashtami',
-    thumbnail: 'https://dalovinium-templates-bucket.s3.us-east-2.amazonaws.com/43cdf4f6-60dd-5172-926c-fc4a1f3b4563.png',
+    thumbnail:
+      'https://dalovinium-templates-bucket.s3.us-east-2.amazonaws.com/43cdf4f6-60dd-5172-926c-fc4a1f3b4563.png',
   },
   {
     id: 'christmas-2',
     name: 'Christmas Joy',
     category: 'Christmas',
-    thumbnail: 'https://dalovinium-templates-bucket.s3.amazonaws.com/fa2339a5-c58f-5ff2-bf3c-d007b59de14f.png',
+    thumbnail:
+      'https://dalovinium-templates-bucket.s3.amazonaws.com/fa2339a5-c58f-5ff2-bf3c-d007b59de14f.png',
   },
 ];
 

@@ -21,14 +21,25 @@ export const typographySchema = z.object({
 });
 
 export const businessProfileSchema = z.object({
-  name: z.string().min(1, 'Business name is required').max(100, 'Business name must be less than 100 characters'),
-  tagline: z.string().min(1, 'Tagline is required').max(200, 'Tagline must be less than 200 characters'),
-  description: z.string().min(1, 'Description is required').max(1000, 'Description must be less than 1000 characters'),
+  name: z
+    .string()
+    .min(1, 'Business name is required')
+    .max(100, 'Business name must be less than 100 characters'),
+  tagline: z
+    .string()
+    .min(1, 'Tagline is required')
+    .max(200, 'Tagline must be less than 200 characters'),
+  description: z
+    .string()
+    .min(1, 'Description is required')
+    .max(1000, 'Description must be less than 1000 characters'),
   logo: z.string().optional(),
   colorPalette: colorPaletteSchema,
   typography: typographySchema,
   address: addressSchema.optional(),
-  products: z.array(z.string()).min(1, 'At least one product/service is required'),
+  products: z
+    .array(z.string())
+    .min(1, 'At least one product/service is required'),
 });
 
 // Form data types

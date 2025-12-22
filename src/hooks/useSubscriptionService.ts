@@ -41,8 +41,14 @@ export interface UseSubscriptionServiceReturn {
     planId: string,
     options?: { customerNotify?: boolean; notes?: Record<string, any> }
   ) => Promise<CreateSubscriptionResponse>;
-  verifyPayment: (paymentData: PaymentVerificationData) => Promise<VerificationResponse>;
-  upgradeSubscription: (newPlanId: string, immediate: boolean, reason?: string) => Promise<UpgradeResponse>;
+  verifyPayment: (
+    paymentData: PaymentVerificationData
+  ) => Promise<VerificationResponse>;
+  upgradeSubscription: (
+    newPlanId: string,
+    immediate: boolean,
+    reason?: string
+  ) => Promise<UpgradeResponse>;
   cancelSubscription: (reason?: string) => Promise<CancelResponse>;
   openRazorpayCheckout: (
     subscriptionData: SubscriptionData,
@@ -70,7 +76,10 @@ export function useSubscriptionService(): UseSubscriptionServiceReturn {
       onNavigate: (path: string) => {
         navigate(path);
       },
-      onNotify: (message: string, type: 'error' | 'warning' | 'info' | 'success') => {
+      onNotify: (
+        message: string,
+        type: 'error' | 'warning' | 'info' | 'success'
+      ) => {
         // Use default notify for now (console logging)
         // This can be replaced with a proper toast notification library
         defaultNotify(message, type);
@@ -79,11 +88,16 @@ export function useSubscriptionService(): UseSubscriptionServiceReturn {
   }, [navigate]);
 
   // Get available subscription plans (requires auth)
-  const getAvailablePlans = useCallback(async (): Promise<SubscriptionPlan[]> => {
+  const getAvailablePlans = useCallback(async (): Promise<
+    SubscriptionPlan[]
+  > => {
     try {
       const url = `${import.meta.env.VITE_API_BASE_URL}/api/plans`;
 
-      const response = await callApi<{ success: boolean; plans: SubscriptionPlan[] }>(url, {
+      const response = await callApi<{
+        success: boolean;
+        plans: SubscriptionPlan[];
+      }>(url, {
         method: 'GET',
       });
 
@@ -96,28 +110,29 @@ export function useSubscriptionService(): UseSubscriptionServiceReturn {
   }, [callApi]);
 
   // Get current user's subscription (requires auth)
-  const getCurrentSubscription = useCallback(async (): Promise<CurrentSubscriptionResponse | null> => {
-    try {
-      // Use callApi to get the token automatically
-      const url = `${import.meta.env.VITE_API_BASE_URL}/api/subscriptions/current`;
-
+  const getCurrentSubscription =
+    useCallback(async (): Promise<CurrentSubscriptionResponse | null> => {
       try {
-        const response = await callApi<CurrentSubscriptionResponse>(url, {
-          method: 'GET',
-        });
-        return response;
-      } catch (error: any) {
-        // Handle 404 as no subscription
-        if (error.message?.includes('404')) {
-          return null;
+        // Use callApi to get the token automatically
+        const url = `${import.meta.env.VITE_API_BASE_URL}/api/subscriptions/current`;
+
+        try {
+          const response = await callApi<CurrentSubscriptionResponse>(url, {
+            method: 'GET',
+          });
+          return response;
+        } catch (error: any) {
+          // Handle 404 as no subscription
+          if (error.message?.includes('404')) {
+            return null;
+          }
+          throw error;
         }
+      } catch (error) {
+        console.error('Failed to fetch current subscription:', error);
         throw error;
       }
-    } catch (error) {
-      console.error('Failed to fetch current subscription:', error);
-      throw error;
-    }
-  }, [callApi]);
+    }, [callApi]);
 
   // Create a new subscription (requires auth)
   const createSubscription = useCallback(
@@ -152,7 +167,9 @@ export function useSubscriptionService(): UseSubscriptionServiceReturn {
 
   // Verify payment after Razorpay checkout (requires auth)
   const verifyPayment = useCallback(
-    async (paymentData: PaymentVerificationData): Promise<VerificationResponse> => {
+    async (
+      paymentData: PaymentVerificationData
+    ): Promise<VerificationResponse> => {
       try {
         const url = `${import.meta.env.VITE_API_BASE_URL}/api/subscriptions/verify`;
 
@@ -176,7 +193,11 @@ export function useSubscriptionService(): UseSubscriptionServiceReturn {
 
   // Upgrade or downgrade subscription (requires auth)
   const upgradeSubscription = useCallback(
-    async (newPlanId: string, immediate: boolean, reason?: string): Promise<UpgradeResponse> => {
+    async (
+      newPlanId: string,
+      immediate: boolean,
+      reason?: string
+    ): Promise<UpgradeResponse> => {
       try {
         const url = `${import.meta.env.VITE_API_BASE_URL}/api/subscriptions/upgrade`;
 
@@ -250,9 +271,15 @@ export function useSubscriptionService(): UseSubscriptionServiceReturn {
       }
 
       const razorpayKeyId = import.meta.env.VITE_RAZORPAY_KEY_ID;
-      
-      if (!razorpayKeyId || razorpayKeyId === 'rzp_test_xxxxxxxxxx' || !razorpayKeyId.startsWith('rzp_')) {
-        const error = new Error('Razorpay Key ID not configured properly. Please add a valid Razorpay key to your .env file.');
+
+      if (
+        !razorpayKeyId ||
+        razorpayKeyId === 'rzp_test_xxxxxxxxxx' ||
+        !razorpayKeyId.startsWith('rzp_')
+      ) {
+        const error = new Error(
+          'Razorpay Key ID not configured properly. Please add a valid Razorpay key to your .env file.'
+        );
         console.error(error);
         onFailure?.(error);
         return;

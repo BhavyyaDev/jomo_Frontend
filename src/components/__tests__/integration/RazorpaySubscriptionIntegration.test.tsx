@@ -6,14 +6,14 @@ import { BrowserRouter } from 'react-router-dom';
 import { SubscriptionPlans } from '../../SubscriptionPlans';
 import { PlanChangeModal } from '../../PlanChangeModal';
 import { CancelSubscriptionModal } from '../../CancelSubscriptionModal';
-import type { 
-  CurrentSubscriptionResponse, 
+import type {
+  CurrentSubscriptionResponse,
   SubscriptionPlan,
   CreateSubscriptionResponse,
   VerificationResponse,
   UpgradeResponse,
   CancelResponse,
-  RazorpayPaymentResponse
+  RazorpayPaymentResponse,
 } from '../../../types/subscription';
 
 // Mock modules
@@ -85,7 +85,12 @@ const mockPlans: SubscriptionPlan[] = [
     interval: 'month',
     creditsPerMonth: 500,
     maxProfiles: 20,
-    features: ['All templates', 'Dedicated support', 'API access', 'White label'],
+    features: [
+      'All templates',
+      'Dedicated support',
+      'API access',
+      'White label',
+    ],
     description: 'For enterprises',
     razorpayPlanId: 'rzp_plan_max',
   },
@@ -182,7 +187,8 @@ const mockVerificationResponse: VerificationResponse = {
 
 // Mock Razorpay
 let mockRazorpayInstance: any;
-let mockRazorpayHandler: ((response: RazorpayPaymentResponse) => void) | null = null;
+let mockRazorpayHandler: ((response: RazorpayPaymentResponse) => void) | null =
+  null;
 let mockRazorpayFailureHandler: ((error: any) => void) | null = null;
 let mockRazorpayDismissHandler: (() => void) | null = null;
 
@@ -203,7 +209,7 @@ const createMockRazorpay = () => {
     }
     return mockRazorpayInstance;
   });
-  
+
   // Add Razorpay script to document to simulate loaded state
   const script = document.createElement('script');
   script.id = 'razorpay-checkout-js';
@@ -215,9 +221,7 @@ const createMockRazorpay = () => {
 const renderWithProviders = (component: React.ReactElement) => {
   return render(
     <BrowserRouter>
-      <RecoilRoot>
-        {component}
-      </RecoilRoot>
+      <RecoilRoot>{component}</RecoilRoot>
     </BrowserRouter>
   );
 };
@@ -251,7 +255,7 @@ describe('Razorpay Subscription Integration Tests', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     createMockRazorpay();
-    
+
     // Mock environment variables
     vi.stubGlobal('import.meta', {
       env: {
@@ -259,7 +263,7 @@ describe('Razorpay Subscription Integration Tests', () => {
         VITE_RAZORPAY_KEY_ID: 'rzp_test_123',
       },
     });
-    
+
     // Mock callApi function
     mockCallApi = vi.fn();
   });
@@ -269,7 +273,7 @@ describe('Razorpay Subscription Integration Tests', () => {
     mockRazorpayHandler = null;
     mockRazorpayFailureHandler = null;
     mockRazorpayDismissHandler = null;
-    
+
     // Clean up Razorpay script
     const script = document.getElementById('razorpay-checkout-js');
     if (script) {
@@ -291,14 +295,16 @@ describe('Razorpay Subscription Integration Tests', () => {
 
       renderWithProviders(
         <SubscriptionPlans
-          currentPlan="free"
+          currentPlan='free'
           plans={mockPlans}
           onPlanSelected={onPlanSelected}
         />
       );
 
       // Step 1: User selects a plan
-      const proPlanButton = screen.getByRole('button', { name: /subscribe to pro plan/i });
+      const proPlanButton = screen.getByRole('button', {
+        name: /subscribe to pro plan/i,
+      });
       await user.click(proPlanButton);
 
       // Step 2: Verify subscription creation API call
@@ -332,9 +338,12 @@ describe('Razorpay Subscription Integration Tests', () => {
       });
 
       // Step 6: Verify success callback
-      await waitFor(() => {
-        expect(onPlanSelected).toHaveBeenCalled();
-      }, { timeout: 3000 });
+      await waitFor(
+        () => {
+          expect(onPlanSelected).toHaveBeenCalled();
+        },
+        { timeout: 3000 }
+      );
     });
 
     it('should handle payment verification failure', async () => {
@@ -347,13 +356,15 @@ describe('Razorpay Subscription Integration Tests', () => {
 
       renderWithProviders(
         <SubscriptionPlans
-          currentPlan="free"
+          currentPlan='free'
           plans={mockPlans}
           onPlanSelected={vi.fn()}
         />
       );
 
-      const proPlanButton = screen.getByRole('button', { name: /subscribe to pro plan/i });
+      const proPlanButton = screen.getByRole('button', {
+        name: /subscribe to pro plan/i,
+      });
       await user.click(proPlanButton);
 
       await waitFor(() => {
@@ -375,13 +386,15 @@ describe('Razorpay Subscription Integration Tests', () => {
 
       renderWithProviders(
         <SubscriptionPlans
-          currentPlan="free"
+          currentPlan='free'
           plans={mockPlans}
           onPlanSelected={vi.fn()}
         />
       );
 
-      const proPlanButton = screen.getByRole('button', { name: /subscribe to pro plan/i });
+      const proPlanButton = screen.getByRole('button', {
+        name: /subscribe to pro plan/i,
+      });
       await user.click(proPlanButton);
 
       await waitFor(() => {
@@ -411,13 +424,15 @@ describe('Razorpay Subscription Integration Tests', () => {
 
       renderWithProviders(
         <SubscriptionPlans
-          currentPlan="free"
+          currentPlan='free'
           plans={mockPlans}
           onPlanSelected={vi.fn()}
         />
       );
 
-      const proPlanButton = screen.getByRole('button', { name: /subscribe to pro plan/i });
+      const proPlanButton = screen.getByRole('button', {
+        name: /subscribe to pro plan/i,
+      });
       await user.click(proPlanButton);
 
       await waitFor(() => {
@@ -456,20 +471,24 @@ describe('Razorpay Subscription Integration Tests', () => {
           targetPlan={mockPlans[2]}
           isOpen={true}
           onClose={vi.fn()}
-          onConfirm={async (immediate) => mockUpgradeResponse}
+          onConfirm={async immediate => mockUpgradeResponse}
           onSuccess={onSuccess}
         />
       );
 
       // Check for immediate upgrade option
-      const immediateCheckbox = screen.getByLabelText(/apply upgrade immediately/i);
+      const immediateCheckbox = screen.getByLabelText(
+        /apply upgrade immediately/i
+      );
       expect(immediateCheckbox).toBeInTheDocument();
 
       // Select immediate upgrade
       await user.click(immediateCheckbox);
 
       // Confirm upgrade
-      const confirmButton = screen.getByRole('button', { name: /confirm upgrade/i });
+      const confirmButton = screen.getByRole('button', {
+        name: /confirm upgrade/i,
+      });
       await user.click(confirmButton);
 
       // Verify success callback
@@ -506,13 +525,15 @@ describe('Razorpay Subscription Integration Tests', () => {
           targetPlan={mockPlans[2]}
           isOpen={true}
           onClose={vi.fn()}
-          onConfirm={async (immediate) => mockUpgradeResponse}
+          onConfirm={async immediate => mockUpgradeResponse}
           onSuccess={onSuccess}
         />
       );
 
       // Don't check immediate upgrade checkbox (default is scheduled)
-      const confirmButton = screen.getByRole('button', { name: /confirm upgrade/i });
+      const confirmButton = screen.getByRole('button', {
+        name: /confirm upgrade/i,
+      });
       await user.click(confirmButton);
 
       // Verify success callback
@@ -551,16 +572,20 @@ describe('Razorpay Subscription Integration Tests', () => {
           targetPlan={mockPlans[0]}
           isOpen={true}
           onClose={vi.fn()}
-          onConfirm={async (immediate) => mockDowngradeResponse}
+          onConfirm={async immediate => mockDowngradeResponse}
           onSuccess={onSuccess}
         />
       );
 
       // Should show downgrade notice
-      expect(screen.getByText(/at the end of your current billing period/i)).toBeInTheDocument();
+      expect(
+        screen.getByText(/at the end of your current billing period/i)
+      ).toBeInTheDocument();
 
       // Confirm downgrade
-      const confirmButton = screen.getByRole('button', { name: /confirm downgrade/i });
+      const confirmButton = screen.getByRole('button', {
+        name: /confirm downgrade/i,
+      });
       await user.click(confirmButton);
 
       // Verify success callback
@@ -601,7 +626,9 @@ describe('Razorpay Subscription Integration Tests', () => {
       expect(periodEndOption).toBeChecked();
 
       // Confirm cancellation
-      const confirmButton = screen.getByRole('button', { name: /confirm period end cancellation/i });
+      const confirmButton = screen.getByRole('button', {
+        name: /confirm period end cancellation/i,
+      });
       await user.click(confirmButton);
 
       // Verify success callback
@@ -645,7 +672,9 @@ describe('Razorpay Subscription Integration Tests', () => {
       await user.type(reasonTextarea, 'No longer needed');
 
       // Confirm cancellation
-      const confirmButton = screen.getByRole('button', { name: /confirm immediate cancellation/i });
+      const confirmButton = screen.getByRole('button', {
+        name: /confirm immediate cancellation/i,
+      });
       await user.click(confirmButton);
 
       // Verify success callback
@@ -664,13 +693,15 @@ describe('Razorpay Subscription Integration Tests', () => {
 
       renderWithProviders(
         <SubscriptionPlans
-          currentPlan="free"
+          currentPlan='free'
           plans={mockPlans}
           onPlanSelected={vi.fn()}
         />
       );
 
-      const proPlanButton = screen.getByRole('button', { name: /subscribe to pro plan/i });
+      const proPlanButton = screen.getByRole('button', {
+        name: /subscribe to pro plan/i,
+      });
       await user.click(proPlanButton);
 
       // Should show error message
@@ -683,17 +714,21 @@ describe('Razorpay Subscription Integration Tests', () => {
       const user = userEvent.setup();
 
       // Mock 409 conflict error (already has subscription)
-      mockCallApi.mockRejectedValueOnce(new Error('You already have an active subscription'));
+      mockCallApi.mockRejectedValueOnce(
+        new Error('You already have an active subscription')
+      );
 
       renderWithProviders(
         <SubscriptionPlans
-          currentPlan="free"
+          currentPlan='free'
           plans={mockPlans}
           onPlanSelected={vi.fn()}
         />
       );
 
-      const proPlanButton = screen.getByRole('button', { name: /subscribe to pro plan/i });
+      const proPlanButton = screen.getByRole('button', {
+        name: /subscribe to pro plan/i,
+      });
       await user.click(proPlanButton);
 
       // Should show error message
@@ -714,7 +749,7 @@ describe('Razorpay Subscription Integration Tests', () => {
 
       renderWithProviders(
         <SubscriptionPlans
-          currentPlan="free"
+          currentPlan='free'
           plans={mockPlans}
           onPlanSelected={vi.fn()}
         />
@@ -737,7 +772,7 @@ describe('Razorpay Subscription Integration Tests', () => {
 
       renderWithProviders(
         <SubscriptionPlans
-          currentPlan="free"
+          currentPlan='free'
           plans={mockPlans}
           onPlanSelected={vi.fn()}
         />
@@ -745,11 +780,15 @@ describe('Razorpay Subscription Integration Tests', () => {
 
       // Wait for Razorpay to load
       await waitFor(() => {
-        expect(screen.queryByText(/loading payment system/i)).not.toBeInTheDocument();
+        expect(
+          screen.queryByText(/loading payment system/i)
+        ).not.toBeInTheDocument();
       });
 
       // Buttons should be enabled
-      const subscribeButtons = screen.getAllByRole('button', { name: /subscribe to/i });
+      const subscribeButtons = screen.getAllByRole('button', {
+        name: /subscribe to/i,
+      });
       subscribeButtons.forEach(button => {
         expect(button).not.toBeDisabled();
       });

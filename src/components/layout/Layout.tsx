@@ -3,10 +3,9 @@ import { Sidebar } from './Sidebar';
 import { MobileBottomNav } from './MobileBottomNav';
 import { useAuth0 } from '@auth0/auth0-react';
 import { getCachedToken } from '../../services/tokenService';
-import { creditBalanceState, authState, userProfileDataState } from '../../state/atoms';
+import { creditBalanceState, authState } from '../../state/atoms';
 import { useRecoilState } from 'recoil';
-import { useApiService } from '../../services/apiService'; 
-
+import { useApiService } from '../../services/apiService';
 
 interface UserProfile {
   user: {
@@ -47,21 +46,22 @@ interface ProfileResponse {
   profile: UserProfile;
 }
 
-
 interface LayoutProps {
   children: React.ReactNode;
   showBreadcrumbs?: boolean;
   noPadding?: boolean;
 }
 
-export const Layout: React.FC<LayoutProps> = ({ children, showBreadcrumbs = true, noPadding = false }) => {
-  
+export const Layout: React.FC<LayoutProps> = ({
+  children,
+  showBreadcrumbs = true,
+  noPadding = false,
+}) => {
   const { isAuthenticated, getAccessTokenSilently } = useAuth0();
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [auth, setAuth] = useRecoilState(authState);
   const [, setCreditBalance] = useRecoilState(creditBalanceState);
-  const [, setUserProfileData] = useRecoilState(userProfileDataState);
   const { callApi } = useApiService(); // Use your custom API service
 
   // Close sidebar on window resize to desktop
@@ -89,8 +89,6 @@ export const Layout: React.FC<LayoutProps> = ({ children, showBreadcrumbs = true
     };
   }, [isSidebarOpen]);
 
-
-
   const closeSidebar = () => {
     setIsSidebarOpen(false);
   };
@@ -111,9 +109,9 @@ export const Layout: React.FC<LayoutProps> = ({ children, showBreadcrumbs = true
 
         console.log('Using token for API call:', token);
 
-        const data: ProfileResponse = await callApi<ProfileResponse>(`${import.meta.env.VITE_API_BASE_URL}/api/auth/profile`);
-        
-        
+        const data: ProfileResponse = await callApi<ProfileResponse>(
+          `${import.meta.env.VITE_API_BASE_URL}/api/auth/profile`
+        );
 
         // if (!response.ok) {
         //   throw new Error(`API error: ${response.statusText}`);
@@ -142,19 +140,22 @@ export const Layout: React.FC<LayoutProps> = ({ children, showBreadcrumbs = true
             isLoading: false,
             error: null,
           });
-  
+
           // Update credit balance atom
-          console.log('[LAYOUT] Setting creditBalance:', credits.availableCredits);
+          console.log(
+            '[LAYOUT] Setting creditBalance:',
+            credits.availableCredits
+          );
           setCreditBalance(credits.availableCredits);
 
           // Store full profile data in Recoil (includes brands, plan, credits)
-          console.log('[LAYOUT] Setting userProfileData:', data.profile);
-          console.log('[LAYOUT] Credits in profile:', data.profile.credits);
-          console.log('[LAYOUT] Available credits:', data.profile.credits.availableCredits);
-          setUserProfileData(data.profile);
+          // console.log('[LAYOUT] Setting userProfileData:', data.profile);
+          // console.log('[LAYOUT] Credits in profile:', data.profile.credits);
+          // console.log('[LAYOUT] Available credits:', data.profile.credits.availableCredits);
+          // setUserProfileData(data.profile);
 
-          console.log('[LAYOUT] Profile data fetched and stored in Recoil');
-          console.log('[LAYOUT] Updated Recoil auth and credits', user, credits);
+          // console.log('[LAYOUT] Profile data fetched and stored in Recoil');
+          // console.log('[LAYOUT] Updated Recoil auth and credits', user, credits);
         } else {
           console.warn('Failed to fetch profile data', data);
         }
@@ -167,37 +168,45 @@ export const Layout: React.FC<LayoutProps> = ({ children, showBreadcrumbs = true
   }, [isAuthenticated, getAccessTokenSilently]);
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-background via-background to-muted/20">
+    <div className='min-h-screen bg-gradient-to-br from-dark from-0% via-background via-75% to-muted/50 to-100% md:via-55%'>
       {/* Enhanced gradient decorative elements */}
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute -top-40 -right-40 w-80 h-80 bg-gradient-to-bl from-primary/10 to-primary/5 rounded-full blur-3xl"></div>
-        <div className="absolute -bottom-40 -left-40 w-80 h-80 bg-gradient-to-tr from-primary/5 to-primary/10 rounded-full blur-3xl"></div>
-        <div className="absolute top-1/3 right-1/4 w-64 h-64 bg-gradient-to-br from-primary/8 to-primary/3 rounded-full blur-3xl animate-pulse" style={{ animationDuration: '4s' }}></div>
-        <div className="absolute bottom-1/3 left-1/4 w-48 h-48 bg-gradient-to-tl from-primary/6 to-primary/8 rounded-full blur-2xl animate-pulse" style={{ animationDelay: '2s', animationDuration: '6s' }}></div>
+      <div className='pointer-events-none absolute inset-0 overflow-hidden'>
+        <div className='absolute -right-40 -top-40 h-80 w-80 rounded-full bg-gradient-to-bl from-primary/10 to-primary/5 blur-3xl'></div>
+        <div className='absolute -bottom-40 -left-40 h-80 w-80 rounded-full bg-gradient-to-tr from-primary/5 to-primary/10 blur-3xl'></div>
+        <div
+          className='from-primary/8 to-primary/3 absolute right-1/4 top-1/3 h-64 w-64 animate-pulse rounded-full bg-gradient-to-br blur-3xl'
+          style={{ animationDuration: '4s' }}
+        ></div>
+        <div
+          className='from-primary/6 to-primary/8 absolute bottom-1/3 left-1/4 h-48 w-48 animate-pulse rounded-full bg-gradient-to-tl blur-2xl'
+          style={{ animationDelay: '2s', animationDuration: '6s' }}
+        ></div>
       </div>
 
-      <div className="relative z-10 flex h-screen">
+      <div className='relative z-10 flex h-screen'>
         {/* Sidebar */}
-        <Sidebar isOpen={isSidebarOpen} onClose={closeSidebar} profile={profile} />
+        <Sidebar
+          isOpen={isSidebarOpen}
+          onClose={closeSidebar}
+          profile={profile}
+        />
 
         {/* Main content area */}
-        <div className="flex-1 flex flex-col min-w-0">
+        <div className='flex min-w-0 flex-1 flex-col'>
           {/* Header */}
           {/* <Header onMenuToggle={toggleSidebar} isSidebarOpen={isSidebarOpen} profile={profile} /> */}
 
           {/* Breadcrumbs */}
           {showBreadcrumbs && (
-            <div className="px-4 py-2 lg:px-6">
-              {/* <Breadcrumbs /> */}
-            </div>
+            <div className='px-4 py-2 lg:px-6'>{/* <Breadcrumbs /> */}</div>
           )}
 
           {/* Main content */}
-          <main className="flex-1 overflow-auto">
+          <main className='flex-1 overflow-auto'>
             {noPadding ? (
               children
             ) : (
-              <div className="px-4 py-6 lg:px-8 max-w-[1600px] mx-auto">
+              <div className='mx-auto max-w-[1600px] px-4 py-6 lg:px-8'>
                 {children}
               </div>
             )}

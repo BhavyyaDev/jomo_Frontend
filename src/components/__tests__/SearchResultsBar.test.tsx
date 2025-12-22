@@ -46,10 +46,10 @@ describe('SearchResultsBar', () => {
   it('calls onSortChange when sort option is changed', () => {
     const onSortChange = vi.fn();
     render(<SearchResultsBar {...defaultProps} onSortChange={onSortChange} />);
-    
+
     const select = screen.getByRole('combobox');
     fireEvent.change(select, { target: { value: 'name-asc' } });
-    
+
     expect(onSortChange).toHaveBeenCalledWith('name', 'asc');
   });
 
@@ -67,45 +67,59 @@ describe('SearchResultsBar', () => {
   it('renders all sort options', () => {
     render(<SearchResultsBar {...defaultProps} />);
     const select = screen.getByRole('combobox');
-    
+
     const options = Array.from(select.querySelectorAll('option'));
     const optionTexts = options.map(option => option.textContent);
-    
+
     expect(optionTexts).toEqual([
       'Most Popular',
       'Least Popular',
       'Newest First',
       'Oldest First',
       'Name A-Z',
-      'Name Z-A'
+      'Name Z-A',
     ]);
   });
 
   it('shows ascending sort icon for asc order', () => {
-    render(<SearchResultsBar {...defaultProps} sortOrder="asc" />);
+    render(<SearchResultsBar {...defaultProps} sortOrder='asc' />);
     // Check that the ascending sort icon is rendered (contains specific path)
-    const sortIcon = screen.getByRole('combobox').parentElement?.querySelector('svg path[d*="M3 4h13M3 8h9m-9 4h6m4 0l4-4m0 0l4 4m-4-4v12"]');
+    const sortIcon = screen
+      .getByRole('combobox')
+      .parentElement?.querySelector(
+        'svg path[d*="M3 4h13M3 8h9m-9 4h6m4 0l4-4m0 0l4 4m-4-4v12"]'
+      );
     expect(sortIcon).toBeInTheDocument();
   });
 
   it('shows descending sort icon for desc order', () => {
-    render(<SearchResultsBar {...defaultProps} sortOrder="desc" />);
+    render(<SearchResultsBar {...defaultProps} sortOrder='desc' />);
     // Check that the descending sort icon is rendered (contains specific path)
-    const sortIcon = screen.getByRole('combobox').parentElement?.querySelector('svg path[d*="M3 4h13M3 8h9m-9 4h9m5-4v12m0 0l-4-4m4 4l4-4"]');
+    const sortIcon = screen
+      .getByRole('combobox')
+      .parentElement?.querySelector(
+        'svg path[d*="M3 4h13M3 8h9m-9 4h9m5-4v12m0 0l-4-4m4 4l4-4"]'
+      );
     expect(sortIcon).toBeInTheDocument();
   });
 
   it('has responsive classes for mobile and desktop', () => {
     const { container } = render(<SearchResultsBar {...defaultProps} />);
     const mainContainer = container.firstChild as HTMLElement;
-    
-    expect(mainContainer).toHaveClass('flex', 'flex-col', 'sm:flex-row', 'sm:items-center', 'sm:justify-between');
+
+    expect(mainContainer).toHaveClass(
+      'flex',
+      'flex-col',
+      'sm:flex-row',
+      'sm:items-center',
+      'sm:justify-between'
+    );
   });
 
   it('has proper accessibility attributes', () => {
     render(<SearchResultsBar {...defaultProps} />);
     const select = screen.getByRole('combobox');
-    
+
     expect(select).toBeInTheDocument();
     expect(select).not.toHaveAttribute('aria-invalid');
   });

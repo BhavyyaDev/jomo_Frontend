@@ -1,6 +1,7 @@
 import React, { forwardRef } from 'react';
 
-export interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
+export interface InputProps
+  extends React.InputHTMLAttributes<HTMLInputElement> {
   label?: string;
   error?: string;
   helperText?: string;
@@ -58,14 +59,14 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
         {label && (
           <label
             htmlFor={inputId}
-            className="block text-sm font-medium text-foreground mb-2"
+            className='mb-2 block text-sm font-medium text-foreground'
           >
             {label}
           </label>
         )}
-        <div className="relative">
+        <div className='relative'>
           {leftIcon && (
-            <div className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground">
+            <div className='absolute left-3 top-1/2 -translate-y-1/2 transform text-muted-foreground'>
               {leftIcon}
             </div>
           )}
@@ -75,12 +76,16 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
             className={inputClasses}
             aria-invalid={hasError}
             aria-describedby={
-              error ? `${inputId}-error` : helperText ? `${inputId}-helper` : undefined
+              error
+                ? `${inputId}-error`
+                : helperText
+                  ? `${inputId}-helper`
+                  : undefined
             }
             {...props}
           />
           {rightIcon && (
-            <div className="absolute right-3 top-1/2 transform -translate-y-1/2 text-muted-foreground">
+            <div className='absolute right-3 top-1/2 -translate-y-1/2 transform text-muted-foreground'>
               {rightIcon}
             </div>
           )}
@@ -88,8 +93,8 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
         {error && (
           <p
             id={`${inputId}-error`}
-            className="mt-1 text-sm text-destructive"
-            role="alert"
+            className='mt-1 text-sm text-destructive'
+            role='alert'
           >
             {error}
           </p>
@@ -97,7 +102,7 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
         {helperText && !error && (
           <p
             id={`${inputId}-helper`}
-            className="mt-1 text-sm text-muted-foreground"
+            className='mt-1 text-sm text-muted-foreground'
           >
             {helperText}
           </p>

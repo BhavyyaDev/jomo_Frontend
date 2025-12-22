@@ -30,7 +30,13 @@ interface GalleryJobModalProps {
   onJobUpdate?: (job: GenerationJob) => void;
 }
 
-type ModalPhase = 'queued' | 'processing' | 'baseImagesReady' | 'enhancing' | 'completed' | 'failed';
+type ModalPhase =
+  | 'queued'
+  | 'processing'
+  | 'baseImagesReady'
+  | 'enhancing'
+  | 'completed'
+  | 'failed';
 
 export const GalleryJobModal: React.FC<GalleryJobModalProps> = ({
   job: initialJob,
@@ -39,20 +45,23 @@ export const GalleryJobModal: React.FC<GalleryJobModalProps> = ({
   onJobUpdate,
 }) => {
   // State
-  const [currentJob, setCurrentJob] = useState<GenerationJob | null>(initialJob);
-  const [selectedBaseImageIndex, setSelectedBaseImageIndex] = useState<number>(0);
+  const [currentJob, setCurrentJob] = useState<GenerationJob | null>(
+    initialJob
+  );
+  const [selectedBaseImageIndex, setSelectedBaseImageIndex] =
+    useState<number>(0);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
-  
+
   // Polling
   const pollingIntervalRef = useRef<NodeJS.Timeout | null>(null);
   const isPollingInitializedRef = useRef<boolean>(false);
-  
+
   // Use ref for onJobUpdate to avoid re-creating startPolling
   const onJobUpdateRef = useRef(onJobUpdate);
   useEffect(() => {
     onJobUpdateRef.current = onJobUpdate;
   }, [onJobUpdate]);
-  
+
   const { getJobStatus, enhanceImage } = useGenerationService();
 
   // Format date helper
@@ -62,46 +71,51 @@ export const GalleryJobModal: React.FC<GalleryJobModalProps> = ({
       month: 'short',
       day: 'numeric',
       hour: '2-digit',
-      minute: '2-digit'
+      minute: '2-digit',
     });
   };
 
   // Determine modal phase from job status
-  const determineModalPhase = useCallback((job: GenerationJob | null): ModalPhase => {
-    if (!job) return 'queued';
-    
-    // Completed
-    if (job.status === 'completed') {
-      return 'completed';
-    }
-    
-    // Failed
-    if (job.status === 'failed') {
-      return 'failed';
-    }
-    
-    // Pending (base images ready)
-    if (job.status === 'pending' && job.result?.metadata?.baseImages) {
-      return 'baseImagesReady';
-    }
-    
-    // Enhancement phase (has base images, in queued/processing)
-    if (job.result?.metadata?.baseImages && 
-        (job.status === 'queued' || job.status === 'processing')) {
-      return 'enhancing';
-    }
-    
-    // Base generation phase
-    if (job.status === 'queued') {
+  const determineModalPhase = useCallback(
+    (job: GenerationJob | null): ModalPhase => {
+      if (!job) return 'queued';
+
+      // Completed
+      if (job.status === 'completed') {
+        return 'completed';
+      }
+
+      // Failed
+      if (job.status === 'failed') {
+        return 'failed';
+      }
+
+      // Pending (base images ready)
+      if (job.status === 'pending' && job.result?.metadata?.baseImages) {
+        return 'baseImagesReady';
+      }
+
+      // Enhancement phase (has base images, in queued/processing)
+      if (
+        job.result?.metadata?.baseImages &&
+        (job.status === 'queued' || job.status === 'processing')
+      ) {
+        return 'enhancing';
+      }
+
+      // Base generation phase
+      if (job.status === 'queued') {
+        return 'queued';
+      }
+
+      if (job.status === 'processing') {
+        return 'processing';
+      }
+
       return 'queued';
-    }
-    
-    if (job.status === 'processing') {
-      return 'processing';
-    }
-    
-    return 'queued';
-  }, []);
+    },
+    []
+  );
 
   const modalPhase = determineModalPhase(currentJob);
 
@@ -133,7 +147,7 @@ export const GalleryJobModal: React.FC<GalleryJobModalProps> = ({
           const job = await getJobStatus(jobId);
           console.log('[GALLERY MODAL] Job status:', job.status);
           setCurrentJob(job);
-          
+
           // Notify parent component using ref
           if (onJobUpdateRef.current) {
             onJobUpdateRef.current(job);
@@ -152,11 +166,16 @@ export const GalleryJobModal: React.FC<GalleryJobModalProps> = ({
               description: errorMsg,
               duration: 5000,
             });
-          } else if (job.status === 'pending' && job.result?.metadata?.baseImages) {
+          } else if (
+            job.status === 'pending' &&
+            job.result?.metadata?.baseImages
+          ) {
             console.log('[GALLERY MODAL] Base images ready, stopping polling');
             stopPolling();
           } else if (job.status === 'queued' || job.status === 'processing') {
-            console.log('[GALLERY MODAL] Job still in progress, continuing polling');
+            console.log(
+              '[GALLERY MODAL] Job still in progress, continuing polling'
+            );
             // Keep polling
           }
         } catch (error) {
@@ -242,12 +261,21 @@ export const GalleryJobModal: React.FC<GalleryJobModalProps> = ({
   // Initialize job and start polling if needed
   useEffect(() => {
     if (isOpen && initialJob) {
-      console.log('[GALLERY MODAL] Initializing with job:', initialJob._id, 'Status:', initialJob.status);
+      console.log(
+        '[GALLERY MODAL] Initializing with job:',
+        initialJob._id,
+        'Status:',
+        initialJob.status
+      );
       setCurrentJob(initialJob);
       setErrorMessage(null);
-      
+
       // Start polling for queued/processing states (only if not already initialized)
-      if ((initialJob.status === 'queued' || initialJob.status === 'processing') && !isPollingInitializedRef.current) {
+      if (
+        (initialJob.status === 'queued' ||
+          initialJob.status === 'processing') &&
+        !isPollingInitializedRef.current
+      ) {
         const jobId = initialJob.id || initialJob._id;
         console.log('[GALLERY MODAL] Starting polling for job:', jobId);
         startPolling(jobId);
@@ -258,7 +286,7 @@ export const GalleryJobModal: React.FC<GalleryJobModalProps> = ({
       setSelectedBaseImageIndex(0);
       setErrorMessage(null);
     }
-    
+
     // Cleanup on unmount
     return () => {
       stopPolling();
@@ -281,12 +309,12 @@ export const GalleryJobModal: React.FC<GalleryJobModalProps> = ({
       {/* Modal Container */}
       <div
         className='absolute bottom-0 left-0 right-0 flex h-[96vh] w-full animate-slide-up flex-col overflow-hidden rounded-t-3xl bg-white shadow-2xl dark:bg-white md:relative md:bottom-auto md:h-auto md:max-h-[96vh] md:max-w-5xl md:animate-none md:flex-row md:rounded-2xl'
-        onClick={(e) => e.stopPropagation()}
+        onClick={e => e.stopPropagation()}
       >
         {/* Close Button */}
         <button
           onClick={handleClose}
-          className='absolute right-3 top-3 z-10 rounded-full bg-gradient-to-br from-teal-500 to-teal-600 p-1 text-white shadow-xl ring-2 ring-teal-300 transition-all hover:from-teal-400 hover:to-teal-500 hover:ring-teal-200 hover:scale-110 dark:from-teal-400 dark:to-teal-500 dark:ring-teal-300 dark:hover:from-teal-300 dark:hover:to-teal-400 md:right-4 md:top-4'
+          className='absolute right-3 top-3 z-10 rounded-full bg-gradient-to-br from-teal-500 to-teal-600 p-1 text-white shadow-xl ring-2 ring-teal-300 transition-all hover:scale-110 hover:from-teal-400 hover:to-teal-500 hover:ring-teal-200 dark:from-teal-400 dark:to-teal-500 dark:ring-teal-300 dark:hover:from-teal-300 dark:hover:to-teal-400 md:right-4 md:top-4'
           title='Close modal'
         >
           <CloseIcon className='h-5 w-5 md:h-6 md:w-6' />
@@ -309,41 +337,51 @@ export const GalleryJobModal: React.FC<GalleryJobModalProps> = ({
           )}
 
           {/* Base Images Ready - Show selected image */}
-          {modalPhase === 'baseImagesReady' && currentJob?.result.metadata.baseImages && (
-            <div className='h-[40vh] w-full flex items-center justify-center p-4 bg-gradient-to-br from-white via-teal-50 to-teal-100'>
-              <img
-                src={currentJob.result.metadata.baseImages[selectedBaseImageIndex]?.url || ''}
-                alt={`Selected preview ${selectedBaseImageIndex + 1}`}
-                className='max-h-full max-w-full rounded-lg object-contain shadow-lg'
-              />
-            </div>
-          )}
+          {modalPhase === 'baseImagesReady' &&
+            currentJob?.result.metadata.baseImages && (
+              <div className='flex h-[40vh] w-full items-center justify-center bg-gradient-to-br from-white via-teal-50 to-teal-100 p-4'>
+                <img
+                  src={
+                    currentJob.result.metadata.baseImages[
+                      selectedBaseImageIndex
+                    ]?.url || ''
+                  }
+                  alt={`Selected preview ${selectedBaseImageIndex + 1}`}
+                  className='max-h-full max-w-full rounded-lg object-contain shadow-lg'
+                />
+              </div>
+            )}
 
           {/* Enhancing - Show selected image with overlay */}
-          {modalPhase === 'enhancing' && currentJob?.result.metadata.baseImages && (
-            <div className='relative h-[40vh] w-full'>
-              <img
-                src={currentJob.result.metadata.baseImages[selectedBaseImageIndex]?.url || ''}
-                alt={`Enhancing preview ${selectedBaseImageIndex + 1}`}
-                className='h-full w-full object-contain opacity-30 transition-opacity duration-300'
-              />
-              <div className='absolute inset-0 flex flex-col items-center justify-center bg-white/80 backdrop-blur-sm dark:bg-teal-900/80'>
-                <Mascot size='md' animate={true} className='mb-3' />
-                <p className='text-center text-sm font-semibold text-gray-900 dark:text-white'>
-                  {currentJob?.status === 'queued' && 'Queued...'}
-                  {currentJob?.status === 'processing' && 'Enhancing...'}
-                  {!currentJob && 'Starting...'}
-                </p>
-                <p className='mt-1 text-center text-xs text-gray-600 dark:text-teal-200'>
-                  Creating final poster
-                </p>
+          {modalPhase === 'enhancing' &&
+            currentJob?.result.metadata.baseImages && (
+              <div className='relative h-[40vh] w-full'>
+                <img
+                  src={
+                    currentJob.result.metadata.baseImages[
+                      selectedBaseImageIndex
+                    ]?.url || ''
+                  }
+                  alt={`Enhancing preview ${selectedBaseImageIndex + 1}`}
+                  className='h-full w-full object-contain opacity-30 transition-opacity duration-300'
+                />
+                <div className='absolute inset-0 flex flex-col items-center justify-center bg-white/80 backdrop-blur-sm dark:bg-teal-900/80'>
+                  <Mascot size='md' animate={true} className='mb-3' />
+                  <p className='text-center text-sm font-semibold text-gray-900 dark:text-white'>
+                    {currentJob?.status === 'queued' && 'Queued...'}
+                    {currentJob?.status === 'processing' && 'Enhancing...'}
+                    {!currentJob && 'Starting...'}
+                  </p>
+                  <p className='mt-1 text-center text-xs text-gray-600 dark:text-teal-200'>
+                    Creating final poster
+                  </p>
+                </div>
               </div>
-            </div>
-          )}
+            )}
 
           {/* Completed - Show final image */}
           {modalPhase === 'completed' && currentJob?.result.imageUrl && (
-            <div className='h-[40vh] w-full flex items-center justify-center p-4 bg-gradient-to-br from-white via-teal-50 to-teal-100'>
+            <div className='flex h-[40vh] w-full items-center justify-center bg-gradient-to-br from-white via-teal-50 to-teal-100 p-4'>
               <img
                 src={currentJob.result.imageUrl}
                 alt='Final poster'
@@ -354,17 +392,17 @@ export const GalleryJobModal: React.FC<GalleryJobModalProps> = ({
 
           {/* Failed State */}
           {modalPhase === 'failed' && (
-            <div className='h-[40vh] w-full flex items-center justify-center p-8 bg-gradient-to-br from-white via-teal-50 to-teal-100'>
+            <div className='flex h-[40vh] w-full items-center justify-center bg-gradient-to-br from-white via-teal-50 to-teal-100 p-8'>
               <div className='text-center'>
-                <div className='text-5xl mb-3'>❌</div>
-                <p className='text-gray-600 text-sm'>Generation Failed</p>
+                <div className='mb-3 text-5xl'>❌</div>
+                <p className='text-sm text-gray-600'>Generation Failed</p>
               </div>
             </div>
           )}
         </div>
 
         {/* Desktop: Left Section - Image/Preview */}
-        <div className='hidden w-full shrink-0 items-center justify-center overflow-hidden bg-white p-0 dark:bg-white md:flex md:w-1/2 relative'>
+        <div className='relative hidden w-full shrink-0 items-center justify-center overflow-hidden bg-white p-0 dark:bg-white md:flex md:w-1/2'>
           {/* Queued State */}
           {modalPhase === 'queued' && (
             <div className='h-full w-full'>
@@ -380,37 +418,47 @@ export const GalleryJobModal: React.FC<GalleryJobModalProps> = ({
           )}
 
           {/* Base Images Ready - Show selected image */}
-          {modalPhase === 'baseImagesReady' && currentJob?.result.metadata.baseImages && (
-            <div className='flex h-full w-full items-center justify-center p-4'>
-              <img
-                src={currentJob.result.metadata.baseImages[selectedBaseImageIndex]?.url || ''}
-                alt={`Selected preview ${selectedBaseImageIndex + 1}`}
-                className='max-h-full max-w-full rounded-lg object-contain shadow-lg'
-              />
-            </div>
-          )}
+          {modalPhase === 'baseImagesReady' &&
+            currentJob?.result.metadata.baseImages && (
+              <div className='flex h-full w-full items-center justify-center p-4'>
+                <img
+                  src={
+                    currentJob.result.metadata.baseImages[
+                      selectedBaseImageIndex
+                    ]?.url || ''
+                  }
+                  alt={`Selected preview ${selectedBaseImageIndex + 1}`}
+                  className='max-h-full max-w-full rounded-lg object-contain shadow-lg'
+                />
+              </div>
+            )}
 
           {/* Enhancing - Show selected image with overlay */}
-          {modalPhase === 'enhancing' && currentJob?.result.metadata.baseImages && (
-            <>
-              <img
-                src={currentJob.result.metadata.baseImages[selectedBaseImageIndex]?.url || ''}
-                alt={`Enhancing preview ${selectedBaseImageIndex + 1}`}
-                className='h-full w-full rounded-l-xl object-contain opacity-30 transition-opacity duration-300'
-              />
-              <div className='absolute inset-0 flex flex-col items-center justify-center bg-white/80 backdrop-blur-sm'>
-                <Mascot size='xl' animate={true} className='mb-4' />
-                <p className='text-center text-lg font-semibold text-gray-900'>
-                  {currentJob?.status === 'queued' && 'Queued...'}
-                  {currentJob?.status === 'processing' && 'Enhancing...'}
-                  {!currentJob && 'Starting...'}
-                </p>
-                <p className='mt-2 text-center text-sm text-gray-600'>
-                  Creating your final poster
-                </p>
-              </div>
-            </>
-          )}
+          {modalPhase === 'enhancing' &&
+            currentJob?.result.metadata.baseImages && (
+              <>
+                <img
+                  src={
+                    currentJob.result.metadata.baseImages[
+                      selectedBaseImageIndex
+                    ]?.url || ''
+                  }
+                  alt={`Enhancing preview ${selectedBaseImageIndex + 1}`}
+                  className='h-full w-full rounded-l-xl object-contain opacity-30 transition-opacity duration-300'
+                />
+                <div className='absolute inset-0 flex flex-col items-center justify-center bg-white/80 backdrop-blur-sm'>
+                  <Mascot size='xl' animate={true} className='mb-4' />
+                  <p className='text-center text-lg font-semibold text-gray-900'>
+                    {currentJob?.status === 'queued' && 'Queued...'}
+                    {currentJob?.status === 'processing' && 'Enhancing...'}
+                    {!currentJob && 'Starting...'}
+                  </p>
+                  <p className='mt-2 text-center text-sm text-gray-600'>
+                    Creating your final poster
+                  </p>
+                </div>
+              </>
+            )}
 
           {/* Completed - Show final image */}
           {modalPhase === 'completed' && currentJob?.result.imageUrl && (
@@ -427,7 +475,7 @@ export const GalleryJobModal: React.FC<GalleryJobModalProps> = ({
           {modalPhase === 'failed' && (
             <div className='flex h-full w-full items-center justify-center p-4'>
               <div className='text-center'>
-                <div className='text-6xl mb-4'>❌</div>
+                <div className='mb-4 text-6xl'>❌</div>
                 <p className='text-gray-600'>Generation Failed</p>
               </div>
             </div>
@@ -435,7 +483,7 @@ export const GalleryJobModal: React.FC<GalleryJobModalProps> = ({
         </div>
 
         {/* Right Section - Options/Controls */}
-        <div className='flex w-full overflow-y-auto flex-1 flex-col bg-gradient-to-br from-white via-teal-50 to-teal-100 p-4 dark:from-teal-900 dark:via-teal-800 dark:to-teal-900 md:w-1/2 md:p-6'>
+        <div className='flex w-full flex-1 flex-col overflow-y-auto bg-gradient-to-br from-white via-teal-50 to-teal-100 p-4 dark:from-teal-900 dark:via-teal-800 dark:to-teal-900 md:w-1/2 md:p-6'>
           {/* Header */}
           <div className='mb-4'>
             <h2
@@ -465,7 +513,7 @@ export const GalleryJobModal: React.FC<GalleryJobModalProps> = ({
           )}
 
           {/* Content based on phase */}
-          
+
           {/* Queued State */}
           {modalPhase === 'queued' && (
             <div className='flex flex-col'>
@@ -492,21 +540,28 @@ export const GalleryJobModal: React.FC<GalleryJobModalProps> = ({
                 <div className='space-y-1 text-xs text-gray-700 dark:text-teal-200'>
                   <div className='flex justify-between'>
                     <span>Poster Type:</span>
-                    <span className='font-medium capitalize'>{currentJob.generationContext.posterType}</span>
+                    <span className='font-medium capitalize'>
+                      {currentJob.generationContext.posterType}
+                    </span>
                   </div>
                   {currentJob.generationContext.posterSpecs.aspectRatio && (
                     <div className='flex justify-between'>
                       <span>Aspect Ratio:</span>
-                      <span className='font-medium'>{currentJob.generationContext.posterSpecs.aspectRatio}</span>
+                      <span className='font-medium'>
+                        {currentJob.generationContext.posterSpecs.aspectRatio}
+                      </span>
                     </div>
                   )}
                   {currentJob.generationContext.posterSpecs.quality && (
                     <div className='flex justify-between'>
                       <span>Quality:</span>
                       <span className='font-medium'>
-                        {currentJob.generationContext.posterSpecs.quality === 0.5 && 'Fast'}
-                        {currentJob.generationContext.posterSpecs.quality === 1 && 'Standard'}
-                        {currentJob.generationContext.posterSpecs.quality === 2 && 'High'}
+                        {currentJob.generationContext.posterSpecs.quality ===
+                          0.5 && 'Fast'}
+                        {currentJob.generationContext.posterSpecs.quality ===
+                          1 && 'Standard'}
+                        {currentJob.generationContext.posterSpecs.quality ===
+                          2 && 'High'}
                       </span>
                     </div>
                   )}
@@ -516,10 +571,12 @@ export const GalleryJobModal: React.FC<GalleryJobModalProps> = ({
               {/* Queue Info */}
               <div className='rounded-lg border border-gray-200 bg-gray-50 p-3 dark:border-teal-600 dark:bg-teal-800/50'>
                 <p className='text-xs text-gray-600 dark:text-teal-200'>
-                  ⏱️ <span className='font-medium'>Estimated wait:</span> 1-2 minutes
+                  ⏱️ <span className='font-medium'>Estimated wait:</span> 1-2
+                  minutes
                 </p>
                 <p className='mt-1 text-xs text-gray-500 dark:text-teal-300'>
-                  You can close this modal anytime. Your generation will continue in the background.
+                  You can close this modal anytime. Your generation will
+                  continue in the background.
                 </p>
               </div>
             </div>
@@ -551,21 +608,28 @@ export const GalleryJobModal: React.FC<GalleryJobModalProps> = ({
                 <div className='space-y-1 text-xs text-gray-700 dark:text-teal-200'>
                   <div className='flex justify-between'>
                     <span>Poster Type:</span>
-                    <span className='font-medium capitalize'>{currentJob.generationContext.posterType}</span>
+                    <span className='font-medium capitalize'>
+                      {currentJob.generationContext.posterType}
+                    </span>
                   </div>
                   {currentJob.generationContext.posterSpecs.aspectRatio && (
                     <div className='flex justify-between'>
                       <span>Aspect Ratio:</span>
-                      <span className='font-medium'>{currentJob.generationContext.posterSpecs.aspectRatio}</span>
+                      <span className='font-medium'>
+                        {currentJob.generationContext.posterSpecs.aspectRatio}
+                      </span>
                     </div>
                   )}
                   {currentJob.generationContext.posterSpecs.quality && (
                     <div className='flex justify-between'>
                       <span>Quality:</span>
                       <span className='font-medium'>
-                        {currentJob.generationContext.posterSpecs.quality === 0.5 && 'Fast'}
-                        {currentJob.generationContext.posterSpecs.quality === 1 && 'Standard'}
-                        {currentJob.generationContext.posterSpecs.quality === 2 && 'High'}
+                        {currentJob.generationContext.posterSpecs.quality ===
+                          0.5 && 'Fast'}
+                        {currentJob.generationContext.posterSpecs.quality ===
+                          1 && 'Standard'}
+                        {currentJob.generationContext.posterSpecs.quality ===
+                          2 && 'High'}
                       </span>
                     </div>
                   )}
@@ -578,7 +642,7 @@ export const GalleryJobModal: React.FC<GalleryJobModalProps> = ({
                   Preview Images
                 </h3>
                 <div className='grid grid-cols-4 gap-2'>
-                  {[1, 2, 3, 4].map((index) => (
+                  {[1, 2, 3, 4].map(index => (
                     <div
                       key={index}
                       className='aspect-square animate-pulse rounded-lg bg-gray-200 dark:bg-teal-600'
@@ -606,11 +670,13 @@ export const GalleryJobModal: React.FC<GalleryJobModalProps> = ({
               {/* Progress Info */}
               <div className='rounded-lg border border-gray-200 bg-gray-50 p-3 dark:border-teal-600 dark:bg-teal-800/50'>
                 <p className='text-xs text-gray-600 dark:text-teal-200'>
-                  ⏱️ <span className='font-medium'>Estimated time:</span> {
-                    currentJob.generationContext.posterSpecs.quality === 2 ? '8-10' : 
-                    currentJob.generationContext.posterSpecs.quality === 0.5 ? '2-3' : 
-                    '4-6'
-                  } minutes
+                  ⏱️ <span className='font-medium'>Estimated time:</span>{' '}
+                  {currentJob.generationContext.posterSpecs.quality === 2
+                    ? '8-10'
+                    : currentJob.generationContext.posterSpecs.quality === 0.5
+                      ? '2-3'
+                      : '4-6'}{' '}
+                  minutes
                 </p>
                 <p className='mt-1 text-xs text-gray-500 dark:text-teal-300'>
                   Creating 4 preview options for you to choose from...
@@ -632,7 +698,8 @@ export const GalleryJobModal: React.FC<GalleryJobModalProps> = ({
               ) : (
                 <div className='mb-4 rounded-lg bg-yellow-100 p-3 dark:bg-yellow-900'>
                   <p className='text-sm font-semibold text-yellow-800 dark:text-yellow-200'>
-                    ⚠ Retry {currentJob.retryCount} of 3 - Select an image to try again
+                    ⚠ Retry {currentJob.retryCount} of 3 - Select an image to
+                    try again
                   </p>
                 </div>
               )}
@@ -645,21 +712,28 @@ export const GalleryJobModal: React.FC<GalleryJobModalProps> = ({
                 <div className='space-y-1 text-xs text-gray-700 dark:text-teal-200'>
                   <div className='flex justify-between'>
                     <span className='font-medium'>Poster Type:</span>
-                    <span className='capitalize'>{currentJob.generationContext.posterType}</span>
+                    <span className='capitalize'>
+                      {currentJob.generationContext.posterType}
+                    </span>
                   </div>
                   {currentJob.generationContext.posterSpecs.aspectRatio && (
                     <div className='flex justify-between'>
                       <span className='font-medium'>Aspect Ratio:</span>
-                      <span>{currentJob.generationContext.posterSpecs.aspectRatio}</span>
+                      <span>
+                        {currentJob.generationContext.posterSpecs.aspectRatio}
+                      </span>
                     </div>
                   )}
                   {currentJob.generationContext.posterSpecs.quality && (
                     <div className='flex justify-between'>
                       <span className='font-medium'>Quality:</span>
                       <span>
-                        {currentJob.generationContext.posterSpecs.quality === 0.5 && 'Fast'}
-                        {currentJob.generationContext.posterSpecs.quality === 1 && 'Standard'}
-                        {currentJob.generationContext.posterSpecs.quality === 2 && 'High'}
+                        {currentJob.generationContext.posterSpecs.quality ===
+                          0.5 && 'Fast'}
+                        {currentJob.generationContext.posterSpecs.quality ===
+                          1 && 'Standard'}
+                        {currentJob.generationContext.posterSpecs.quality ===
+                          2 && 'High'}
                       </span>
                     </div>
                   )}
@@ -667,53 +741,59 @@ export const GalleryJobModal: React.FC<GalleryJobModalProps> = ({
               </div>
 
               {/* Base Images Thumbnails */}
-              {currentJob.result.metadata.baseImages && currentJob.result.metadata.baseImages.length > 0 && (
-                <div className='mb-4'>
-                  <h3 className='mb-2 text-sm font-semibold text-gray-900 dark:text-white'>
-                    Select Image to Enhance
-                  </h3>
-                  <div className='flex gap-2 overflow-x-auto pb-2'>
-                    {currentJob.result.metadata.baseImages.map((image, index) => (
-                      <button
-                        key={index}
-                        onClick={() => handleBaseImageSelect(index)}
-                        className={`relative flex-shrink-0 rounded-lg overflow-hidden transition-all ${
-                          selectedBaseImageIndex === index
-                            ? 'ring-4 ring-teal-600 scale-105'
-                            : 'ring-2 ring-gray-300 hover:ring-teal-400'
-                        }`}
-                        style={{ width: '80px', height: '80px' }}
-                      >
-                        <img
-                          src={image.thumbnailUrl}
-                          alt={`Preview ${index + 1}`}
-                          className='h-full w-full object-cover'
-                        />
-                        {selectedBaseImageIndex === index && (
-                          <div className='absolute inset-0 flex items-center justify-center bg-teal-600/30'>
-                            <svg
-                              className='h-6 w-6 text-white'
-                              fill='currentColor'
-                              viewBox='0 0 24 24'
-                            >
-                              <path d='M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z' />
-                            </svg>
-                          </div>
-                        )}
-                      </button>
-                    ))}
+              {currentJob.result.metadata.baseImages &&
+                currentJob.result.metadata.baseImages.length > 0 && (
+                  <div className='mb-4'>
+                    <h3 className='mb-2 text-sm font-semibold text-gray-900 dark:text-white'>
+                      Select Image to Enhance
+                    </h3>
+                    <div className='flex gap-2 overflow-x-auto pb-2'>
+                      {currentJob.result.metadata.baseImages.map(
+                        (image, index) => (
+                          <button
+                            key={index}
+                            onClick={() => handleBaseImageSelect(index)}
+                            className={`relative flex-shrink-0 overflow-hidden rounded-lg transition-all ${
+                              selectedBaseImageIndex === index
+                                ? 'scale-105 ring-4 ring-teal-600'
+                                : 'ring-2 ring-gray-300 hover:ring-teal-400'
+                            }`}
+                            style={{ width: '80px', height: '80px' }}
+                          >
+                            <img
+                              src={image.thumbnailUrl}
+                              alt={`Preview ${index + 1}`}
+                              className='h-full w-full object-cover'
+                            />
+                            {selectedBaseImageIndex === index && (
+                              <div className='absolute inset-0 flex items-center justify-center bg-teal-600/30'>
+                                <svg
+                                  className='h-6 w-6 text-white'
+                                  fill='currentColor'
+                                  viewBox='0 0 24 24'
+                                >
+                                  <path d='M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z' />
+                                </svg>
+                              </div>
+                            )}
+                          </button>
+                        )
+                      )}
+                    </div>
+                    <p className='mt-2 text-xs text-gray-600 dark:text-teal-200'>
+                      Click on an image to preview it in full size
+                    </p>
                   </div>
-                  <p className='mt-2 text-xs text-gray-600 dark:text-teal-200'>
-                    Click on an image to preview it in full size
-                  </p>
-                </div>
-              )}
+                )}
 
               {/* Enhance Button */}
               <button
                 onClick={handleEnhanceClick}
-                disabled={!currentJob.result.metadata.baseImages || currentJob.result.metadata.baseImages.length === 0}
-                className='w-full rounded-lg bg-teal-600 py-3 px-4 font-bold text-white shadow-lg transition-all hover:bg-teal-500 hover:shadow-xl hover:scale-[1.02] active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed'
+                disabled={
+                  !currentJob.result.metadata.baseImages ||
+                  currentJob.result.metadata.baseImages.length === 0
+                }
+                className='w-full rounded-lg bg-teal-600 px-4 py-3 font-bold text-white shadow-lg transition-all hover:scale-[1.02] hover:bg-teal-500 hover:shadow-xl active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50'
               >
                 <div className='flex items-center justify-center gap-2'>
                   <svg
@@ -747,13 +827,17 @@ export const GalleryJobModal: React.FC<GalleryJobModalProps> = ({
                   <Mascot size='sm' animate={true} className='flex-shrink-0' />
                   <div className='flex-1'>
                     <p className='text-sm font-semibold text-purple-900 dark:text-purple-100'>
-                      {currentJob?.status === 'queued' && '⏳ Enhancement queued'}
-                      {currentJob?.status === 'processing' && '✨ Enhancing your image'}
+                      {currentJob?.status === 'queued' &&
+                        '⏳ Enhancement queued'}
+                      {currentJob?.status === 'processing' &&
+                        '✨ Enhancing your image'}
                       {!currentJob && '🚀 Starting enhancement'}
                     </p>
                     <p className='mt-1 text-xs text-purple-700 dark:text-purple-200'>
-                      {currentJob?.status === 'queued' && 'Your enhancement request is in the queue. Processing will start shortly.'}
-                      {currentJob?.status === 'processing' && 'Creating your final high-quality poster. Almost there!'}
+                      {currentJob?.status === 'queued' &&
+                        'Your enhancement request is in the queue. Processing will start shortly.'}
+                      {currentJob?.status === 'processing' &&
+                        'Creating your final high-quality poster. Almost there!'}
                       {!currentJob && 'Submitting your enhancement request...'}
                     </p>
                   </div>
@@ -768,25 +852,34 @@ export const GalleryJobModal: React.FC<GalleryJobModalProps> = ({
                 <div className='space-y-1 text-xs text-gray-700 dark:text-teal-200'>
                   <div className='flex justify-between'>
                     <span>Selected Image:</span>
-                    <span className='font-medium'>Preview #{selectedBaseImageIndex + 1}</span>
+                    <span className='font-medium'>
+                      Preview #{selectedBaseImageIndex + 1}
+                    </span>
                   </div>
                   <div className='flex justify-between'>
                     <span>Poster Type:</span>
-                    <span className='font-medium capitalize'>{currentJob.generationContext.posterType}</span>
+                    <span className='font-medium capitalize'>
+                      {currentJob.generationContext.posterType}
+                    </span>
                   </div>
                   {currentJob.generationContext.posterSpecs.aspectRatio && (
                     <div className='flex justify-between'>
                       <span>Aspect Ratio:</span>
-                      <span className='font-medium'>{currentJob.generationContext.posterSpecs.aspectRatio}</span>
+                      <span className='font-medium'>
+                        {currentJob.generationContext.posterSpecs.aspectRatio}
+                      </span>
                     </div>
                   )}
                   {currentJob.generationContext.posterSpecs.quality && (
                     <div className='flex justify-between'>
                       <span>Quality:</span>
                       <span className='font-medium'>
-                        {currentJob.generationContext.posterSpecs.quality === 0.5 && 'Fast'}
-                        {currentJob.generationContext.posterSpecs.quality === 1 && 'Standard'}
-                        {currentJob.generationContext.posterSpecs.quality === 2 && 'High'}
+                        {currentJob.generationContext.posterSpecs.quality ===
+                          0.5 && 'Fast'}
+                        {currentJob.generationContext.posterSpecs.quality ===
+                          1 && 'Standard'}
+                        {currentJob.generationContext.posterSpecs.quality ===
+                          2 && 'High'}
                       </span>
                     </div>
                   )}
@@ -802,8 +895,14 @@ export const GalleryJobModal: React.FC<GalleryJobModalProps> = ({
                   <div className='rounded-lg bg-gradient-to-r from-purple-100 to-pink-100 p-4 dark:from-purple-900/50 dark:to-pink-900/50'>
                     <div className='flex items-center justify-center gap-2'>
                       <div className='h-2 w-2 animate-pulse rounded-full bg-purple-600'></div>
-                      <div className='h-2 w-2 animate-pulse rounded-full bg-purple-600' style={{ animationDelay: '0.2s' }}></div>
-                      <div className='h-2 w-2 animate-pulse rounded-full bg-purple-600' style={{ animationDelay: '0.4s' }}></div>
+                      <div
+                        className='h-2 w-2 animate-pulse rounded-full bg-purple-600'
+                        style={{ animationDelay: '0.2s' }}
+                      ></div>
+                      <div
+                        className='h-2 w-2 animate-pulse rounded-full bg-purple-600'
+                        style={{ animationDelay: '0.4s' }}
+                      ></div>
                     </div>
                     <p className='mt-2 text-center text-xs font-medium text-purple-900 dark:text-purple-100'>
                       Applying enhancements...
@@ -815,14 +914,17 @@ export const GalleryJobModal: React.FC<GalleryJobModalProps> = ({
               {/* Time Estimate */}
               <div className='rounded-lg border border-gray-200 bg-gray-50 p-3 dark:border-teal-600 dark:bg-teal-800/50'>
                 <p className='text-xs text-gray-600 dark:text-teal-200'>
-                  ⏱️ <span className='font-medium'>Estimated time:</span> {
-                    currentJob.generationContext.posterSpecs.quality === 2 ? '6-8' : 
-                    currentJob.generationContext.posterSpecs.quality === 0.5 ? '1-2' : 
-                    '3-5'
-                  } minutes
+                  ⏱️ <span className='font-medium'>Estimated time:</span>{' '}
+                  {currentJob.generationContext.posterSpecs.quality === 2
+                    ? '6-8'
+                    : currentJob.generationContext.posterSpecs.quality === 0.5
+                      ? '1-2'
+                      : '3-5'}{' '}
+                  minutes
                 </p>
                 <p className='mt-1 text-xs text-gray-500 dark:text-teal-300'>
-                  You can close this modal anytime. Your enhancement will continue in the background.
+                  You can close this modal anytime. Your enhancement will
+                  continue in the background.
                 </p>
               </div>
             </div>
@@ -846,21 +948,28 @@ export const GalleryJobModal: React.FC<GalleryJobModalProps> = ({
                 <div className='space-y-1 text-xs text-gray-700 dark:text-teal-200'>
                   <div className='flex justify-between'>
                     <span className='font-medium'>Poster Type:</span>
-                    <span className='capitalize'>{currentJob.generationContext.posterType}</span>
+                    <span className='capitalize'>
+                      {currentJob.generationContext.posterType}
+                    </span>
                   </div>
                   {currentJob.generationContext.posterSpecs.aspectRatio && (
                     <div className='flex justify-between'>
                       <span className='font-medium'>Aspect Ratio:</span>
-                      <span>{currentJob.generationContext.posterSpecs.aspectRatio}</span>
+                      <span>
+                        {currentJob.generationContext.posterSpecs.aspectRatio}
+                      </span>
                     </div>
                   )}
                   {currentJob.generationContext.posterSpecs.quality && (
                     <div className='flex justify-between'>
                       <span className='font-medium'>Quality:</span>
                       <span>
-                        {currentJob.generationContext.posterSpecs.quality === 0.5 && 'Fast'}
-                        {currentJob.generationContext.posterSpecs.quality === 1 && 'Standard'}
-                        {currentJob.generationContext.posterSpecs.quality === 2 && 'High'}
+                        {currentJob.generationContext.posterSpecs.quality ===
+                          0.5 && 'Fast'}
+                        {currentJob.generationContext.posterSpecs.quality ===
+                          1 && 'Standard'}
+                        {currentJob.generationContext.posterSpecs.quality ===
+                          2 && 'High'}
                       </span>
                     </div>
                   )}
@@ -871,7 +980,7 @@ export const GalleryJobModal: React.FC<GalleryJobModalProps> = ({
               <button
                 onClick={handleDownload}
                 disabled={!currentJob.result.imageUrl}
-                className='w-full rounded-lg bg-teal-600 py-3 px-4 font-bold text-white shadow-lg transition-all hover:bg-teal-500 hover:shadow-xl hover:scale-[1.02] active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed'
+                className='w-full rounded-lg bg-teal-600 px-4 py-3 font-bold text-white shadow-lg transition-all hover:scale-[1.02] hover:bg-teal-500 hover:shadow-xl active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50'
               >
                 <div className='flex items-center justify-center gap-2'>
                   <svg

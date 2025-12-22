@@ -9,7 +9,7 @@ import tseslint from 'typescript-eslint';
 
 export default tseslint.config([
   {
-    ignores: ['dist', 'node_modules', '*.config.js'],
+    ignores: ['dist', 'node_modules', '*.config.js', 'src/new modal ui/**'],
   },
   {
     files: ['**/*.{ts,tsx,js,jsx}'],

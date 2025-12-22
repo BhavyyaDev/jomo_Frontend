@@ -49,40 +49,46 @@ const HealthCheckCard: React.FC<HealthCheckCardProps> = ({
   };
 
   return (
-    <Card className="p-6">
-      <div className="flex items-center justify-between mb-4">
-        <h3 className="text-lg font-semibold text-gray-900">{healthCheck.service}</h3>
-        <div className={`px-3 py-1 rounded-full text-sm font-medium ${getStatusColor(healthCheck.status)}`}>
-          <span className="mr-1">{getStatusIcon(healthCheck.status)}</span>
+    <Card className='p-6'>
+      <div className='mb-4 flex items-center justify-between'>
+        <h3 className='text-lg font-semibold text-gray-900'>
+          {healthCheck.service}
+        </h3>
+        <div
+          className={`rounded-full px-3 py-1 text-sm font-medium ${getStatusColor(healthCheck.status)}`}
+        >
+          <span className='mr-1'>{getStatusIcon(healthCheck.status)}</span>
           {healthCheck.status}
         </div>
       </div>
 
-      <div className="space-y-3">
-        <div className="flex justify-between items-center">
-          <span className="text-sm text-gray-600">Response Time</span>
-          <span className={`text-sm font-medium ${getResponseTimeColor(healthCheck.responseTime)}`}>
+      <div className='space-y-3'>
+        <div className='flex items-center justify-between'>
+          <span className='text-sm text-gray-600'>Response Time</span>
+          <span
+            className={`text-sm font-medium ${getResponseTimeColor(healthCheck.responseTime)}`}
+          >
             {healthCheck.responseTime}ms
           </span>
         </div>
 
-        <div className="flex justify-between items-center">
-          <span className="text-sm text-gray-600">Last Checked</span>
-          <span className="text-sm text-gray-900">
+        <div className='flex items-center justify-between'>
+          <span className='text-sm text-gray-600'>Last Checked</span>
+          <span className='text-sm text-gray-900'>
             {healthCheck.lastChecked.toLocaleTimeString()}
           </span>
         </div>
 
         {healthCheck.details && (
-          <div className="mt-3 p-3 bg-gray-50 rounded-md">
-            <p className="text-sm text-gray-700">{healthCheck.details}</p>
+          <div className='mt-3 rounded-md bg-gray-50 p-3'>
+            <p className='text-sm text-gray-700'>{healthCheck.details}</p>
           </div>
         )}
 
-        <div className="pt-3 border-t border-gray-200">
+        <div className='border-t border-gray-200 pt-3'>
           <Button
-            variant="outline"
-            size="sm"
+            variant='outline'
+            size='sm'
             fullWidth
             onClick={() => onRunCheck(healthCheck.service)}
             loading={isRunning}
@@ -116,14 +122,15 @@ const SystemStats: React.FC<SystemStatsProps> = ({ stats }) => {
     value,
     unit = '%',
   }) => (
-    <div className="space-y-2">
-      <div className="flex justify-between items-center">
-        <span className="text-sm font-medium text-gray-700">{label}</span>
-        <span className="text-sm text-gray-900">
-          {value}{unit}
+    <div className='space-y-2'>
+      <div className='flex items-center justify-between'>
+        <span className='text-sm font-medium text-gray-700'>{label}</span>
+        <span className='text-sm text-gray-900'>
+          {value}
+          {unit}
         </span>
       </div>
-      <div className="w-full bg-gray-200 rounded-full h-2">
+      <div className='h-2 w-full rounded-full bg-gray-200'>
         <div
           className={`h-2 rounded-full transition-all duration-300 ${getUsageColor(value)}`}
           style={{ width: `${Math.min(value, 100)}%` }}
@@ -133,16 +140,22 @@ const SystemStats: React.FC<SystemStatsProps> = ({ stats }) => {
   );
 
   return (
-    <Card className="p-6">
-      <h3 className="text-lg font-semibold text-gray-900 mb-4">System Resources</h3>
-      <div className="space-y-4">
-        <StatBar label="CPU Usage" value={stats.cpuUsage} />
-        <StatBar label="Memory Usage" value={stats.memoryUsage} />
-        <StatBar label="Disk Usage" value={stats.diskUsage} />
-        <div className="pt-3 border-t border-gray-200">
-          <div className="flex justify-between items-center">
-            <span className="text-sm font-medium text-gray-700">Active Connections</span>
-            <span className="text-sm text-gray-900">{stats.activeConnections}</span>
+    <Card className='p-6'>
+      <h3 className='mb-4 text-lg font-semibold text-gray-900'>
+        System Resources
+      </h3>
+      <div className='space-y-4'>
+        <StatBar label='CPU Usage' value={stats.cpuUsage} />
+        <StatBar label='Memory Usage' value={stats.memoryUsage} />
+        <StatBar label='Disk Usage' value={stats.diskUsage} />
+        <div className='border-t border-gray-200 pt-3'>
+          <div className='flex items-center justify-between'>
+            <span className='text-sm font-medium text-gray-700'>
+              Active Connections
+            </span>
+            <span className='text-sm text-gray-900'>
+              {stats.activeConnections}
+            </span>
           </div>
         </div>
       </div>
@@ -174,23 +187,30 @@ const LogViewer: React.FC<LogViewerProps> = ({ logs }) => {
   };
 
   return (
-    <Card className="p-6">
-      <h3 className="text-lg font-semibold text-gray-900 mb-4">Recent Logs</h3>
-      <div className="space-y-2 max-h-96 overflow-y-auto">
+    <Card className='p-6'>
+      <h3 className='mb-4 text-lg font-semibold text-gray-900'>Recent Logs</h3>
+      <div className='max-h-96 space-y-2 overflow-y-auto'>
         {logs.map((log, index) => (
-          <div key={index} className="flex items-start space-x-3 p-3 bg-gray-50 rounded-md">
-            <span className={`px-2 py-1 text-xs font-medium rounded ${getLevelColor(log.level)}`}>
+          <div
+            key={index}
+            className='flex items-start space-x-3 rounded-md bg-gray-50 p-3'
+          >
+            <span
+              className={`rounded px-2 py-1 text-xs font-medium ${getLevelColor(log.level)}`}
+            >
               {log.level.toUpperCase()}
             </span>
-            <div className="flex-1 min-w-0">
-              <div className="flex items-center justify-between">
-                <p className="text-sm text-gray-900">{log.message}</p>
-                <span className="text-xs text-gray-500">
+            <div className='min-w-0 flex-1'>
+              <div className='flex items-center justify-between'>
+                <p className='text-sm text-gray-900'>{log.message}</p>
+                <span className='text-xs text-gray-500'>
                   {log.timestamp.toLocaleTimeString()}
                 </span>
               </div>
               {log.service && (
-                <p className="text-xs text-gray-500 mt-1">Service: {log.service}</p>
+                <p className='mt-1 text-xs text-gray-500'>
+                  Service: {log.service}
+                </p>
               )}
             </div>
           </div>
@@ -249,7 +269,7 @@ export const SystemMonitoring: React.FC = () => {
 
   useEffect(() => {
     fetchHealthChecks();
-    
+
     // Set up auto-refresh every 30 seconds
     const interval = setInterval(fetchHealthChecks, 30000);
     return () => clearInterval(interval);
@@ -272,9 +292,7 @@ export const SystemMonitoring: React.FC = () => {
       setRunningChecks(prev => new Set(prev).add(service));
       const updatedCheck = await adminService.runHealthCheck(service);
       setHealthChecks(prev =>
-        prev.map(check =>
-          check.service === service ? updatedCheck : check
-        )
+        prev.map(check => (check.service === service ? updatedCheck : check))
       );
     } catch (error) {
       console.error('Failed to run health check:', error);
@@ -288,30 +306,30 @@ export const SystemMonitoring: React.FC = () => {
   };
 
   const handleRunAllChecks = async () => {
-    const promises = healthChecks.map(check => handleRunHealthCheck(check.service));
+    const promises = healthChecks.map(check =>
+      handleRunHealthCheck(check.service)
+    );
     await Promise.all(promises);
   };
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center h-64">
-        <Spinner size="lg" />
+      <div className='flex h-64 items-center justify-center'>
+        <Spinner size='lg' />
       </div>
     );
   }
 
   return (
-    <div className="space-y-6">
+    <div className='space-y-6'>
       {/* Header */}
-      <div className="flex justify-between items-center">
-        <h2 className="text-2xl font-bold text-gray-900">System Monitoring</h2>
-        <div className="space-x-2">
-          <Button variant="outline" onClick={fetchHealthChecks}>
+      <div className='flex items-center justify-between'>
+        <h2 className='text-2xl font-bold text-gray-900'>System Monitoring</h2>
+        <div className='space-x-2'>
+          <Button variant='outline' onClick={fetchHealthChecks}>
             Refresh
           </Button>
-          <Button onClick={handleRunAllChecks}>
-            Run All Checks
-          </Button>
+          <Button onClick={handleRunAllChecks}>Run All Checks</Button>
         </div>
       </div>
 
@@ -320,9 +338,11 @@ export const SystemMonitoring: React.FC = () => {
 
       {/* Health Checks */}
       <div>
-        <h3 className="text-lg font-semibold text-gray-900 mb-4">Service Health Checks</h3>
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {healthChecks.map((healthCheck) => (
+        <h3 className='mb-4 text-lg font-semibold text-gray-900'>
+          Service Health Checks
+        </h3>
+        <div className='grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3'>
+          {healthChecks.map(healthCheck => (
             <HealthCheckCard
               key={healthCheck.service}
               healthCheck={healthCheck}

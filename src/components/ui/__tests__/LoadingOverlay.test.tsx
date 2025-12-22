@@ -9,7 +9,7 @@ describe('LoadingOverlay', () => {
         <div>Child content</div>
       </LoadingOverlay>
     );
-    
+
     expect(screen.getByText('Child content')).toBeInTheDocument();
     expect(screen.queryByTestId('loading-overlay')).not.toBeInTheDocument();
   });
@@ -20,7 +20,7 @@ describe('LoadingOverlay', () => {
         <div>Child content</div>
       </LoadingOverlay>
     );
-    
+
     expect(screen.getByText('Child content')).toBeInTheDocument();
     expect(screen.getByTestId('loading-overlay')).toBeInTheDocument();
     expect(screen.getAllByText('Loading...').length).toBeGreaterThan(0);
@@ -29,11 +29,11 @@ describe('LoadingOverlay', () => {
 
   it('renders custom message', () => {
     render(
-      <LoadingOverlay isVisible={true} message="Processing...">
+      <LoadingOverlay isVisible={true} message='Processing...'>
         <div>Child content</div>
       </LoadingOverlay>
     );
-    
+
     expect(screen.getByText('Processing...')).toBeInTheDocument();
   });
 
@@ -43,7 +43,7 @@ describe('LoadingOverlay', () => {
         <div>Child content</div>
       </LoadingOverlay>
     );
-    
+
     const overlay = screen.getByTestId('loading-overlay');
     expect(overlay).toHaveClass('bg-background/50');
     expect(overlay).not.toHaveClass('backdrop-blur-sm');
@@ -55,29 +55,29 @@ describe('LoadingOverlay', () => {
         <div>Child content</div>
       </LoadingOverlay>
     );
-    
+
     const overlay = screen.getByTestId('loading-overlay');
     expect(overlay).toHaveClass('bg-background/80', 'backdrop-blur-sm');
   });
 
   it('applies custom className', () => {
     render(
-      <LoadingOverlay isVisible={true} className="custom-overlay">
+      <LoadingOverlay isVisible={true} className='custom-overlay'>
         <div>Child content</div>
       </LoadingOverlay>
     );
-    
+
     const container = screen.getByTestId('loading-overlay').parentElement;
     expect(container).toHaveClass('custom-overlay');
   });
 
   it('has proper accessibility attributes', () => {
     render(
-      <LoadingOverlay isVisible={true} message="Saving data">
+      <LoadingOverlay isVisible={true} message='Saving data'>
         <div>Child content</div>
       </LoadingOverlay>
     );
-    
+
     const overlay = screen.getByTestId('loading-overlay');
     expect(overlay).toHaveAttribute('role', 'status');
     expect(overlay).toHaveAttribute('aria-live', 'polite');

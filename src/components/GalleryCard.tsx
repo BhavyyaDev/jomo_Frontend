@@ -1,85 +1,112 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import type { GalleryItem } from '../hooks/useGalleryService';
-import { Mascot } from './ui/Mascot';
-import { QueuedAnimation } from './ui/QueuedAnimation';
-import { ProcessingAnimation } from './ui/ProcessingAnimation';
+import { BackgroundGradientAnimationGallery } from './ui/BackgroundGradientAnimationGallery';
 
-// Optimized Pixel Card Component for shimmer effects
-const PixelCard = React.memo(({
-  children,
-  variant = "default",
-  className = "",
-  ...props
-}: {
-  children: React.ReactNode;
-  variant?: "processing" | "failed" | "pending" | "default";
+interface GradientColors {
+  start: string;
+  end: string;
+  c1: string;
+  c2: string;
+  c3: string;
+  c4: string;
+  c5: string;
+  pointer: string;
+}
+
+interface CardBaseProps {
+  label?: string;
+  colors: GradientColors;
+  dotColor?: string;
   className?: string;
-  [key: string]: any;
+  children?: React.ReactNode;
+  onClick?: () => void;
+  isVisible?: boolean;
+}
+
+const CardBase: React.FC<CardBaseProps> = ({
+  label,
+  colors,
+  dotColor,
+  className,
+  children,
+  onClick,
+  isVisible = true,
 }) => {
-  const getColors = () => {
-    switch (variant) {
-      case "processing":
-        return ["#3b82f6", "#60a5fa", "#93c5fd"];
-      case "failed":
-        return ["#ef4444", "#f87171", "#fca5a5"];
-      case "pending":
-        return ["#eab308", "#facc15", "#fde047"];
-      default:
-        return ["#6b7280", "#9ca3af", "#d1d5db"];
-    }
-  };
-
-  // Memoize initial pixels to avoid recalculation
-  const initialPixels = useMemo(() => {
-    const colors = getColors();
-    const newPixels = [];
-    for (let i = 0; i < 30; i++) { // Reduced from 50 to 30 for better performance
-      newPixels.push({
-        x: Math.random() * 100,
-        y: Math.random() * 100,
-        color: colors[Math.floor(Math.random() * colors.length)],
-        opacity: Math.random() * 0.6 + 0.2
-      });
-    }
-    return newPixels;
-  }, [variant]);
-
-  const [pixels, setPixels] = useState(initialPixels);
-
-  React.useEffect(() => {
-    const interval = setInterval(() => {
-      setPixels(prev => prev.map(pixel => ({
-        ...pixel,
-        opacity: Math.random() * 0.8 + 0.2
-      })));
-    }, 2000);
-    return () => clearInterval(interval);
-  }, []);
-
   return (
     <div
-      className={`relative overflow-hidden ${className}`}
-      {...props}
+      role='button'
+      tabIndex={0}
+      className={`group relative aspect-[4/5] w-full cursor-pointer overflow-hidden rounded-[20px] shadow-2xl ${className}`}
+      onClick={onClick}
+      onKeyDown={e => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          onClick?.();
+        }
+      }}
     >
-      {/* Pixel Overlay */}
-      <div className="absolute inset-0 pointer-events-none">
-        {pixels.map((pixel, i) => (
-          <div
-            key={i}
-            className="absolute w-2 h-2 rounded-sm transition-opacity duration-2000"
-            style={{
-              left: `${pixel.x}%`,
-              top: `${pixel.y}%`,
-              backgroundColor: pixel.color,
-              opacity: pixel.opacity,
-            }}
-          />
-        ))}
+      {/* Complex Background Animation */}
+      <BackgroundGradientAnimationGallery
+        gradientBackgroundStart={colors.start}
+        gradientBackgroundEnd={colors.end}
+        firstColor={colors.c1}
+        secondColor={colors.c2}
+        thirdColor={colors.c3}
+        fourthColor={colors.c4}
+        fifthColor={colors.c5}
+        pointerColor={colors.pointer}
+        size='120%'
+        blendingValue='hard-light'
+        className='absolute inset-0'
+        containerClassName='absolute inset-0'
+        interactive={false}
+        isVisible={isVisible}
+      />
+
+      {/* Noise Overlay for texture */}
+      <div className="pointer-events-none absolute inset-0 z-10 bg-[url('https://grainy-gradients.vercel.app/noise.svg')] bg-repeat opacity-[0.05] mix-blend-overlay" />
+
+      {/* Glassmorphic Foreground Content */}
+      <div className='pointer-events-none absolute inset-0 z-20 flex flex-col'>
+        {children ? (
+          <div className='pointer-events-auto h-full w-full'>{children}</div>
+        ) : (
+          <div className='flex h-full flex-col justify-end p-6'>
+            {/* Status Badge */}
+            <div className='pointer-events-auto self-start'>
+              <div className='relative overflow-hidden rounded-full border border-white/20 bg-white/10 px-4 py-2 shadow-lg backdrop-blur-md transition-transform duration-500 ease-out group-hover:scale-105 group-hover:bg-white/15'>
+                <div className='flex items-center gap-3'>
+                  {/* Glowing Dot */}
+                  {dotColor && (
+                    <div className='relative flex h-2.5 w-2.5'>
+                      <span
+                        className={`absolute inline-flex h-full w-full animate-ping rounded-full opacity-75 ${dotColor}`}
+                      ></span>
+                      <span
+                        className={`relative inline-flex h-2.5 w-2.5 rounded-full shadow-[0_0_12px_rgba(255,255,255,0.6)] ${dotColor}`}
+                      ></span>
+                    </div>
+                  )}
+                  {/* Text */}
+                  {label && (
+                    <span className='text-sm font-semibold uppercase tracking-wide text-white drop-shadow-md'>
+                      {label}
+                    </span>
+                  )}
+                </div>
+                {/* Shine effect on badge */}
+                <div className='absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/20 to-transparent group-hover:animate-[shimmer_1.5s_infinite]' />
+              </div>
+            </div>
+          </div>
+        )}
       </div>
-      {children}
+
+      {/* Border gradient overlay */}
+      <div className='pointer-events-none absolute inset-0 z-30 rounded-[20px] border border-white/10 ring-1 ring-inset ring-white/5' />
     </div>
   );
-});
+};
 
 interface GalleryCardProps {
   item: GalleryItem;
@@ -88,54 +115,65 @@ interface GalleryCardProps {
   onRetry?: (id: string) => void;
 }
 
-export const GalleryCard: React.FC<GalleryCardProps> = ({
-  item,
-  onSelect,
-}) => {
+export const GalleryCard: React.FC<GalleryCardProps> = ({ item, onSelect }) => {
   const [imageLoaded, setImageLoaded] = useState(false);
-  const [imageDimensions, setImageDimensions] = useState<{ width: number, height: number } | null>(null);
+  const [imageDimensions, setImageDimensions] = useState<{
+    width: number;
+    height: number;
+  } | null>(null);
+  const [isVisible, setIsVisible] = useState(false);
+  const cardRef = useRef<HTMLDivElement>(null);
 
-  const formatDate = (dateString: string) => {
-    const date = new Date(dateString);
-    return date.toLocaleDateString('en-US', {
-      month: 'short',
-      day: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit'
-    });
-  };
+  // Intersection Observer for performance
+  useEffect(() => {
+    if (!cardRef.current) return;
 
-  const handleDownload = () => {
-    if (!item?.result?.imageUrl) return; // Safety check
+    const observer = new IntersectionObserver(
+      entries => {
+        entries.forEach(entry => {
+          setIsVisible(entry.isIntersecting);
+        });
+      },
+      {
+        threshold: 0.1,
+        rootMargin: '50px',
+      }
+    );
 
-    const imageUrl = item.result.imageUrl;
-    // Ensure the filename extension is .png
-    const filename = `poster-${item._id.slice(-6)}.png`;
+    observer.observe(cardRef.current);
 
-    // 1. Create a URL object
-    const url = new URL(imageUrl);
+    return () => {
+      observer.disconnect();
+    };
+  }, []);
 
-    // 2. Add the ImageKit parameters
-    url.searchParams.append('ik-attachment', 'true');
-    url.searchParams.append('ik-filename', filename);
+  const handleDownload = async () => {
+    if (!item?.result?.imageUrl) return;
 
-    // 3. --- THIS IS THE FIX ---
-    // The correct parameter is 'tr' (for transform)
-    // and the value is 'f-png' (for format-png).
-    url.searchParams.append('tr', 'f-png');
+    try {
+      const imageUrl = item.result.imageUrl;
+      const filename = `poster-${item._id.slice(-6)}-${Date.now()}.png`;
 
-    // 4. Create a temporary link
-    const link = document.createElement('a');
-    link.href = url.href;
+      // Fetch the image as a blob
+      const response = await fetch(imageUrl);
+      if (!response.ok) throw new Error('Failed to fetch image');
 
-    // 5. Add the 'download' attribute as a fallback
-    // This tells the browser what to name the file, reinforcing 'ik-filename'.
-    link.download = filename;
+      const blob = await response.blob();
+      const blobUrl = URL.createObjectURL(blob);
 
-    // 6. Trigger the download and clean up
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
+      // Create download link
+      const link = document.createElement('a');
+      link.href = blobUrl;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+
+      // Cleanup
+      setTimeout(() => URL.revokeObjectURL(blobUrl), 100);
+    } catch (error) {
+      console.error('Download failed:', error);
+    }
   };
 
   const handleImageLoad = (e: React.SyntheticEvent<HTMLImageElement>) => {
@@ -143,7 +181,7 @@ export const GalleryCard: React.FC<GalleryCardProps> = ({
     const img = e.target as HTMLImageElement;
     setImageDimensions({
       width: img.naturalWidth,
-      height: img.naturalHeight
+      height: img.naturalHeight,
     });
   };
 
@@ -151,8 +189,17 @@ export const GalleryCard: React.FC<GalleryCardProps> = ({
   if (item.status === 'completed' && item.result?.imageUrl) {
     return (
       <div
+        ref={cardRef}
+        role='button'
+        tabIndex={0}
         className='group relative cursor-pointer break-inside-avoid transition-all duration-500 hover:scale-[1.02] hover:shadow-2xl'
         onClick={() => onSelect?.(item)}
+        onKeyDown={e => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            onSelect?.(item);
+          }
+        }}
         style={{
           aspectRatio: imageDimensions
             ? `${imageDimensions.width}/${imageDimensions.height}`
@@ -160,7 +207,7 @@ export const GalleryCard: React.FC<GalleryCardProps> = ({
         }}
       >
         {/* Image */}
-        <div className='relative h-full w-full overflow-hidden rounded-xl bg-gray-100'>
+        <div className='relative h-full w-full overflow-hidden rounded-xl bg-gray-100 dark:bg-gray-800'>
           {!imageLoaded && (
             <div className='absolute inset-0 flex items-center justify-center'>
               <div className='h-8 w-8 animate-spin rounded-full border-b-2 border-teal-500'></div>
@@ -168,20 +215,20 @@ export const GalleryCard: React.FC<GalleryCardProps> = ({
           )}
           <img
             src={item.result.imageUrl}
-            alt={item.templateId.name}
-            className={`h-full w-full object-cover transition-all duration-500 ${imageLoaded ? 'opacity-100' : 'opacity-0'
-              }`}
+            alt='Generated poster'
+            className={`h-full w-full object-cover transition-all duration-500 ${
+              imageLoaded ? 'opacity-100' : 'opacity-0'
+            }`}
             onLoad={handleImageLoad}
           />
 
-          {/* --- MODIFIED DOWNLOAD BUTTON --- */}
+          {/* Download Button - Visible on hover (desktop) or always (mobile) */}
           <button
             onClick={e => {
               e.stopPropagation();
               handleDownload();
             }}
             title='Download Image'
-            // --- THIS LINE IS CHANGED ---
             className='absolute right-3 top-3 z-10 flex h-8 w-8 items-center justify-center rounded-full bg-black/40 text-white opacity-100 backdrop-blur-sm transition-all duration-300 md:opacity-0 md:hover:scale-110 md:hover:bg-black/60 md:group-hover:opacity-100'
           >
             <svg
@@ -199,7 +246,6 @@ export const GalleryCard: React.FC<GalleryCardProps> = ({
               />
             </svg>
           </button>
-          {/* --- END BUTTON --- */}
 
           {/* Enhanced Gradient Overlay */}
           <div className='absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent opacity-0 transition-all duration-500 group-hover:opacity-100' />
@@ -214,123 +260,131 @@ export const GalleryCard: React.FC<GalleryCardProps> = ({
     );
   }
 
+  // Queued Card
+  if (item.status === 'queued') {
+    return (
+      <div ref={cardRef}>
+        <CardBase
+          label='Queued'
+          colors={{
+            start: 'rgb(10, 10, 30)',
+            end: 'rgb(5, 5, 15)',
+            c1: '100, 150, 255',
+            c2: '200, 200, 255',
+            c3: '50, 50, 80',
+            c4: '80, 100, 150',
+            c5: '150, 180, 220',
+            pointer: '100, 150, 255',
+          }}
+          dotColor='bg-indigo-400'
+          className='ring-1 ring-indigo-500/20'
+          onClick={() => onSelect?.(item)}
+          isVisible={isVisible}
+        />
+      </div>
+    );
+  }
+
+  // Processing Card
   if (item.status === 'processing') {
     return (
-      <div
-        className='group relative aspect-[4/5] cursor-pointer break-inside-avoid rounded-2xl overflow-hidden'
-        onClick={() => onSelect?.(item)}
-      >
-        {/* Processing Animation Background */}
-        <div className='absolute inset-0'>
-          <ProcessingAnimation />
-        </div>
-
-        {/* Overlay with Info */}
-        <div className='absolute inset-0 flex flex-col items-center justify-end p-4 bg-gradient-to-t from-black/60 via-transparent to-transparent'>
-          <p className='text-xs text-white/90 font-medium'>
-            {formatDate(item.createdAt)}
-          </p>
-          <p className='text-sm font-bold text-white mt-1'>
-            Generating...
-          </p>
-        </div>
+      <div ref={cardRef}>
+        <CardBase
+          label='Processing'
+          colors={{
+            start: 'rgb(15, 23, 22)',
+            end: 'rgb(5, 10, 10)',
+            c1: '0, 223, 216',
+            c2: '79, 70, 229',
+            c3: '59, 130, 246',
+            c4: '168, 85, 247',
+            c5: '34, 211, 238',
+            pointer: '0, 223, 216',
+          }}
+          dotColor='bg-cyan-400'
+          className='ring-1 ring-cyan-500/20'
+          onClick={() => onSelect?.(item)}
+          isVisible={isVisible}
+        />
       </div>
     );
   }
 
-  // Failed Card (Responsive)
-  if (item.status === 'failed') {
-    return (
-      <PixelCard
-        variant='failed'
-        className='group relative aspect-[4/5] break-inside-avoid rounded-2xl'
-      >
-        <div className='absolute inset-0 rounded-2xl bg-gradient-to-br from-red-600/40 to-red-700/40'>
-          <div className='absolute inset-0 bg-gradient-to-r from-transparent via-red-300/20 to-transparent' />
-        </div>
-        <div className='absolute inset-0 rounded-2xl border border-red-300/30 bg-white/5 shadow-2xl backdrop-blur-md' />
-
-        {/* Content */}
-        <div className='relative flex h-full flex-col items-center justify-center p-3 text-center xs:p-4 sm:p-6 md:p-8'>
-          {/* Mascot with Failed State */}
-          <div className='mb-3 xs:mb-4 sm:mb-5 md:mb-6'>
-            <h2 className='mb-3 text-base font-bold tracking-wide text-red-200 xs:mb-4 xs:text-lg sm:text-xl md:text-2xl'>
-              FAILED
-            </h2>
-            <div className='flex justify-center opacity-60'>
-              <Mascot size='sm' className='!w-20 !h-20 xs:!w-24 xs:!h-24 sm:!w-28 sm:!h-28 md:!w-32 md:!h-32 lg:!w-40 lg:!h-40 grayscale' animate={false} />
-            </div>
-          </div>
-
-          {/* Info */}
-          <div className='mb-3 space-y-1.5 xs:mb-4 xs:space-y-2 sm:mb-5 sm:space-y-2.5 md:mb-6 md:space-y-3'>
-            <p className='text-[10px] text-white/70 xs:text-xs sm:text-sm'>
-              {formatDate(item.createdAt)}
-            </p>
-            <p className='text-[10px] font-medium uppercase tracking-wider text-red-200 xs:text-xs sm:text-sm'>
-              Generation Failed
-            </p>
-          </div>
-        </div>
-      </PixelCard>
-    );
-  }
-
-  // Pending Card - Check if it's actually pending (base images ready) or queued
-  // In the spec: pending = base images ready, should show "Click to proceed"
-  // But in current backend, pending might mean queued
-  // We'll treat "pending" status as either queued or base-images-ready based on context
-  
-  // For now, treat pending as "Click to proceed" (base images ready)
+  // Pending Card
   if (item.status === 'pending') {
     return (
-      <div
-        className='group relative aspect-[4/5] cursor-pointer break-inside-avoid rounded-2xl overflow-hidden transition-all hover:scale-[1.02]'
-        onClick={() => onSelect?.(item)}
-      >
-        {/* Yellow/Green gradient for pending */}
-        <div className='absolute inset-0 bg-gradient-to-br from-yellow-400 to-amber-500'>
-          <div className='absolute inset-0 animate-pulse bg-gradient-to-r from-transparent via-white/20 to-transparent' />
-        </div>
-
-        {/* Content */}
-        <div className='absolute inset-0 flex flex-col items-center justify-center p-4 text-center'>
-          <div className='mb-4'>
-            <div className='text-5xl mb-3'>✨</div>
-            <h3 className='text-lg font-bold text-white'>
-              Ready to Enhance
-            </h3>
+      <div ref={cardRef}>
+        <CardBase
+          colors={{
+            start: 'rgb(40, 20, 10)',
+            end: 'rgb(20, 10, 5)',
+            c1: '255, 140, 0',
+            c2: '255, 80, 0',
+            c3: '255, 200, 50',
+            c4: '200, 50, 50',
+            c5: '255, 160, 120',
+            pointer: '255, 140, 0',
+          }}
+          className='ring-1 ring-orange-500/20 transition-transform duration-300 hover:-translate-y-1'
+          onClick={() => onSelect?.(item)}
+          isVisible={isVisible}
+        >
+          <div className='flex h-full w-full items-center justify-center'>
+            <div className='relative overflow-hidden rounded-full border border-white/20 bg-white/5 px-4 py-2 shadow-xl backdrop-blur-md transition-all duration-300 hover:scale-105 hover:border-white/30 hover:bg-white/10 group-hover:shadow-2xl sm:px-6 sm:py-2.5'>
+              <span className='text-[10px] font-semibold uppercase tracking-[0.15em] text-white/80 group-hover:text-white sm:text-xs sm:tracking-[0.2em]'>
+                Click to preview
+              </span>
+              {/* Subtle shine */}
+              <div className='absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/10 to-transparent hover:animate-[shimmer_1s_infinite]' />
+            </div>
           </div>
-          <p className='text-sm text-white/90 font-medium mb-2'>
-            Click to proceed
-          </p>
-          <p className='text-xs text-white/70'>
-            {formatDate(item.createdAt)}
-          </p>
-        </div>
+        </CardBase>
       </div>
     );
   }
 
-  // Default/Queued Card - Use QueuedAnimation
+  // Failed Card
+  if (item.status === 'failed') {
+    return (
+      <div ref={cardRef}>
+        <CardBase
+          label='Failed'
+          colors={{
+            start: 'rgb(40, 0, 10)',
+            end: 'rgb(20, 0, 5)',
+            c1: '255, 50, 50',
+            c2: '200, 0, 100',
+            c3: '150, 0, 200',
+            c4: '255, 100, 50',
+            c5: '255, 150, 150',
+            pointer: '255, 50, 50',
+          }}
+          dotColor='bg-rose-500'
+          className='ring-1 ring-rose-500/20'
+          onClick={() => onSelect?.(item)}
+          isVisible={isVisible}
+        />
+      </div>
+    );
+  }
+
+  // Default fallback
   return (
     <div
-      className='group relative aspect-[4/5] cursor-pointer break-inside-avoid rounded-2xl overflow-hidden'
+      ref={cardRef}
+      role='button'
+      tabIndex={0}
+      className='group relative aspect-[4/5] cursor-pointer break-inside-avoid overflow-hidden rounded-2xl bg-gray-200 dark:bg-gray-800'
       onClick={() => onSelect?.(item)}
+      onKeyDown={e => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          onSelect?.(item);
+        }
+      }}
     >
-      {/* Queued Animation Background */}
-      <div className='absolute inset-0'>
-        <QueuedAnimation />
-      </div>
-
-      {/* Overlay with Info */}
-      <div className='absolute inset-0 flex flex-col items-center justify-end p-4 bg-gradient-to-t from-black/60 via-transparent to-transparent'>
-        <p className='text-xs text-white/90 font-medium'>
-          {formatDate(item.createdAt)}
-        </p>
-        <p className='text-sm font-bold text-white mt-1'>
-          Waiting in queue...
-        </p>
+      <div className='flex h-full items-center justify-center'>
+        <p className='text-sm text-gray-500'>Unknown Status</p>
       </div>
     </div>
   );

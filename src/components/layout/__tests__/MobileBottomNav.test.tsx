@@ -15,7 +15,7 @@ const renderMobileBottomNav = (initialEntries = ['/dashboard']) => {
 describe('MobileBottomNav Component', () => {
   it('renders primary navigation items', () => {
     renderMobileBottomNav();
-    
+
     expect(screen.getByText('Home')).toBeInTheDocument();
     expect(screen.getByText('Profiles')).toBeInTheDocument();
     expect(screen.getByText('Generate')).toBeInTheDocument();
@@ -25,12 +25,27 @@ describe('MobileBottomNav Component', () => {
 
   it('has correct navigation links', () => {
     renderMobileBottomNav();
-    
-    expect(screen.getByText('Home').closest('a')).toHaveAttribute('href', '/dashboard');
-    expect(screen.getByText('Profiles').closest('a')).toHaveAttribute('href', '/profiles');
-    expect(screen.getByText('Generate').closest('a')).toHaveAttribute('href', '/generate');
-    expect(screen.getByText('Gallery').closest('a')).toHaveAttribute('href', '/gallery');
-    expect(screen.getByText('Account').closest('a')).toHaveAttribute('href', '/subscription');
+
+    expect(screen.getByText('Home').closest('a')).toHaveAttribute(
+      'href',
+      '/dashboard'
+    );
+    expect(screen.getByText('Profiles').closest('a')).toHaveAttribute(
+      'href',
+      '/profiles'
+    );
+    expect(screen.getByText('Generate').closest('a')).toHaveAttribute(
+      'href',
+      '/generate'
+    );
+    expect(screen.getByText('Gallery').closest('a')).toHaveAttribute(
+      'href',
+      '/gallery'
+    );
+    expect(screen.getByText('Account').closest('a')).toHaveAttribute(
+      'href',
+      '/subscription'
+    );
   });
 
   it('highlights active navigation item', () => {
@@ -41,14 +56,14 @@ describe('MobileBottomNav Component', () => {
     });
 
     renderMobileBottomNav();
-    
+
     const homeLink = screen.getByText('Home').closest('a');
     expect(homeLink).toHaveClass('text-primary', 'bg-primary/10');
   });
 
   it('shows icons for each navigation item', () => {
     const { container } = renderMobileBottomNav();
-    
+
     // Check that each nav item has an icon (svg element)
     const navItems = container.querySelectorAll('nav a');
     navItems.forEach(item => {
@@ -58,7 +73,7 @@ describe('MobileBottomNav Component', () => {
 
   it('has proper mobile-only styling', () => {
     const { container } = renderMobileBottomNav();
-    
+
     const nav = container.querySelector('nav');
     expect(nav).toHaveClass('lg:hidden'); // Hidden on desktop
     expect(nav).toHaveClass('fixed', 'bottom-0'); // Fixed at bottom
@@ -66,7 +81,7 @@ describe('MobileBottomNav Component', () => {
 
   it('has proper backdrop blur and transparency', () => {
     const { container } = renderMobileBottomNav();
-    
+
     const nav = container.querySelector('nav');
     expect(nav).toHaveClass('bg-card/95', 'backdrop-blur-xl');
   });

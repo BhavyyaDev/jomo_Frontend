@@ -8,7 +8,7 @@ interface LogoutButtonProps {
 }
 
 export const LogoutButton: React.FC<LogoutButtonProps> = ({
-  className = "",
+  className = '',
   compact = false,
 }) => {
   const { logout } = useAuth0();
@@ -24,35 +24,28 @@ export const LogoutButton: React.FC<LogoutButtonProps> = ({
   return (
     <button
       onClick={handleLogout}
-      aria-label="Sign out"
-      title="Sign out"
-      className={`group relative overflow-hidden inline-flex items-center justify-center
-        ${compact ? "px-3 py-2" : "px-5 py-2.5"}
-        rounded-xl font-semibold tracking-wide
-        bg-gradient-to-r from-rose-600 to-red-500
-        text-white shadow-md hover:shadow-lg
-        transition-all duration-300 hover:scale-[1.03]
-        focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-400
-        ${className}`}
+      aria-label='Sign out'
+      title='Sign out'
+      className={`group relative inline-flex items-center justify-center overflow-hidden ${compact ? 'px-3 py-2' : 'px-5 py-2.5'} rounded-xl bg-gradient-to-r from-rose-600 to-red-500 font-semibold tracking-wide text-white shadow-md transition-all duration-300 hover:scale-[1.03] hover:shadow-lg focus:outline-none focus:ring-2 focus:ring-red-400 focus:ring-offset-2 ${className}`}
     >
       {/* Icon */}
       <LogOut
         className={`${
-          compact ? "w-4 h-4" : "w-4 h-4 sm:w-5 sm:h-5"
-        } mr-0 sm:mr-2 transition-transform duration-300 group-hover:rotate-12`}
+          compact ? 'h-4 w-4' : 'h-4 w-4 sm:h-5 sm:w-5'
+        } mr-0 transition-transform duration-300 group-hover:rotate-12 sm:mr-2`}
       />
 
       {/* Label */}
       <span
         className={`transition-opacity duration-300 ${
-          compact ? "hidden sm:inline" : "inline"
+          compact ? 'hidden sm:inline' : 'inline'
         }`}
       >
         Sign Out
       </span>
 
       {/* Ripple effect */}
-      <span className="absolute inset-0 rounded-xl bg-white/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+      <span className='absolute inset-0 rounded-xl bg-white/10 opacity-0 transition-opacity duration-300 group-hover:opacity-100' />
     </button>
   );
 };

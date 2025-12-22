@@ -18,7 +18,7 @@ const mockInnerWidth = (width: number) => {
 
 const renderLayout = (props = {}) => {
   const defaultProps = {
-    children: <div data-testid="test-content">Test Content</div>,
+    children: <div data-testid='test-content'>Test Content</div>,
     showBreadcrumbs: true,
     ...props,
   };
@@ -47,7 +47,7 @@ describe('Layout Responsive Behavior', () => {
 
   it('has responsive layout structure', () => {
     const { container } = renderLayout();
-    
+
     // Check for main layout structure
     const mainLayout = container.querySelector('.flex.h-screen');
     expect(mainLayout).toBeInTheDocument();
@@ -55,7 +55,7 @@ describe('Layout Responsive Behavior', () => {
 
   it('shows mobile bottom navigation', () => {
     renderLayout();
-    
+
     // Mobile nav should be present (though hidden on desktop with lg:hidden)
     const mobileNav = screen.getByText('Home');
     expect(mobileNav).toBeInTheDocument();
@@ -63,7 +63,7 @@ describe('Layout Responsive Behavior', () => {
 
   it('has gradient background decorations', () => {
     const { container } = renderLayout();
-    
+
     // Check for gradient elements
     const gradients = container.querySelectorAll('[class*="bg-gradient-to"]');
     expect(gradients.length).toBeGreaterThan(0);
@@ -71,8 +71,10 @@ describe('Layout Responsive Behavior', () => {
 
   it('includes header with brand name', () => {
     renderLayout();
-    
+
     // Look for Jomobit in the header specifically (h1 element)
-    expect(screen.getByRole('heading', { name: 'Jomobit' })).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { name: 'Jomobit' })
+    ).toBeInTheDocument();
   });
 });

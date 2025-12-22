@@ -15,16 +15,21 @@ interface TabButtonProps {
   children: React.ReactNode;
 }
 
-const TabButton: React.FC<TabButtonProps> = ({ tab, activeTab, onClick, children }) => {
+const TabButton: React.FC<TabButtonProps> = ({
+  tab,
+  activeTab,
+  onClick,
+  children,
+}) => {
   const isActive = tab === activeTab;
-  
+
   return (
     <button
       onClick={() => onClick(tab)}
-      className={`px-4 py-2 text-sm font-medium rounded-md transition-colors ${
+      className={`rounded-md px-4 py-2 text-sm font-medium transition-colors ${
         isActive
           ? 'bg-blue-600 text-white'
-          : 'text-gray-600 hover:text-gray-900 hover:bg-gray-100'
+          : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900'
       }`}
     >
       {children}
@@ -52,39 +57,49 @@ export const AdminPage: React.FC = () => {
 
   return (
     <Layout>
-      <div className="space-y-6">
+      <div className='space-y-6'>
         {/* Header */}
-        <div className="bg-white shadow">
-          <div className="px-6 py-4">
-            <h1 className="text-2xl font-bold text-gray-900">Admin Panel</h1>
-            <p className="text-gray-600 mt-1">
+        <div className='bg-white shadow'>
+          <div className='px-6 py-4'>
+            <h1 className='text-2xl font-bold text-gray-900'>Admin Panel</h1>
+            <p className='mt-1 text-gray-600'>
               Manage users, templates, and monitor system health
             </p>
           </div>
         </div>
 
         {/* Navigation Tabs */}
-        <Card className="p-1">
-          <nav className="flex space-x-1">
-            <TabButton tab="dashboard" activeTab={activeTab} onClick={setActiveTab}>
+        <Card className='p-1'>
+          <nav className='flex space-x-1'>
+            <TabButton
+              tab='dashboard'
+              activeTab={activeTab}
+              onClick={setActiveTab}
+            >
               Dashboard
             </TabButton>
-            <TabButton tab="users" activeTab={activeTab} onClick={setActiveTab}>
+            <TabButton tab='users' activeTab={activeTab} onClick={setActiveTab}>
               User Management
             </TabButton>
-            <TabButton tab="templates" activeTab={activeTab} onClick={setActiveTab}>
+            <TabButton
+              tab='templates'
+              activeTab={activeTab}
+              onClick={setActiveTab}
+            >
               Templates
             </TabButton>
-            <TabButton tab="monitoring" activeTab={activeTab} onClick={setActiveTab}>
+            <TabButton
+              tab='monitoring'
+              activeTab={activeTab}
+              onClick={setActiveTab}
+            >
               System Monitoring
             </TabButton>
           </nav>
         </Card>
 
         {/* Content */}
-        <div className="min-h-screen">
-          {renderContent()}
-        </div>
+        <div className='min-h-screen'>{renderContent()}</div>
       </div>
     </Layout>
   );

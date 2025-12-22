@@ -24,20 +24,20 @@ export const Breadcrumbs: React.FC = () => {
   const pathSegments = location.pathname.split('/').filter(Boolean);
 
   // Generate breadcrumb items
-  const breadcrumbs: BreadcrumbItem[] = [
-    { label: 'Home', href: '/dashboard' }
-  ];
+  const breadcrumbs: BreadcrumbItem[] = [{ label: 'Home', href: '/dashboard' }];
 
   let currentPath = '';
   pathSegments.forEach((segment, index) => {
     currentPath += `/${segment}`;
-    const label = routeLabels[currentPath] || segment.charAt(0).toUpperCase() + segment.slice(1);
-    
+    const label =
+      routeLabels[currentPath] ||
+      segment.charAt(0).toUpperCase() + segment.slice(1);
+
     // Don't add href for the last item (current page)
     const isLast = index === pathSegments.length - 1;
     breadcrumbs.push({
       label,
-      href: isLast ? undefined : currentPath
+      href: isLast ? undefined : currentPath,
     });
   });
 
@@ -47,25 +47,28 @@ export const Breadcrumbs: React.FC = () => {
   }
 
   return (
-    <nav className="flex items-center space-x-2 text-sm text-muted-foreground" aria-label="Breadcrumb">
-      <ol className="flex items-center space-x-2">
+    <nav
+      className='flex items-center space-x-2 text-sm text-muted-foreground'
+      aria-label='Breadcrumb'
+    >
+      <ol className='flex items-center space-x-2'>
         {breadcrumbs.map((item, index) => (
-          <li key={index} className="flex items-center">
+          <li key={index} className='flex items-center'>
             {index > 0 && (
-              <ChevronRight className="h-4 w-4 mx-2 text-muted-foreground/50" />
+              <ChevronRight className='mx-2 h-4 w-4 text-muted-foreground/50' />
             )}
-            
+
             {item.href ? (
               <Link
                 to={item.href}
-                className="flex items-center space-x-1 hover:text-foreground transition-colors"
+                className='flex items-center space-x-1 transition-colors hover:text-foreground'
               >
-                {index === 0 && <Home className="h-4 w-4" />}
+                {index === 0 && <Home className='h-4 w-4' />}
                 <span>{item.label}</span>
               </Link>
             ) : (
-              <span className="flex items-center space-x-1 text-foreground font-medium">
-                {index === 0 && <Home className="h-4 w-4" />}
+              <span className='flex items-center space-x-1 font-medium text-foreground'>
+                {index === 0 && <Home className='h-4 w-4' />}
                 <span>{item.label}</span>
               </span>
             )}

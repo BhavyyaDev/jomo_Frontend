@@ -13,7 +13,7 @@ describe('PageLoader', () => {
   });
 
   it('renders with custom message', () => {
-    render(<PageLoader message="Please wait..." />);
+    render(<PageLoader message='Please wait...' />);
     expect(screen.getByText('Please wait...')).toBeInTheDocument();
   });
 
@@ -25,26 +25,26 @@ describe('PageLoader', () => {
   });
 
   it('renders minimal variant correctly', () => {
-    render(<PageLoader variant="minimal" message="Loading data..." />);
+    render(<PageLoader variant='minimal' message='Loading data...' />);
     expect(screen.getByText('Loading data...')).toBeInTheDocument();
     expect(screen.getByTestId('spinner')).toBeInTheDocument();
   });
 
   it('renders branded variant correctly', () => {
-    render(<PageLoader variant="branded" message="Initializing..." />);
+    render(<PageLoader variant='branded' message='Initializing...' />);
     expect(screen.getByText('Initializing...')).toBeInTheDocument();
     expect(screen.getByTestId('spinner')).toBeInTheDocument();
     expect(screen.getByText('J')).toBeInTheDocument(); // Logo placeholder
   });
 
   it('applies custom className', () => {
-    render(<PageLoader className="custom-loader" />);
+    render(<PageLoader className='custom-loader' />);
     const loader = screen.getByTestId('page-loader');
     expect(loader).toHaveClass('custom-loader');
   });
 
   it('has proper accessibility attributes', () => {
-    render(<PageLoader message="Loading content" />);
+    render(<PageLoader message='Loading content' />);
     const loader = screen.getByTestId('page-loader');
     expect(loader).toHaveAttribute('role', 'status');
     expect(loader).toHaveAttribute('aria-live', 'polite');

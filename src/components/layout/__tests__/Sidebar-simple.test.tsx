@@ -27,7 +27,7 @@ const renderSidebar = (props = {}) => {
 describe('Sidebar Component - Basic Functionality', () => {
   it('renders navigation items', () => {
     renderSidebar();
-    
+
     expect(screen.getByText('Dashboard')).toBeInTheDocument();
     expect(screen.getByText('Profiles')).toBeInTheDocument();
     expect(screen.getByText('Templates')).toBeInTheDocument();
@@ -39,7 +39,7 @@ describe('Sidebar Component - Basic Functionality', () => {
 
   it('shows user info in footer', () => {
     renderSidebar();
-    
+
     expect(screen.getByText('Test User')).toBeInTheDocument();
     expect(screen.getByText('test@example.com')).toBeInTheDocument();
   });
@@ -47,29 +47,29 @@ describe('Sidebar Component - Basic Functionality', () => {
   it('calls onClose when close button is clicked', () => {
     const onClose = vi.fn();
     renderSidebar({ onClose });
-    
+
     const closeButton = screen.getByRole('button');
     fireEvent.click(closeButton);
-    
+
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
   it('shows brand name in mobile header', () => {
     renderSidebar();
-    
+
     expect(screen.getByText('Jomobit')).toBeInTheDocument();
   });
 
   it('applies correct styles when open', () => {
     const { container } = renderSidebar({ isOpen: true });
-    
+
     const sidebar = container.querySelector('aside');
     expect(sidebar).toHaveClass('translate-x-0');
   });
 
   it('applies correct styles when closed', () => {
     const { container } = renderSidebar({ isOpen: false });
-    
+
     const sidebar = container.querySelector('aside');
     expect(sidebar).toHaveClass('-translate-x-full');
   });

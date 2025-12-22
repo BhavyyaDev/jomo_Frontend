@@ -25,10 +25,7 @@ export function useApiService() {
   }
 
   // Generic API call with Authorization header
-  async function callApi<T>(
-    url: string,
-    options?: RequestInit
-  ): Promise<T> {
+  async function callApi<T>(url: string, options?: RequestInit): Promise<T> {
     const token = await getValidToken();
     if (!token) {
       throw new Error('No valid auth token available');
@@ -47,7 +44,9 @@ export function useApiService() {
 
     if (!response.ok) {
       const errorText = await response.text();
-      throw new Error(`API error: ${response.status} ${response.statusText} - ${errorText}`);
+      throw new Error(
+        `API error: ${response.status} ${response.statusText} - ${errorText}`
+      );
     }
 
     // Assuming JSON response - adjust if you expect something else

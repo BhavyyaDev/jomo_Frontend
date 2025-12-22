@@ -33,7 +33,7 @@ export const TemplateDetailModal: React.FC<TemplateDetailModalProps> = ({
 
   const fetchSimilarTemplates = async () => {
     if (!template) return;
-    
+
     setLoadingSimilar(true);
     try {
       const similar = await templateService.getSimilarTemplates(template.id);
@@ -73,68 +73,74 @@ export const TemplateDetailModal: React.FC<TemplateDetailModalProps> = ({
   if (!template) return null;
 
   return (
-    <Modal
-      isOpen={isOpen}
-      onClose={onClose}
-      title={template.name}
-      size="xl"
-    >
-      <div className="space-y-6">
+    <Modal isOpen={isOpen} onClose={onClose} title={template.name} size='xl'>
+      <div className='space-y-6'>
         {/* Template Preview */}
-        <div className="flex flex-col lg:flex-row gap-6">
-          <div className="flex-1">
-            <div className="aspect-video bg-muted rounded-lg overflow-hidden">
+        <div className='flex flex-col gap-6 lg:flex-row'>
+          <div className='flex-1'>
+            <div className='aspect-video overflow-hidden rounded-lg bg-muted'>
               <img
                 src={template.previewUrl}
                 alt={template.name}
-                className="w-full h-full object-cover"
+                className='h-full w-full object-cover'
               />
             </div>
           </div>
-          
-          <div className="lg:w-80 space-y-4">
+
+          <div className='space-y-4 lg:w-80'>
             {/* Template Info */}
             <div>
-              <h3 className="text-lg font-semibold text-foreground mb-2">
+              <h3 className='mb-2 text-lg font-semibold text-foreground'>
                 {template.name}
               </h3>
-              <p className="text-muted-foreground text-sm mb-4">
+              <p className='mb-4 text-sm text-muted-foreground'>
                 {template.description}
               </p>
             </div>
 
             {/* Metadata */}
-            <div className="space-y-3">
-              <div className="flex items-center justify-between">
-                <span className="text-sm text-muted-foreground">Category:</span>
-                <span className="text-sm font-medium text-foreground">
+            <div className='space-y-3'>
+              <div className='flex items-center justify-between'>
+                <span className='text-sm text-muted-foreground'>Category:</span>
+                <span className='text-sm font-medium text-foreground'>
                   {template.category}
                 </span>
               </div>
-              
-              <div className="flex items-center justify-between">
-                <span className="text-sm text-muted-foreground">Aspect Ratio:</span>
-                <span className="text-sm font-medium text-foreground">
+
+              <div className='flex items-center justify-between'>
+                <span className='text-sm text-muted-foreground'>
+                  Aspect Ratio:
+                </span>
+                <span className='text-sm font-medium text-foreground'>
                   {template.aspectRatio}
                 </span>
               </div>
-              
-              <div className="flex items-center justify-between">
-                <span className="text-sm text-muted-foreground">Complexity:</span>
-                <span className={`text-xs px-2 py-1 rounded-full font-medium ${getComplexityColor(template.complexity)}`}>
+
+              <div className='flex items-center justify-between'>
+                <span className='text-sm text-muted-foreground'>
+                  Complexity:
+                </span>
+                <span
+                  className={`rounded-full px-2 py-1 text-xs font-medium ${getComplexityColor(template.complexity)}`}
+                >
                   {template.complexity}
                 </span>
               </div>
-              
-              <div className="flex items-center justify-between">
-                <span className="text-sm text-muted-foreground">Popularity:</span>
-                <div className="flex items-center gap-1">
-                  <span className="text-sm font-medium text-foreground">
+
+              <div className='flex items-center justify-between'>
+                <span className='text-sm text-muted-foreground'>
+                  Popularity:
+                </span>
+                <div className='flex items-center gap-1'>
+                  <span className='text-sm font-medium text-foreground'>
                     {template.popularity}%
                   </span>
-                  <div className="flex items-center">
-                    <svg className="w-4 h-4 text-yellow-400 fill-current" viewBox="0 0 20 20">
-                      <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+                  <div className='flex items-center'>
+                    <svg
+                      className='h-4 w-4 fill-current text-yellow-400'
+                      viewBox='0 0 20 20'
+                    >
+                      <path d='M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z' />
                     </svg>
                   </div>
                 </div>
@@ -143,12 +149,14 @@ export const TemplateDetailModal: React.FC<TemplateDetailModalProps> = ({
 
             {/* Tags */}
             <div>
-              <span className="text-sm text-muted-foreground mb-2 block">Tags:</span>
-              <div className="flex flex-wrap gap-2">
+              <span className='mb-2 block text-sm text-muted-foreground'>
+                Tags:
+              </span>
+              <div className='flex flex-wrap gap-2'>
                 {template.tags.map(tag => (
                   <span
                     key={tag}
-                    className="px-2 py-1 text-xs bg-muted text-muted-foreground rounded-full"
+                    className='rounded-full bg-muted px-2 py-1 text-xs text-muted-foreground'
                   >
                     {tag}
                   </span>
@@ -157,11 +165,7 @@ export const TemplateDetailModal: React.FC<TemplateDetailModalProps> = ({
             </div>
 
             {/* Action Button */}
-            <Button
-              onClick={handleUseTemplate}
-              className="w-full"
-              size="lg"
-            >
+            <Button onClick={handleUseTemplate} className='w-full' size='lg'>
               Use This Template
             </Button>
           </div>
@@ -169,34 +173,34 @@ export const TemplateDetailModal: React.FC<TemplateDetailModalProps> = ({
 
         {/* Similar Templates */}
         <div>
-          <h4 className="text-lg font-semibold text-foreground mb-4">
+          <h4 className='mb-4 text-lg font-semibold text-foreground'>
             Similar Templates
           </h4>
-          
+
           {loadingSimilar ? (
-            <div className="flex justify-center py-8">
-              <Spinner size="md" />
+            <div className='flex justify-center py-8'>
+              <Spinner size='md' />
             </div>
           ) : similarTemplates.length > 0 ? (
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+            <div className='grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-6'>
               {similarTemplates.map(similarTemplate => (
                 <Card
                   key={similarTemplate.id}
-                  className="cursor-pointer hover:shadow-md transition-shadow"
+                  className='cursor-pointer transition-shadow hover:shadow-md'
                   onClick={() => handleSimilarTemplateClick(similarTemplate)}
                 >
-                  <div className="aspect-square">
+                  <div className='aspect-square'>
                     <img
                       src={similarTemplate.thumbnail}
                       alt={similarTemplate.name}
-                      className="w-full h-full object-cover rounded-t-lg"
+                      className='h-full w-full rounded-t-lg object-cover'
                     />
                   </div>
-                  <CardContent className="p-3">
-                    <h5 className="text-sm font-medium text-foreground truncate">
+                  <CardContent className='p-3'>
+                    <h5 className='truncate text-sm font-medium text-foreground'>
                       {similarTemplate.name}
                     </h5>
-                    <p className="text-xs text-muted-foreground mt-1">
+                    <p className='mt-1 text-xs text-muted-foreground'>
                       {similarTemplate.category}
                     </p>
                   </CardContent>
@@ -204,7 +208,7 @@ export const TemplateDetailModal: React.FC<TemplateDetailModalProps> = ({
               ))}
             </div>
           ) : (
-            <div className="text-center py-8 text-muted-foreground">
+            <div className='py-8 text-center text-muted-foreground'>
               No similar templates found
             </div>
           )}

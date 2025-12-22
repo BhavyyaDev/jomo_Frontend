@@ -1,6 +1,6 @@
 /**
  * TypeScript interfaces for Landing Page components
- * 
+ *
  * These interfaces define the props and data structures used across
  * all landing page components, ensuring type safety and reusability.
  */

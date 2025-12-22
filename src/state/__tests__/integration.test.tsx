@@ -52,7 +52,7 @@ describe('State Management Integration', () => {
   it('should export all required atoms', () => {
     // Test that all atoms are properly exported
     const atoms = require('../atoms.ts');
-    
+
     expect(atoms.themeState).toBeDefined();
     expect(atoms.authState).toBeDefined();
     expect(atoms.businessProfilesState).toBeDefined();
@@ -66,7 +66,7 @@ describe('State Management Integration', () => {
   it('should export all required selectors', () => {
     // Test that all selectors are properly exported
     const selectors = require('../selectors.ts');
-    
+
     expect(selectors.availableCreditsSelector).toBeDefined();
     expect(selectors.userPlanSelector).toBeDefined();
     expect(selectors.profileCountSelector).toBeDefined();
@@ -83,14 +83,18 @@ describe('State Management Integration', () => {
   it('should export all required types', () => {
     // Test that all types are properly exported
     const types = require('../index.ts');
-    
+
     // These should be available as types (we can't directly test types, but we can test the module exports)
     expect(typeof types).toBe('object');
   });
 
   it('should have proper atom configurations', () => {
-    const { themeState, authState, creditBalanceState } = require('../atoms.ts');
-    
+    const {
+      themeState,
+      authState,
+      creditBalanceState,
+    } = require('../atoms.ts');
+
     // Test atom keys are unique
     expect(themeState.key).toBe('themeState');
     expect(authState.key).toBe('authState');
@@ -98,8 +102,11 @@ describe('State Management Integration', () => {
   });
 
   it('should have proper selector configurations', () => {
-    const { availableCreditsSelector, userPlanSelector } = require('../selectors.ts');
-    
+    const {
+      availableCreditsSelector,
+      userPlanSelector,
+    } = require('../selectors.ts');
+
     // Test selector keys are unique
     expect(availableCreditsSelector.key).toBe('availableCreditsSelector');
     expect(userPlanSelector.key).toBe('userPlanSelector');
@@ -107,7 +114,7 @@ describe('State Management Integration', () => {
 
   it('should have theme state with localStorage effects', () => {
     const { themeState } = require('../atoms.ts');
-    
+
     // Test that theme state has effects (localStorage persistence)
     expect(themeState.effects).toBeDefined();
     expect(Array.isArray(themeState.effects)).toBeDefined();

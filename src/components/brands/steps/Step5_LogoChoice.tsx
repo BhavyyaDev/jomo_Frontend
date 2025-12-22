@@ -22,16 +22,16 @@ const Step5_LogoChoice: React.FC<Step5_LogoChoiceProps> = ({
   };
 
   return (
-    <div className="grid md:grid-cols-2 gap-6 max-w-3xl mx-auto">
+    <div className='mx-auto grid max-w-3xl gap-6 md:grid-cols-2'>
       <Card
         isSelected={value === 'upload'}
-        className="cursor-pointer hover:shadow-lg transition-all"
+        className='cursor-pointer transition-all hover:shadow-lg'
         onClick={() => handleSelect('upload')}
       >
-        <CardContent className="pt-8 pb-8 text-center">
-          <Upload className="w-16 h-16 mx-auto mb-4 text-primary" />
-          <h3 className="text-xl font-semibold mb-2">Upload Logo</h3>
-          <p className="text-muted-foreground">
+        <CardContent className='pb-8 pt-8 text-center'>
+          <Upload className='mx-auto mb-4 h-16 w-16 text-primary' />
+          <h3 className='mb-2 text-xl font-semibold'>Upload Logo</h3>
+          <p className='text-muted-foreground'>
             I have my own logo ready to upload
           </p>
         </CardContent>
@@ -39,17 +39,17 @@ const Step5_LogoChoice: React.FC<Step5_LogoChoiceProps> = ({
 
       <Card
         isSelected={value === 'generate'}
-        className="cursor-pointer hover:shadow-lg transition-all"
+        className='cursor-pointer transition-all hover:shadow-lg'
         onClick={() => handleSelect('generate')}
       >
-        <CardContent className="pt-8 pb-8 text-center">
-          <Wand2 className="w-16 h-16 mx-auto mb-4 text-primary" />
-          <h3 className="text-xl font-semibold mb-2">Generate with AI</h3>
-          <p className="text-muted-foreground">
+        <CardContent className='pb-8 pt-8 text-center'>
+          <Wand2 className='mx-auto mb-4 h-16 w-16 text-primary' />
+          <h3 className='mb-2 text-xl font-semibold'>Generate with AI</h3>
+          <p className='text-muted-foreground'>
             Let AI create a unique logo for me
           </p>
-          <div className="mt-3 inline-flex items-center gap-1 text-xs text-primary">
-            <Sparkles className="w-3 h-3" />
+          <div className='mt-3 inline-flex items-center gap-1 text-xs text-primary'>
+            <Sparkles className='h-3 w-3' />
             <span>Powered by AI</span>
           </div>
         </CardContent>
