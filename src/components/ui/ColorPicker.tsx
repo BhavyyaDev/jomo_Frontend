@@ -2,11 +2,14 @@ import React, { useState, useCallback } from 'react';
 import { Check, AlertTriangle } from 'lucide-react';
 import { Input } from './Input';
 import { Button } from './Button';
-import type { ColorPaletteFormData, ColorAccessibility } from '../../types/profile';
-import { 
-  validateColorAccessibility, 
-  generateAccessibleVariations, 
-  getSuggestedTextColor 
+import type {
+  ColorPaletteFormData,
+  ColorAccessibility,
+} from '../../types/profile';
+import {
+  validateColorAccessibility,
+  generateAccessibleVariations,
+  getSuggestedTextColor,
 } from '../../utils/colorUtils';
 
 export interface ColorPickerProps {
@@ -29,7 +32,9 @@ export const ColorPicker: React.FC<ColorPickerProps> = ({
   contrastCheckColor = '#FFFFFF',
 }) => {
   const [showPicker, setShowPicker] = useState(false);
-  const [accessibility, setAccessibility] = useState<ColorAccessibility | null>(null);
+  const [accessibility, setAccessibility] = useState<ColorAccessibility | null>(
+    null
+  );
 
   React.useEffect(() => {
     if (showAccessibilityInfo && value && contrastCheckColor) {
@@ -38,60 +43,70 @@ export const ColorPicker: React.FC<ColorPickerProps> = ({
     }
   }, [value, contrastCheckColor, showAccessibilityInfo]);
 
-  const handleColorChange = useCallback((newColor: string) => {
-    onChange(newColor);
-  }, [onChange]);
+  const handleColorChange = useCallback(
+    (newColor: string) => {
+      onChange(newColor);
+    },
+    [onChange]
+  );
 
   const presetColors = [
-    '#3B82F6', '#1E40AF', '#1E3A8A', // Blues
-    '#10B981', '#059669', '#047857', // Greens
-    '#F59E0B', '#D97706', '#B45309', // Oranges
-    '#EF4444', '#DC2626', '#B91C1C', // Reds
-    '#8B5CF6', '#7C3AED', '#6D28D9', // Purples
-    '#06B6D4', '#0891B2', '#0E7490', // Cyans
+    '#3B82F6',
+    '#1E40AF',
+    '#1E3A8A', // Blues
+    '#10B981',
+    '#059669',
+    '#047857', // Greens
+    '#F59E0B',
+    '#D97706',
+    '#B45309', // Oranges
+    '#EF4444',
+    '#DC2626',
+    '#B91C1C', // Reds
+    '#8B5CF6',
+    '#7C3AED',
+    '#6D28D9', // Purples
+    '#06B6D4',
+    '#0891B2',
+    '#0E7490', // Cyans
   ];
 
   return (
-    <div className="space-y-2">
-      <div className="flex items-center gap-3">
-        <div className="relative">
+    <div className='space-y-2'>
+      <div className='flex items-center gap-3'>
+        <div className='relative'>
           <button
-            type="button"
+            type='button'
             onClick={() => !disabled && setShowPicker(!showPicker)}
             disabled={disabled}
-            className={`
-              w-12 h-10 rounded-md border-2 border-input
-              transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-ring/50
-              ${disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer hover:border-ring'}
-            `}
+            className={`h-10 w-12 rounded-md border-2 border-input transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-ring/50 ${disabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer hover:border-ring'} `}
             style={{ backgroundColor: value }}
             aria-label={`Color picker for ${label || 'color'}`}
           />
-          
+
           {showPicker && (
-            <div className="absolute top-12 left-0 z-50 bg-background border border-border rounded-lg shadow-lg p-4 min-w-[280px]">
-              <div className="space-y-4">
+            <div className='absolute left-0 top-12 z-50 min-w-[280px] rounded-lg border border-border bg-background p-4 shadow-lg'>
+              <div className='space-y-4'>
                 <Input
-                  type="text"
+                  type='text'
                   value={value}
-                  onChange={(e) => handleColorChange(e.target.value)}
-                  placeholder="#000000"
-                  label="Hex Color"
+                  onChange={e => handleColorChange(e.target.value)}
+                  placeholder='#000000'
+                  label='Hex Color'
                   fullWidth
                 />
-                
+
                 <div>
-                  <p className="text-sm font-medium text-foreground mb-2">Preset Colors</p>
-                  <div className="grid grid-cols-6 gap-2">
-                    {presetColors.map((color) => (
+                  <p className='mb-2 text-sm font-medium text-foreground'>
+                    Preset Colors
+                  </p>
+                  <div className='grid grid-cols-6 gap-2'>
+                    {presetColors.map(color => (
                       <button
                         key={color}
-                        type="button"
+                        type='button'
                         onClick={() => handleColorChange(color)}
-                        className={`
-                          w-8 h-8 rounded border-2 transition-all
-                          ${value === color ? 'border-ring scale-110' : 'border-border hover:border-ring'}
-                        `}
+                        className={`h-8 w-8 rounded border-2 transition-all ${value === color ? 'scale-110 border-ring' : 'border-border hover:border-ring'} `}
                         style={{ backgroundColor: color }}
                         aria-label={`Select color ${color}`}
                       />
@@ -99,10 +114,10 @@ export const ColorPicker: React.FC<ColorPickerProps> = ({
                   </div>
                 </div>
 
-                <div className="flex justify-end">
+                <div className='flex justify-end'>
                   <Button
-                    size="sm"
-                    variant="outline"
+                    size='sm'
+                    variant='outline'
                     onClick={() => setShowPicker(false)}
                   >
                     Done
@@ -114,10 +129,10 @@ export const ColorPicker: React.FC<ColorPickerProps> = ({
         </div>
 
         <Input
-          type="text"
+          type='text'
           value={value}
-          onChange={(e) => handleColorChange(e.target.value)}
-          placeholder="#000000"
+          onChange={e => handleColorChange(e.target.value)}
+          placeholder='#000000'
           label={label}
           error={error}
           disabled={disabled}
@@ -126,18 +141,19 @@ export const ColorPicker: React.FC<ColorPickerProps> = ({
       </div>
 
       {showAccessibilityInfo && accessibility && (
-        <div className={`
-          flex items-center gap-2 p-2 rounded-md text-sm
-          ${accessibility.isValid ? 'bg-green-50 text-green-700 dark:bg-green-900/20 dark:text-green-400' : 'bg-yellow-50 text-yellow-700 dark:bg-yellow-900/20 dark:text-yellow-400'}
-        `}>
+        <div
+          className={`flex items-center gap-2 rounded-md p-2 text-sm ${accessibility.isValid ? 'bg-green-50 text-green-700 dark:bg-green-900/20 dark:text-green-400' : 'bg-yellow-50 text-yellow-700 dark:bg-yellow-900/20 dark:text-yellow-400'} `}
+        >
           {accessibility.isValid ? (
-            <Check className="w-4 h-4" />
+            <Check className='h-4 w-4' />
           ) : (
-            <AlertTriangle className="w-4 h-4" />
+            <AlertTriangle className='h-4 w-4' />
           )}
           <span>
-            Contrast ratio: {accessibility.contrastRatio.toFixed(2)} ({accessibility.wcagLevel})
-            {!accessibility.isValid && ' - Consider adjusting for better accessibility'}
+            Contrast ratio: {accessibility.contrastRatio.toFixed(2)} (
+            {accessibility.wcagLevel})
+            {!accessibility.isValid &&
+              ' - Consider adjusting for better accessibility'}
           </span>
         </div>
       )}
@@ -162,12 +178,15 @@ export const ColorPaletteSelector: React.FC<ColorPaletteSelectorProps> = ({
   errors,
   disabled = false,
 }) => {
-  const handleColorChange = useCallback((colorType: keyof ColorPaletteFormData, color: string) => {
-    onChange({
-      ...value,
-      [colorType]: color,
-    });
-  }, [value, onChange]);
+  const handleColorChange = useCallback(
+    (colorType: keyof ColorPaletteFormData, color: string) => {
+      onChange({
+        ...value,
+        [colorType]: color,
+      });
+    },
+    [value, onChange]
+  );
 
   const generateSuggestedPalette = useCallback(() => {
     const variations = generateAccessibleVariations(value.primary);
@@ -181,13 +200,13 @@ export const ColorPaletteSelector: React.FC<ColorPaletteSelectorProps> = ({
   }, [value.primary, onChange]);
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <h3 className="text-lg font-medium text-foreground">Color Palette</h3>
+    <div className='space-y-6'>
+      <div className='flex items-center justify-between'>
+        <h3 className='text-lg font-medium text-foreground'>Color Palette</h3>
         <Button
-          type="button"
-          variant="outline"
-          size="sm"
+          type='button'
+          variant='outline'
+          size='sm'
           onClick={generateSuggestedPalette}
           disabled={disabled || !value.primary}
         >
@@ -195,73 +214,79 @@ export const ColorPaletteSelector: React.FC<ColorPaletteSelectorProps> = ({
         </Button>
       </div>
 
-      <div className="grid gap-4 md:grid-cols-3">
+      <div className='grid gap-4 md:grid-cols-3'>
         <ColorPicker
           value={value.primary}
-          onChange={(color) => handleColorChange('primary', color)}
-          label="Primary Color"
+          onChange={color => handleColorChange('primary', color)}
+          label='Primary Color'
           error={errors?.primary}
           disabled={disabled}
           showAccessibilityInfo
-          contrastCheckColor="#FFFFFF"
+          contrastCheckColor='#FFFFFF'
         />
 
         <ColorPicker
           value={value.secondary}
-          onChange={(color) => handleColorChange('secondary', color)}
-          label="Secondary Color"
+          onChange={color => handleColorChange('secondary', color)}
+          label='Secondary Color'
           error={errors?.secondary}
           disabled={disabled}
           showAccessibilityInfo
-          contrastCheckColor="#FFFFFF"
+          contrastCheckColor='#FFFFFF'
         />
 
         <ColorPicker
           value={value.accent}
-          onChange={(color) => handleColorChange('accent', color)}
-          label="Accent Color"
+          onChange={color => handleColorChange('accent', color)}
+          label='Accent Color'
           error={errors?.accent}
           disabled={disabled}
           showAccessibilityInfo
-          contrastCheckColor="#FFFFFF"
+          contrastCheckColor='#FFFFFF'
         />
       </div>
 
       {/* Color Preview */}
-      <div className="border border-border rounded-lg p-4">
-        <h4 className="text-sm font-medium text-foreground mb-3">Preview</h4>
-        <div className="space-y-3">
-          <div 
-            className="p-4 rounded-md"
-            style={{ 
+      <div className='rounded-lg border border-border p-4'>
+        <h4 className='mb-3 text-sm font-medium text-foreground'>Preview</h4>
+        <div className='space-y-3'>
+          <div
+            className='rounded-md p-4'
+            style={{
               backgroundColor: value.primary,
-              color: getSuggestedTextColor(value.primary)
+              color: getSuggestedTextColor(value.primary),
             }}
           >
-            <p className="font-medium">Primary Color</p>
-            <p className="text-sm opacity-90">This is how text looks on primary background</p>
+            <p className='font-medium'>Primary Color</p>
+            <p className='text-sm opacity-90'>
+              This is how text looks on primary background
+            </p>
           </div>
-          
-          <div 
-            className="p-4 rounded-md"
-            style={{ 
+
+          <div
+            className='rounded-md p-4'
+            style={{
               backgroundColor: value.secondary,
-              color: getSuggestedTextColor(value.secondary)
+              color: getSuggestedTextColor(value.secondary),
             }}
           >
-            <p className="font-medium">Secondary Color</p>
-            <p className="text-sm opacity-90">This is how text looks on secondary background</p>
+            <p className='font-medium'>Secondary Color</p>
+            <p className='text-sm opacity-90'>
+              This is how text looks on secondary background
+            </p>
           </div>
-          
-          <div 
-            className="p-4 rounded-md"
-            style={{ 
+
+          <div
+            className='rounded-md p-4'
+            style={{
               backgroundColor: value.accent,
-              color: getSuggestedTextColor(value.accent)
+              color: getSuggestedTextColor(value.accent),
             }}
           >
-            <p className="font-medium">Accent Color</p>
-            <p className="text-sm opacity-90">This is how text looks on accent background</p>
+            <p className='font-medium'>Accent Color</p>
+            <p className='text-sm opacity-90'>
+              This is how text looks on accent background
+            </p>
           </div>
         </div>
       </div>

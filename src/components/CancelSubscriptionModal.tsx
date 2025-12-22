@@ -1,5 +1,8 @@
 import React, { useState } from 'react';
-import type { CurrentSubscriptionResponse, CancelResponse } from '../types/subscription';
+import type {
+  CurrentSubscriptionResponse,
+  CancelResponse,
+} from '../types/subscription';
 import { Modal } from './ui/Modal';
 import { Button } from './ui/Button';
 import { showToast } from '../utils/toast';
@@ -14,33 +17,33 @@ export interface CancelSubscriptionModalProps {
 
 /**
  * CancelSubscriptionModal Component
- * 
+ *
  * Displays a confirmation modal for subscription cancellation.
  * Note: Cancellation always happens at the end of the billing period (cancel_at_cycle_end: true).
- * 
+ *
  * @example
  * ```tsx
  * import { CancelSubscriptionModal } from './components';
  * import { useSubscriptionService } from './hooks/useSubscriptionService';
- * 
+ *
  * function SubscriptionPage() {
  *   const [showCancelModal, setShowCancelModal] = useState(false);
  *   const { cancelSubscription, getCurrentSubscription } = useSubscriptionService();
  *   const [subscription, setSubscription] = useState(null);
- * 
+ *
  *   const handleCancelConfirm = async (reason?: string) => {
  *     return await cancelSubscription(reason);
  *   };
- * 
+ *
  *   const handleCancelSuccess = (response) => {
  *     toast.success('Subscription will be cancelled at period end');
  *     getCurrentSubscription().then(setSubscription);
  *   };
- * 
+ *
  *   return (
  *     <>
  *       <button onClick={() => setShowCancelModal(true)}>Cancel Subscription</button>
- *       
+ *
  *       {subscription && (
  *         <CancelSubscriptionModal
  *           subscription={subscription}
@@ -55,13 +58,9 @@ export interface CancelSubscriptionModalProps {
  * }
  * ```
  */
-export const CancelSubscriptionModal: React.FC<CancelSubscriptionModalProps> = ({
-  subscription,
-  isOpen,
-  onClose,
-  onConfirm,
-  onSuccess,
-}) => {
+export const CancelSubscriptionModal: React.FC<
+  CancelSubscriptionModalProps
+> = ({ subscription, isOpen, onClose, onConfirm, onSuccess }) => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [selectedReason, setSelectedReason] = useState<string>('');
@@ -79,7 +78,10 @@ export const CancelSubscriptionModal: React.FC<CancelSubscriptionModalProps> = (
 
   // Format amount in rupees
   const formatAmount = (amountInRupees: number): string => {
-    return amountInRupees.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    return amountInRupees.toLocaleString('en-IN', {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    });
   };
 
   // Predefined cancellation reasons
@@ -112,12 +114,14 @@ export const CancelSubscriptionModal: React.FC<CancelSubscriptionModalProps> = (
     try {
       const finalReason = getFinalReason();
       const response = await onConfirm(finalReason);
-      
+
       showToast.dismiss(loadingToast);
-      
+
       // Show success message
       if (response.success) {
-        showToast.success(`Subscription will be cancelled on ${formatDate(subscription.subscription.currentPeriodEnd)}. You'll retain access until then.`);
+        showToast.success(
+          `Subscription will be cancelled on ${formatDate(subscription.subscription.currentPeriodEnd)}. You'll retain access until then.`
+        );
         onSuccess?.(response);
         onClose();
       } else {
@@ -128,7 +132,8 @@ export const CancelSubscriptionModal: React.FC<CancelSubscriptionModalProps> = (
     } catch (err: any) {
       console.error('Cancellation error:', err);
       showToast.dismiss(loadingToast);
-      const errorMsg = err.message || 'An error occurred while cancelling your subscription';
+      const errorMsg =
+        err.message || 'An error occurred while cancelling your subscription';
       setError(errorMsg);
       showToast.error(errorMsg);
     } finally {
@@ -152,90 +157,112 @@ export const CancelSubscriptionModal: React.FC<CancelSubscriptionModalProps> = (
     <Modal
       isOpen={isOpen}
       onClose={handleClose}
-      title="Cancel Subscription"
-      size="lg"
+      title='Cancel Subscription'
+      size='lg'
       closeOnOverlayClick={!loading}
       closeOnEscape={!loading}
-      aria-labelledby="cancel-subscription-modal-title"
-      aria-describedby="cancel-subscription-modal-description"
+      aria-labelledby='cancel-subscription-modal-title'
+      aria-describedby='cancel-subscription-modal-description'
     >
-      <div className="space-y-6">
-        <div id="cancel-subscription-modal-description" className="sr-only">
-          Choose how to cancel your {subscription.plan.name} subscription and provide optional feedback
+      <div className='space-y-6'>
+        <div id='cancel-subscription-modal-description' className='sr-only'>
+          Choose how to cancel your {subscription.plan.name} subscription and
+          provide optional feedback
         </div>
-        
+
         {/* Current Subscription Info */}
-        <div className="bg-muted/50 rounded-lg p-3 sm:p-4" role="region" aria-label="Current subscription information">
-          <div className="space-y-2">
-            <div className="flex items-center justify-between flex-wrap gap-2">
-              <span className="text-xs sm:text-sm font-medium text-muted-foreground">Current Plan</span>
-              <span className="text-base sm:text-lg font-semibold">{subscription.plan.name}</span>
+        <div
+          className='rounded-lg bg-muted/50 p-3 sm:p-4'
+          role='region'
+          aria-label='Current subscription information'
+        >
+          <div className='space-y-2'>
+            <div className='flex flex-wrap items-center justify-between gap-2'>
+              <span className='text-xs font-medium text-muted-foreground sm:text-sm'>
+                Current Plan
+              </span>
+              <span className='text-base font-semibold sm:text-lg'>
+                {subscription.plan.name}
+              </span>
             </div>
-            <div className="flex items-center justify-between flex-wrap gap-2">
-              <span className="text-xs sm:text-sm font-medium text-muted-foreground">Billing Amount</span>
-              <span className="text-base sm:text-lg font-semibold">
+            <div className='flex flex-wrap items-center justify-between gap-2'>
+              <span className='text-xs font-medium text-muted-foreground sm:text-sm'>
+                Billing Amount
+              </span>
+              <span className='text-base font-semibold sm:text-lg'>
                 ₹{formatAmount(subscription.subscription.billing.amount)}/
                 {subscription.subscription.billing.interval}
               </span>
             </div>
-            <div className="flex items-center justify-between flex-wrap gap-2">
-              <span className="text-xs sm:text-sm font-medium text-muted-foreground">Current Period Ends</span>
-              <span className="text-xs sm:text-sm">{periodEndDate}</span>
+            <div className='flex flex-wrap items-center justify-between gap-2'>
+              <span className='text-xs font-medium text-muted-foreground sm:text-sm'>
+                Current Period Ends
+              </span>
+              <span className='text-xs sm:text-sm'>{periodEndDate}</span>
             </div>
           </div>
         </div>
 
         {/* Cancellation Information */}
-        <div 
-          className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-3 sm:p-4"
-          role="alert"
-          aria-live="polite"
+        <div
+          className='rounded-lg border border-blue-200 bg-blue-50 p-3 dark:border-blue-800 dark:bg-blue-900/20 sm:p-4'
+          role='alert'
+          aria-live='polite'
         >
-          <div className="flex items-start gap-2 sm:gap-3">
+          <div className='flex items-start gap-2 sm:gap-3'>
             <svg
-              className="w-4 h-4 sm:w-5 sm:h-5 text-blue-600 dark:text-blue-500 flex-shrink-0 mt-0.5"
-              fill="currentColor"
-              viewBox="0 0 20 20"
-              aria-hidden="true"
+              className='mt-0.5 h-4 w-4 flex-shrink-0 text-blue-600 dark:text-blue-500 sm:h-5 sm:w-5'
+              fill='currentColor'
+              viewBox='0 0 20 20'
+              aria-hidden='true'
             >
               <path
-                fillRule="evenodd"
-                d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z"
-                clipRule="evenodd"
+                fillRule='evenodd'
+                d='M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z'
+                clipRule='evenodd'
               />
             </svg>
-            <div className="text-xs sm:text-sm">
-              <div className="font-medium text-blue-800 dark:text-blue-500">Cancellation at Period End</div>
-              <div className="text-blue-700 dark:text-blue-400 mt-1">
-                Your subscription will be cancelled on <strong>{periodEndDate}</strong>. You'll continue to have full access to all features and credits until then. No refund will be issued, but you won't be charged again.
+            <div className='text-xs sm:text-sm'>
+              <div className='font-medium text-blue-800 dark:text-blue-500'>
+                Cancellation at Period End
+              </div>
+              <div className='mt-1 text-blue-700 dark:text-blue-400'>
+                Your subscription will be cancelled on{' '}
+                <strong>{periodEndDate}</strong>. You'll continue to have full
+                access to all features and credits until then. No refund will be
+                issued, but you won't be charged again.
               </div>
             </div>
           </div>
         </div>
 
         {/* What Happens Next */}
-        <div 
-          className="bg-muted/50 rounded-lg p-3 sm:p-4"
-          role="region"
-          aria-label="What happens after cancellation"
+        <div
+          className='rounded-lg bg-muted/50 p-3 sm:p-4'
+          role='region'
+          aria-label='What happens after cancellation'
         >
-          <div className="text-xs sm:text-sm">
-            <div className="font-medium mb-2">What happens after {periodEndDate}:</div>
-            <ul className="space-y-1.5 text-muted-foreground">
-              <li className="flex items-start gap-2">
-                <span className="text-primary mt-0.5">•</span>
-                <span>Your subscription will end and you won't be charged again</span>
+          <div className='text-xs sm:text-sm'>
+            <div className='mb-2 font-medium'>
+              What happens after {periodEndDate}:
+            </div>
+            <ul className='space-y-1.5 text-muted-foreground'>
+              <li className='flex items-start gap-2'>
+                <span className='mt-0.5 text-primary'>•</span>
+                <span>
+                  Your subscription will end and you won't be charged again
+                </span>
               </li>
-              <li className="flex items-start gap-2">
-                <span className="text-primary mt-0.5">•</span>
+              <li className='flex items-start gap-2'>
+                <span className='mt-0.5 text-primary'>•</span>
                 <span>Access to premium features will be revoked</span>
               </li>
-              <li className="flex items-start gap-2">
-                <span className="text-primary mt-0.5">•</span>
+              <li className='flex items-start gap-2'>
+                <span className='mt-0.5 text-primary'>•</span>
                 <span>Any remaining credits will be forfeited</span>
               </li>
-              <li className="flex items-start gap-2">
-                <span className="text-primary mt-0.5">•</span>
+              <li className='flex items-start gap-2'>
+                <span className='mt-0.5 text-primary'>•</span>
                 <span>Your account will revert to the free plan</span>
               </li>
             </ul>
@@ -243,41 +270,44 @@ export const CancelSubscriptionModal: React.FC<CancelSubscriptionModalProps> = (
         </div>
 
         {/* Cancellation Reason Selection */}
-        <div className="space-y-3">
-          <label className="text-xs sm:text-sm font-medium">
+        <div className='space-y-3'>
+          <label className='text-xs font-medium sm:text-sm'>
             Why are you cancelling? (optional)
           </label>
-          <p className="text-xs text-muted-foreground">
+          <p className='text-xs text-muted-foreground'>
             Help us improve by sharing your reason for cancelling
           </p>
-          
-          <div className="space-y-2" role="radiogroup" aria-label="Cancellation reasons">
-            {cancellationReasons.map((reasonOption) => (
+
+          <div
+            className='space-y-2'
+            role='radiogroup'
+            aria-label='Cancellation reasons'
+          >
+            {cancellationReasons.map(reasonOption => (
               <div
                 key={reasonOption.value}
-                className={`
-                  flex items-start gap-3 p-3 border-2 rounded-lg cursor-pointer transition-all
-                  ${
-                    selectedReason === reasonOption.value
-                      ? 'border-primary bg-primary/5'
-                      : 'border-border hover:bg-muted/30'
-                  }
-                `}
-                onClick={() => !loading && setSelectedReason(reasonOption.value)}
+                className={`flex cursor-pointer items-start gap-3 rounded-lg border-2 p-3 transition-all ${
+                  selectedReason === reasonOption.value
+                    ? 'border-primary bg-primary/5'
+                    : 'border-border hover:bg-muted/30'
+                } `}
+                onClick={() =>
+                  !loading && setSelectedReason(reasonOption.value)
+                }
               >
                 <input
-                  type="radio"
+                  type='radio'
                   id={`reason-${reasonOption.value}`}
-                  name="cancellation-reason"
+                  name='cancellation-reason'
                   value={reasonOption.value}
                   checked={selectedReason === reasonOption.value}
-                  onChange={(e) => setSelectedReason(e.target.value)}
+                  onChange={e => setSelectedReason(e.target.value)}
                   disabled={loading}
-                  className="mt-0.5 w-4 h-4 text-primary border-gray-300 focus:ring-primary focus:ring-2 flex-shrink-0"
+                  className='mt-0.5 h-4 w-4 flex-shrink-0 border-gray-300 text-primary focus:ring-2 focus:ring-primary'
                 />
-                <label 
-                  htmlFor={`reason-${reasonOption.value}`} 
-                  className="flex-1 cursor-pointer text-xs sm:text-sm"
+                <label
+                  htmlFor={`reason-${reasonOption.value}`}
+                  className='flex-1 cursor-pointer text-xs sm:text-sm'
                 >
                   {reasonOption.label}
                 </label>
@@ -287,29 +317,29 @@ export const CancelSubscriptionModal: React.FC<CancelSubscriptionModalProps> = (
 
           {/* Custom reason textarea - only show when "Other" is selected */}
           {selectedReason === 'other' && (
-            <div className="space-y-2 animate-fade-in">
-              <label htmlFor="custom-reason" className="text-xs sm:text-sm font-medium">
+            <div className='animate-fade-in space-y-2'>
+              <label
+                htmlFor='custom-reason'
+                className='text-xs font-medium sm:text-sm'
+              >
                 Please specify your reason
               </label>
               <textarea
-                id="custom-reason"
+                id='custom-reason'
                 value={customReason}
-                onChange={(e) => setCustomReason(e.target.value)}
+                onChange={e => setCustomReason(e.target.value)}
                 disabled={loading}
                 placeholder="Tell us more about why you're cancelling..."
                 rows={3}
-                className="
-                  w-full px-3 py-2 border border-border rounded-lg text-sm
-                  bg-background text-foreground
-                  placeholder:text-muted-foreground
-                  focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent
-                  disabled:opacity-50 disabled:cursor-not-allowed
-                  resize-none
-                "
+                className='w-full resize-none rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:border-transparent focus:outline-none focus:ring-2 focus:ring-primary disabled:cursor-not-allowed disabled:opacity-50'
                 maxLength={500}
-                aria-describedby="custom-reason-char-count"
+                aria-describedby='custom-reason-char-count'
               />
-              <div id="custom-reason-char-count" className="text-xs text-muted-foreground text-right" aria-live="polite">
+              <div
+                id='custom-reason-char-count'
+                className='text-right text-xs text-muted-foreground'
+                aria-live='polite'
+              >
                 {customReason.length}/500 characters
               </div>
             </div>
@@ -318,53 +348,61 @@ export const CancelSubscriptionModal: React.FC<CancelSubscriptionModalProps> = (
 
         {/* Error Message */}
         {error && (
-          <div 
-            className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-3 sm:p-4"
-            role="alert"
-            aria-live="assertive"
+          <div
+            className='rounded-lg border border-red-200 bg-red-50 p-3 dark:border-red-800 dark:bg-red-900/20 sm:p-4'
+            role='alert'
+            aria-live='assertive'
           >
-            <div className="flex items-start gap-2 sm:gap-3">
+            <div className='flex items-start gap-2 sm:gap-3'>
               <svg
-                className="w-4 h-4 sm:w-5 sm:h-5 text-red-600 dark:text-red-500 flex-shrink-0 mt-0.5"
-                fill="currentColor"
-                viewBox="0 0 20 20"
-                aria-hidden="true"
+                className='mt-0.5 h-4 w-4 flex-shrink-0 text-red-600 dark:text-red-500 sm:h-5 sm:w-5'
+                fill='currentColor'
+                viewBox='0 0 20 20'
+                aria-hidden='true'
               >
                 <path
-                  fillRule="evenodd"
-                  d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z"
-                  clipRule="evenodd"
+                  fillRule='evenodd'
+                  d='M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z'
+                  clipRule='evenodd'
                 />
               </svg>
-              <div className="text-xs sm:text-sm">
-                <div className="font-medium text-red-800 dark:text-red-500">Error</div>
-                <div className="text-red-700 dark:text-red-400 mt-1">{error}</div>
+              <div className='text-xs sm:text-sm'>
+                <div className='font-medium text-red-800 dark:text-red-500'>
+                  Error
+                </div>
+                <div className='mt-1 text-red-700 dark:text-red-400'>
+                  {error}
+                </div>
               </div>
             </div>
           </div>
         )}
 
         {/* Action Buttons */}
-        <div className="flex flex-col-reverse sm:flex-row gap-3 pt-4 border-t border-border" role="group" aria-label="Cancellation actions">
-          <Button 
-            variant="outline" 
-            onClick={handleClose} 
-            disabled={loading} 
+        <div
+          className='flex flex-col-reverse gap-3 border-t border-border pt-4 sm:flex-row'
+          role='group'
+          aria-label='Cancellation actions'
+        >
+          <Button
+            variant='outline'
+            onClick={handleClose}
+            disabled={loading}
             fullWidth
-            className="min-h-[44px] touch-manipulation"
-            aria-label="Keep subscription and close dialog"
+            className='min-h-[44px] touch-manipulation'
+            aria-label='Keep subscription and close dialog'
             aria-disabled={loading}
           >
             Keep Subscription
           </Button>
           <Button
-            variant="danger"
+            variant='danger'
             onClick={handleConfirm}
             loading={loading}
             disabled={loading}
             fullWidth
-            className="min-h-[44px] touch-manipulation"
-            aria-label="Confirm cancellation at period end"
+            className='min-h-[44px] touch-manipulation'
+            aria-label='Confirm cancellation at period end'
             aria-disabled={loading}
           >
             {loading ? 'Processing...' : `Confirm Cancellation`}

@@ -18,10 +18,10 @@ const ColorPreviewCard: React.FC<ColorPreviewCardProps> = ({
   return (
     <div
       onClick={onClick}
-      className={isClickable ? 'cursor-pointer group' : ''}
+      className={isClickable ? 'group cursor-pointer' : ''}
       role={isClickable ? 'button' : undefined}
       tabIndex={isClickable ? 0 : undefined}
-      onKeyDown={(e) => {
+      onKeyDown={e => {
         if (isClickable && (e.key === 'Enter' || e.key === ' ')) {
           e.preventDefault();
           onClick?.();
@@ -29,16 +29,13 @@ const ColorPreviewCard: React.FC<ColorPreviewCardProps> = ({
       }}
     >
       <div
-        className="w-full h-24 rounded-lg mb-2 transition-transform group-hover:scale-105 border border-border"
+        className='mb-2 h-24 w-full rounded-lg border border-border transition-transform group-hover:scale-105'
         style={{ backgroundColor: color }}
         aria-label={`${label} color: ${color}`}
       />
-      <p className="text-sm font-medium text-foreground">{label}</p>
-      <p className="text-xs text-muted-foreground">{color}</p>
-      <p
-        className="text-sm font-semibold mt-2"
-        style={{ color }}
-      >
+      <p className='text-sm font-medium text-foreground'>{label}</p>
+      <p className='text-xs text-muted-foreground'>{color}</p>
+      <p className='mt-2 text-sm font-semibold' style={{ color }}>
         {previewText}
       </p>
     </div>

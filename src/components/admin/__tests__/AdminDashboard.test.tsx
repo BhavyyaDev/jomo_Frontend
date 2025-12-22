@@ -11,11 +11,13 @@ const mockAdminService = adminService as vi.Mocked<typeof adminService>;
 
 // Mock UI components
 vi.mock('../../ui/Card', () => ({
-  Card: ({ children, className }: any) => <div className={className}>{children}</div>,
+  Card: ({ children, className }: any) => (
+    <div className={className}>{children}</div>
+  ),
 }));
 
 vi.mock('../../ui/Spinner', () => ({
-  Spinner: ({ size }: any) => <div data-testid="spinner">Loading {size}</div>,
+  Spinner: ({ size }: any) => <div data-testid='spinner'>Loading {size}</div>,
 }));
 
 const mockMetrics = {
@@ -60,11 +62,15 @@ describe('AdminDashboard', () => {
   });
 
   it('shows loading state initially', () => {
-    mockAdminService.getSystemMetrics.mockImplementation(() => new Promise(() => {}));
-    mockAdminService.getUserAnalytics.mockImplementation(() => new Promise(() => {}));
+    mockAdminService.getSystemMetrics.mockImplementation(
+      () => new Promise(() => {})
+    );
+    mockAdminService.getUserAnalytics.mockImplementation(
+      () => new Promise(() => {})
+    );
 
     render(<AdminDashboard />);
-    
+
     expect(screen.getByTestId('spinner')).toBeInTheDocument();
   });
 
@@ -73,7 +79,7 @@ describe('AdminDashboard', () => {
     mockAdminService.getUserAnalytics.mockResolvedValue(mockAnalytics);
 
     render(<AdminDashboard />);
-    
+
     await waitFor(() => {
       expect(screen.queryByTestId('spinner')).not.toBeInTheDocument();
     });
@@ -107,9 +113,11 @@ describe('AdminDashboard', () => {
     mockAdminService.getUserAnalytics.mockRejectedValue(new Error('API Error'));
 
     render(<AdminDashboard />);
-    
+
     await waitFor(() => {
-      expect(screen.getByText('Failed to load dashboard data')).toBeInTheDocument();
+      expect(
+        screen.getByText('Failed to load dashboard data')
+      ).toBeInTheDocument();
     });
 
     expect(screen.getByText('Retry')).toBeInTheDocument();
@@ -121,7 +129,7 @@ describe('AdminDashboard', () => {
     mockAdminService.getUserAnalytics.mockResolvedValue(mockAnalytics);
 
     render(<AdminDashboard />);
-    
+
     await waitFor(() => {
       expect(screen.getByText('Warning')).toBeInTheDocument();
     });
@@ -137,7 +145,7 @@ describe('AdminDashboard', () => {
     mockAdminService.getUserAnalytics.mockResolvedValue(mockAnalytics);
 
     render(<AdminDashboard />);
-    
+
     await waitFor(() => {
       expect(screen.getByText('1,234,567')).toBeInTheDocument();
       expect(screen.getByText('9,876,543')).toBeInTheDocument();
@@ -149,7 +157,7 @@ describe('AdminDashboard', () => {
     mockAdminService.getUserAnalytics.mockResolvedValue(mockAnalytics);
 
     render(<AdminDashboard />);
-    
+
     await waitFor(() => {
       expect(screen.getByText('2.00%')).toBeInTheDocument();
     });

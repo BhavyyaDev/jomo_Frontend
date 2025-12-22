@@ -33,10 +33,10 @@ describe('Header Component - Basic Functionality', () => {
   it('shows menu toggle button', () => {
     const onMenuToggle = vi.fn();
     renderHeader({ onMenuToggle });
-    
+
     const menuButton = screen.getByLabelText('Open menu');
     expect(menuButton).toBeInTheDocument();
-    
+
     fireEvent.click(menuButton);
     expect(onMenuToggle).toHaveBeenCalledTimes(1);
   });

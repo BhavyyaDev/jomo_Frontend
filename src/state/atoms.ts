@@ -1,7 +1,6 @@
 import { atom } from 'recoil';
 import type { GalleryItem, GalleryFilters } from '../hooks/useGalleryService';
 
-
 // Gallery items state
 export const galleryItemsState = atom<GalleryItem[]>({
   key: 'galleryItemsState',
@@ -68,7 +67,7 @@ export const userProfileDataState = atom<UserProfileData | null>({
       }
 
       // Persist to localStorage on changes
-      onSet((newProfile) => {
+      onSet(newProfile => {
         if (newProfile) {
           localStorage.setItem('user_profile_data', JSON.stringify(newProfile));
         } else {
@@ -92,7 +91,7 @@ export const activeProfileIdState = atom<string | null>({
       }
 
       // Persist to localStorage on changes
-      onSet((newId) => {
+      onSet(newId => {
         if (newId) {
           localStorage.setItem('activeProfileID', newId);
         } else {
@@ -102,7 +101,6 @@ export const activeProfileIdState = atom<string | null>({
     },
   ],
 });
-
 
 // Gallery loading state
 export const galleryLoadingState = atom<boolean>({
@@ -149,9 +147,9 @@ export const themeState = atom<'light' | 'dark'>({
       }
 
       // Persist to localStorage on changes
-      onSet((newTheme) => {
+      onSet(newTheme => {
         localStorage.setItem('theme', newTheme);
-        
+
         // Apply theme to document
         const root = window.document.documentElement;
         if (newTheme === 'dark') {
@@ -256,7 +254,8 @@ export const businessProfilesState = atom<BusinessProfile[]>({
       userId: 'user-demo-456',
       name: 'Creative Agency',
       tagline: 'Bringing ideas to life',
-      description: 'A full-service creative agency specializing in brand design',
+      description:
+        'A full-service creative agency specializing in brand design',
       colorPalette: {
         primary: '#8b5cf6',
         secondary: '#64748b',
@@ -532,21 +531,21 @@ export const templateSearchLoadingState = atom<boolean>({
 export interface BrandFormData {
   // Step 1
   niche: string;
-  
+
   // Step 2
   businessName: string;
-  
+
   // Step 3
   tagline: string;
-  
+
   // Step 4
   description: string;
-  
+
   // Step 5-6
   logoChoice: 'upload' | 'generate' | '';
   logo?: string;
   logoStyle?: string;
-  
+
   // Step 7-8
   colorPaletteChoice: 'custom' | 'suggested' | '';
   colorPalette: {
@@ -554,16 +553,16 @@ export interface BrandFormData {
     secondary: string;
     accent: string;
   };
-  
+
   // Step 9
   typography: {
     primary: string;
     secondary: string;
   };
-  
+
   // Step 10
   products: string[];
-  
+
   // Step 11
   includeAddress: boolean;
   address?: {

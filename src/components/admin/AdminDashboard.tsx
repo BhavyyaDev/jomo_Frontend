@@ -12,7 +12,13 @@ interface MetricCardProps {
   icon?: React.ReactNode;
 }
 
-const MetricCard: React.FC<MetricCardProps> = ({ title, value, subtitle, trend, icon }) => {
+const MetricCard: React.FC<MetricCardProps> = ({
+  title,
+  value,
+  subtitle,
+  trend,
+  icon,
+}) => {
   const trendColors = {
     up: 'text-green-600',
     down: 'text-red-600',
@@ -20,22 +26,20 @@ const MetricCard: React.FC<MetricCardProps> = ({ title, value, subtitle, trend, 
   };
 
   return (
-    <Card className="p-6">
-      <div className="flex items-center justify-between">
+    <Card className='p-6'>
+      <div className='flex items-center justify-between'>
         <div>
-          <p className="text-sm font-medium text-gray-600">{title}</p>
-          <p className="text-2xl font-bold text-gray-900">{value}</p>
+          <p className='text-sm font-medium text-gray-600'>{title}</p>
+          <p className='text-2xl font-bold text-gray-900'>{value}</p>
           {subtitle && (
-            <p className={`text-sm ${trend ? trendColors[trend] : 'text-gray-500'}`}>
+            <p
+              className={`text-sm ${trend ? trendColors[trend] : 'text-gray-500'}`}
+            >
               {subtitle}
             </p>
           )}
         </div>
-        {icon && (
-          <div className="text-gray-400">
-            {icon}
-          </div>
-        )}
+        {icon && <div className='text-gray-400'>{icon}</div>}
       </div>
     </Card>
   );
@@ -55,9 +59,9 @@ const HealthStatus: React.FC<HealthStatusProps> = ({ status }) => {
   const config = statusConfig[status];
 
   return (
-    <div className="flex items-center space-x-2">
-      <div className={`w-3 h-3 rounded-full ${config.color}`} />
-      <span className="text-sm font-medium">{config.text}</span>
+    <div className='flex items-center space-x-2'>
+      <div className={`h-3 w-3 rounded-full ${config.color}`} />
+      <span className='text-sm font-medium'>{config.text}</span>
     </div>
   );
 };
@@ -91,19 +95,19 @@ export const AdminDashboard: React.FC = () => {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center h-64">
-        <Spinner size="lg" />
+      <div className='flex h-64 items-center justify-center'>
+        <Spinner size='lg' />
       </div>
     );
   }
 
   if (error) {
     return (
-      <div className="text-center py-12">
-        <p className="text-red-600">{error}</p>
+      <div className='py-12 text-center'>
+        <p className='text-red-600'>{error}</p>
         <button
           onClick={() => window.location.reload()}
-          className="mt-4 px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700"
+          className='mt-4 rounded-md bg-blue-600 px-4 py-2 text-white hover:bg-blue-700'
         >
           Retry
         </button>
@@ -116,90 +120,112 @@ export const AdminDashboard: React.FC = () => {
   }
 
   return (
-    <div className="space-y-6">
+    <div className='space-y-6'>
       {/* System Health */}
-      <div className="bg-white rounded-lg shadow p-6">
-        <div className="flex items-center justify-between mb-4">
-          <h2 className="text-lg font-semibold text-gray-900">System Health</h2>
+      <div className='rounded-lg bg-white p-6 shadow'>
+        <div className='mb-4 flex items-center justify-between'>
+          <h2 className='text-lg font-semibold text-gray-900'>System Health</h2>
           <HealthStatus status={metrics.systemHealth} />
         </div>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div className="text-center">
-            <p className="text-2xl font-bold text-gray-900">{metrics.uptime}%</p>
-            <p className="text-sm text-gray-600">Uptime</p>
+        <div className='grid grid-cols-1 gap-4 md:grid-cols-3'>
+          <div className='text-center'>
+            <p className='text-2xl font-bold text-gray-900'>
+              {metrics.uptime}%
+            </p>
+            <p className='text-sm text-gray-600'>Uptime</p>
           </div>
-          <div className="text-center">
-            <p className="text-2xl font-bold text-gray-900">{metrics.responseTime}ms</p>
-            <p className="text-sm text-gray-600">Avg Response Time</p>
+          <div className='text-center'>
+            <p className='text-2xl font-bold text-gray-900'>
+              {metrics.responseTime}ms
+            </p>
+            <p className='text-sm text-gray-600'>Avg Response Time</p>
           </div>
-          <div className="text-center">
-            <p className="text-2xl font-bold text-gray-900">{(metrics.errorRate * 100).toFixed(2)}%</p>
-            <p className="text-sm text-gray-600">Error Rate</p>
+          <div className='text-center'>
+            <p className='text-2xl font-bold text-gray-900'>
+              {(metrics.errorRate * 100).toFixed(2)}%
+            </p>
+            <p className='text-sm text-gray-600'>Error Rate</p>
           </div>
         </div>
       </div>
 
       {/* Key Metrics */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div className='grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4'>
         <MetricCard
-          title="Total Users"
+          title='Total Users'
           value={metrics.totalUsers.toLocaleString()}
           subtitle={`+${analytics.newUsersThisMonth} this month`}
-          trend="up"
+          trend='up'
         />
         <MetricCard
-          title="Active Users"
+          title='Active Users'
           value={metrics.activeUsers.toLocaleString()}
           subtitle={`${analytics.activeUsersToday} today`}
-          trend="up"
+          trend='up'
         />
         <MetricCard
-          title="Total Generations"
+          title='Total Generations'
           value={metrics.totalGenerations.toLocaleString()}
-          subtitle="All time"
+          subtitle='All time'
         />
         <MetricCard
-          title="Credits Used"
+          title='Credits Used'
           value={metrics.totalCreditsUsed.toLocaleString()}
-          subtitle="All time"
+          subtitle='All time'
         />
       </div>
 
       {/* User Analytics */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <Card className="p-6">
-          <h3 className="text-lg font-semibold text-gray-900 mb-4">New Users</h3>
-          <div className="space-y-3">
-            <div className="flex justify-between">
-              <span className="text-gray-600">Today</span>
-              <span className="font-semibold">{analytics.newUsersToday}</span>
+      <div className='grid grid-cols-1 gap-6 lg:grid-cols-2'>
+        <Card className='p-6'>
+          <h3 className='mb-4 text-lg font-semibold text-gray-900'>
+            New Users
+          </h3>
+          <div className='space-y-3'>
+            <div className='flex justify-between'>
+              <span className='text-gray-600'>Today</span>
+              <span className='font-semibold'>{analytics.newUsersToday}</span>
             </div>
-            <div className="flex justify-between">
-              <span className="text-gray-600">This Week</span>
-              <span className="font-semibold">{analytics.newUsersThisWeek}</span>
+            <div className='flex justify-between'>
+              <span className='text-gray-600'>This Week</span>
+              <span className='font-semibold'>
+                {analytics.newUsersThisWeek}
+              </span>
             </div>
-            <div className="flex justify-between">
-              <span className="text-gray-600">This Month</span>
-              <span className="font-semibold">{analytics.newUsersThisMonth}</span>
+            <div className='flex justify-between'>
+              <span className='text-gray-600'>This Month</span>
+              <span className='font-semibold'>
+                {analytics.newUsersThisMonth}
+              </span>
             </div>
           </div>
         </Card>
 
-        <Card className="p-6">
-          <h3 className="text-lg font-semibold text-gray-900 mb-4">Top Users</h3>
-          <div className="space-y-3">
+        <Card className='p-6'>
+          <h3 className='mb-4 text-lg font-semibold text-gray-900'>
+            Top Users
+          </h3>
+          <div className='space-y-3'>
             {analytics.topUsers.map((user, index) => (
-              <div key={user.id} className="flex items-center justify-between">
-                <div className="flex items-center space-x-3">
-                  <span className="text-sm font-medium text-gray-500">#{index + 1}</span>
+              <div key={user.id} className='flex items-center justify-between'>
+                <div className='flex items-center space-x-3'>
+                  <span className='text-sm font-medium text-gray-500'>
+                    #{index + 1}
+                  </span>
                   <div>
-                    <p className="text-sm font-medium text-gray-900">{user.name}</p>
-                    <p className="text-xs text-gray-500">{user.email}</p>
+                    <p className='text-sm font-medium text-gray-900'>
+                      {user.name}
+                    </p>
+                    <p className='text-xs text-gray-500'>{user.email}</p>
                   </div>
                 </div>
-                <div className="text-right">
-                  <p className="text-sm font-medium text-gray-900">{user.generationsCount}</p>
-                  <p className="text-xs text-gray-500">{user.creditsUsed} credits</p>
+                <div className='text-right'>
+                  <p className='text-sm font-medium text-gray-900'>
+                    {user.generationsCount}
+                  </p>
+                  <p className='text-xs text-gray-500'>
+                    {user.creditsUsed} credits
+                  </p>
                 </div>
               </div>
             ))}

@@ -6,12 +6,7 @@ import { CreditCard } from 'lucide-react';
 
 describe('AnalyticsCard', () => {
   it('renders analytics card with basic props', () => {
-    render(
-      <AnalyticsCard
-        title="Test Metric"
-        value="100"
-      />
-    );
+    render(<AnalyticsCard title='Test Metric' value='100' />);
 
     expect(screen.getByText('Test Metric')).toBeInTheDocument();
     expect(screen.getByText('100')).toBeInTheDocument();
@@ -20,11 +15,11 @@ describe('AnalyticsCard', () => {
   it('renders analytics card with change indicator', () => {
     render(
       <AnalyticsCard
-        title="Credits"
+        title='Credits'
         value={68}
         change={{ value: 12, type: 'increase', period: 'this month' }}
-        icon={<CreditCard className="w-6 h-6" />}
-        color="primary"
+        icon={<CreditCard className='h-6 w-6' />}
+        color='primary'
       />
     );
 
@@ -36,21 +31,13 @@ describe('AnalyticsCard', () => {
 
   it('renders with different colors', () => {
     const { rerender } = render(
-      <AnalyticsCard
-        title="Success Metric"
-        value="95%"
-        color="success"
-      />
+      <AnalyticsCard title='Success Metric' value='95%' color='success' />
     );
 
     expect(screen.getByText('Success Metric')).toBeInTheDocument();
 
     rerender(
-      <AnalyticsCard
-        title="Warning Metric"
-        value="50%"
-        color="warning"
-      />
+      <AnalyticsCard title='Warning Metric' value='50%' color='warning' />
     );
 
     expect(screen.getByText('Warning Metric')).toBeInTheDocument();

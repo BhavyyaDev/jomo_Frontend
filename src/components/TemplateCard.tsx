@@ -10,7 +10,6 @@ interface TemplateCardProps {
 
 export const TemplateCard: React.FC<TemplateCardProps> = memo(
   ({ template, onSelect, className = '' }) => {
-
     const handleCardClick = () => {
       onSelect(template);
     };
@@ -55,7 +54,7 @@ export const TemplateCard: React.FC<TemplateCardProps> = memo(
         data-testid='template-card'
       >
         {/* Template Image Container - Natural aspect ratio */}
-        <div 
+        <div
           className='relative overflow-hidden rounded-xl bg-gray-100 shadow-lg dark:bg-gray-800'
           onClick={handleCardClick}
         >
@@ -117,10 +116,7 @@ export const TemplateCard: React.FC<TemplateCardProps> = memo(
 
             {/* Enhanced Generate Button */}
             <div className='absolute bottom-4 left-6 right-6'>
-              <button
-                onClick={handleUseTemplate}
-                className={getButtonStyles()}
-              >
+              <button onClick={handleUseTemplate} className={getButtonStyles()}>
                 {getButtonContent()}
               </button>
             </div>

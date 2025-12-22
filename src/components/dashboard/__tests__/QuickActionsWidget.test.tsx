@@ -100,7 +100,9 @@ describe('QuickActionsWidget', () => {
       />
     );
 
-    const analyticsButton = screen.getByText('View Analytics').closest('button');
+    const analyticsButton = screen
+      .getByText('View Analytics')
+      .closest('button');
     fireEvent.click(analyticsButton!);
     expect(mockOnViewAnalytics).toHaveBeenCalledTimes(1);
   });
@@ -116,7 +118,11 @@ describe('QuickActionsWidget', () => {
     );
 
     expect(screen.getByText('💡 Pro Tip')).toBeInTheDocument();
-    expect(screen.getByText('Create multiple posters in batch to save time and maximize your credits')).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        'Create multiple posters in batch to save time and maximize your credits'
+      )
+    ).toBeInTheDocument();
   });
 
   it('displays keyboard shortcuts section', () => {

@@ -8,7 +8,7 @@ import {
   Image,
   Zap,
   CreditCard,
-  Target
+  Target,
 } from 'lucide-react';
 import { Layout } from '../components/layout';
 import { AnalyticsCard } from '../components/dashboard/AnalyticsCard';
@@ -18,7 +18,7 @@ import DashboardCreativeCard from '../components/dashboard/QuickActionsWidget';
 import {
   creditBalanceState,
   generationJobsState,
-  businessProfilesState
+  businessProfilesState,
 } from '../state/atoms';
 import { Button } from '../components/ui/Button';
 import SubscriptionCard from '../components/dashboard/SubscriptionCardDemo';
@@ -35,8 +35,13 @@ export const DashboardPage: React.FC = () => {
   }
 
   // Calculate analytics
-  const completedJobs = generationJobs.filter(job => job.status === 'completed');
-  const successRate = generationJobs.length > 0 ? (completedJobs.length / generationJobs.length) * 100 : 0;
+  const completedJobs = generationJobs.filter(
+    job => job.status === 'completed'
+  );
+  const successRate =
+    generationJobs.length > 0
+      ? (completedJobs.length / generationJobs.length) * 100
+      : 0;
 
   // Mock usage data for charts
   const usageData = [
@@ -90,35 +95,43 @@ export const DashboardPage: React.FC = () => {
 
   return (
     <Layout showBreadcrumbs={false}>
-      <div className="space-y-6">
-
+      <div className='space-y-6'>
         <DashboardCreativeCard />
         {/* Welcome Header */}
-        <div className="bg-gradient-to-r border-red-500 hidden from-primary/5 via-primary/10 to-primary/5 rounded-2xl p-6 border border-primary/20">
-          <div className="flex  flex-col sm:flex-row items-start sm:items-center justify-between space-y-4 sm:space-y-0">
-            <div className="flex items-center space-x-4">
+        <div className='hidden rounded-2xl border border-primary/20 border-red-500 bg-gradient-to-r from-primary/5 via-primary/10 to-primary/5 p-6'>
+          <div className='flex flex-col items-start justify-between space-y-4 sm:flex-row sm:items-center sm:space-y-0'>
+            <div className='flex items-center space-x-4'>
               {user.picture && (
-                <div className="relative">
+                <div className='relative'>
                   <img
                     src={user.picture}
-                    alt="Profile"
-                    className="w-16 h-16 rounded-xl shadow-lg ring-2 ring-primary/20"
+                    alt='Profile'
+                    className='h-16 w-16 rounded-xl shadow-lg ring-2 ring-primary/20'
                   />
-                  <div className="absolute -bottom-1 -right-1 w-5 h-5 bg-green-500 rounded-full border-2 border-background"></div>
+                  <div className='absolute -bottom-1 -right-1 h-5 w-5 rounded-full border-2 border-background bg-green-500'></div>
                 </div>
               )}
               <div>
-                <h1 className="text-2xl font-bold text-foreground">
-                  Good {new Date().getHours() < 12 ? 'morning' : new Date().getHours() < 18 ? 'afternoon' : 'evening'}, {user.name?.split(' ')[0]}! 👋
+                <h1 className='text-2xl font-bold text-foreground'>
+                  Good{' '}
+                  {new Date().getHours() < 12
+                    ? 'morning'
+                    : new Date().getHours() < 18
+                      ? 'afternoon'
+                      : 'evening'}
+                  , {user.name?.split(' ')[0]}! 👋
                 </h1>
-                <p className="text-muted-foreground">
+                <p className='text-muted-foreground'>
                   Here's what's happening with your account today.
                 </p>
               </div>
             </div>
-            <div className="flex items-center space-x-3">
-              <Button onClick={handleCreatePoster} className="bg-primary hover:bg-primary/90">
-                <Zap className="w-4 h-4 mr-2" />
+            <div className='flex items-center space-x-3'>
+              <Button
+                onClick={handleCreatePoster}
+                className='bg-primary hover:bg-primary/90'
+              >
+                <Zap className='mr-2 h-4 w-4' />
                 Create Poster
               </Button>
             </div>
@@ -126,96 +139,96 @@ export const DashboardPage: React.FC = () => {
         </div>
 
         {/* Analytics Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className='grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4'>
           <AnalyticsCard
-            title="Available Credits"
+            title='Available Credits'
             value={creditBalance}
             change={{ value: 12, type: 'increase', period: 'this month' }}
-            icon={<CreditCard className="w-6 h-6" />}
-            color="primary"
+            icon={<CreditCard className='h-6 w-6' />}
+            color='primary'
           />
           <AnalyticsCard
-            title="Total Generations"
+            title='Total Generations'
             value={generationJobs.length}
             change={{ value: 8, type: 'increase', period: 'this week' }}
-            icon={<Image className="w-6 h-6" />}
-            color="success"
+            icon={<Image className='h-6 w-6' />}
+            color='success'
           />
           <AnalyticsCard
-            title="Success Rate"
+            title='Success Rate'
             value={`${Math.round(successRate)}%`}
             change={{ value: 5, type: 'increase', period: 'this month' }}
-            icon={<Target className="w-6 h-6" />}
-            color="warning"
+            icon={<Target className='h-6 w-6' />}
+            color='warning'
           />
           <AnalyticsCard
-            title="Active Profiles"
+            title='Active Profiles'
             value={profiles.length}
             change={{ value: 0, type: 'neutral', period: 'no change' }}
-            icon={<Users className="w-6 h-6" />}
-            color="danger"
+            icon={<Users className='h-6 w-6' />}
+            color='danger'
           />
         </div>
 
         {/* Main Content Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div className='grid grid-cols-1 gap-6 lg:grid-cols-3'>
           {/* Left Column - Charts */}
-          <div className="lg:col-span-2 space-y-6">
+          <div className='space-y-6 lg:col-span-2'>
             {/* Usage Charts */}
-            <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
+            <div className='grid grid-cols-1 gap-4 xl:grid-cols-2'>
               <UsageChart
                 data={usageData}
-                title="Credits Usage"
-                type="credits"
+                title='Credits Usage'
+                type='credits'
               />
               <UsageChart
                 data={usageData}
-                title="Generations"
-                type="generations"
+                title='Generations'
+                type='generations'
               />
             </div>
 
             {/* Activity Feed */}
             <ActivityFeed
               activities={activities}
-              title="Recent Activity"
+              title='Recent Activity'
               maxItems={5}
             />
           </div>
 
           {/* Right Column - Sidebar */}
-          <div className="lg:col-span-1">
+          <div className='lg:col-span-1'>
             <SubscriptionCard />
           </div>
         </div>
 
         {/* Bottom CTA Section */}
-        <div className="bg-gradient-to-r from-primary/10 via-primary/5 to-primary/10 rounded-2xl p-6 border border-primary/20">
-          <div className="flex flex-col sm:flex-row items-center justify-between space-y-4 sm:space-y-0">
-            <div className="flex items-center space-x-4">
-              <div className="w-12 h-12 bg-primary/10 rounded-xl flex items-center justify-center">
-                <TrendingUp className="w-6 h-6 text-primary" />
+        <div className='rounded-2xl border border-primary/20 bg-gradient-to-r from-primary/10 via-primary/5 to-primary/10 p-6'>
+          <div className='flex flex-col items-center justify-between space-y-4 sm:flex-row sm:space-y-0'>
+            <div className='flex items-center space-x-4'>
+              <div className='flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10'>
+                <TrendingUp className='h-6 w-6 text-primary' />
               </div>
               <div>
-                <h3 className="text-lg font-semibold text-foreground">
+                <h3 className='text-lg font-semibold text-foreground'>
                   Ready to create more?
                 </h3>
-                <p className="text-sm text-muted-foreground">
+                <p className='text-sm text-muted-foreground'>
                   Explore our template library and start your next project
                 </p>
               </div>
             </div>
-            <div className="flex items-center space-x-3">
+            <div className='flex items-center space-x-3'>
               <Button
-                variant="outline"
+                variant='outline'
                 onClick={() => navigate('/help')}
-                className="border-primary/20 hover:bg-primary/5"
+                className='border-primary/20 hover:bg-primary/5'
               >
                 Get Help
               </Button>
               <Button
                 onClick={handleBrowseTemplates}
-                className="bg-primary hover:bg-primary/90"
+                className='bg-primary hover:bg-primary/90'
               >
                 Browse Templates
               </Button>

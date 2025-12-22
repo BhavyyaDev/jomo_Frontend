@@ -28,16 +28,16 @@ const LoadingOverlay: React.FC<LoadingOverlayProps> = ({
     <div className={`relative ${className}`}>
       {children}
       <div
-        className={`absolute inset-0 ${overlayClasses} flex items-center justify-center z-10 rounded-lg`}
-        data-testid="loading-overlay"
-        role="status"
-        aria-live="polite"
+        className={`absolute inset-0 ${overlayClasses} z-10 flex items-center justify-center rounded-lg`}
+        data-testid='loading-overlay'
+        role='status'
+        aria-live='polite'
         aria-label={message}
       >
-        <div className="bg-card border rounded-lg p-6 shadow-lg">
-          <div className="flex items-center space-x-3">
-            <Spinner size="md" />
-            <span className="text-muted-foreground">{message}</span>
+        <div className='rounded-lg border bg-card p-6 shadow-lg'>
+          <div className='flex items-center space-x-3'>
+            <Spinner size='md' />
+            <span className='text-muted-foreground'>{message}</span>
           </div>
         </div>
       </div>

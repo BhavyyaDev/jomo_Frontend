@@ -3,10 +3,10 @@ import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { RecoilRoot } from 'recoil';
 import { BrowserRouter } from 'react-router-dom';
 import { GeneratePage } from '../../pages/GeneratePage';
-import { 
-  businessProfilesState, 
-  creditBalanceState, 
-  generationJobsState 
+import {
+  businessProfilesState,
+  creditBalanceState,
+  generationJobsState,
 } from '../../state/atoms';
 import { generationService } from '../../services/generationService';
 import { templateService } from '../../services/templateService';
@@ -17,8 +17,12 @@ import type { Template } from '../../types/template';
 jest.mock('../../services/generationService');
 jest.mock('../../services/templateService');
 
-const mockGenerationService = generationService as jest.Mocked<typeof generationService>;
-const mockTemplateService = templateService as jest.Mocked<typeof templateService>;
+const mockGenerationService = generationService as jest.Mocked<
+  typeof generationService
+>;
+const mockTemplateService = templateService as jest.Mocked<
+  typeof templateService
+>;
 
 const mockProfile: BusinessProfile = {
   id: 'profile-1',
@@ -29,15 +33,15 @@ const mockProfile: BusinessProfile = {
   colorPalette: {
     primary: '#FF0000',
     secondary: '#00FF00',
-    accent: '#0000FF'
+    accent: '#0000FF',
   },
   typography: {
     primary: 'Arial',
-    secondary: 'Helvetica'
+    secondary: 'Helvetica',
   },
   products: ['Product 1', 'Product 2'],
   createdAt: new Date(),
-  updatedAt: new Date()
+  updatedAt: new Date(),
 };
 
 const mockTemplate: Template = {
@@ -52,7 +56,7 @@ const mockTemplate: Template = {
   complexity: 'simple',
   popularity: 85,
   createdAt: new Date(),
-  updatedAt: new Date()
+  updatedAt: new Date(),
 };
 
 const mockJob: GenerationJob = {
@@ -63,7 +67,7 @@ const mockJob: GenerationJob = {
   status: 'pending',
   progress: 0,
   creditsUsed: 5,
-  createdAt: new Date()
+  createdAt: new Date(),
 };
 
 const TestWrapper: React.FC<{ children: React.ReactNode }> = ({ children }) => (
@@ -83,38 +87,36 @@ const TestWrapper: React.FC<{ children: React.ReactNode }> = ({ children }) => (
 describe('Generation Workflow Integration', () => {
   beforeEach(() => {
     jest.clearAllMocks();
-    
+
     // Mock template service
     mockTemplateService.getTemplates.mockResolvedValue({
       data: [mockTemplate],
       total: 1,
       page: 1,
       limit: 20,
-      hasMore: false
+      hasMore: false,
     });
-    
+
     mockTemplateService.getTemplate.mockResolvedValue(mockTemplate);
-    
+
     // Mock generation service
     mockGenerationService.calculateCost.mockResolvedValue({
       baseCredits: 5,
       complexityMultiplier: 1,
       customizationCredits: 0,
       totalCredits: 5,
-      breakdown: [
-        { label: 'Base generation', credits: 5 }
-      ]
+      breakdown: [{ label: 'Base generation', credits: 5 }],
     });
-    
+
     mockGenerationService.createGenerationJob.mockResolvedValue(mockJob);
-    
+
     mockGenerationService.getGenerationProgress.mockResolvedValue({
       jobId: 'job-1',
       status: 'completed',
       progress: 100,
-      stage: 'Finalizing'
+      stage: 'Finalizing',
     });
-    
+
     mockGenerationService.getGenerationResult.mockResolvedValue({
       jobId: 'job-1',
       imageUrl: 'https://example.com/result.jpg',
@@ -123,14 +125,14 @@ describe('Generation Workflow Integration', () => {
         high: 'https://example.com/result-high.jpg',
         medium: 'https://example.com/result-medium.jpg',
         low: 'https://example.com/result-low.jpg',
-        thumbnail: 'https://example.com/result-thumb.jpg'
+        thumbnail: 'https://example.com/result-thumb.jpg',
       },
       metadata: {
         dimensions: { width: 800, height: 800 },
         format: 'PNG',
         size: 1024000,
-        createdAt: new Date()
-      }
+        createdAt: new Date(),
+      },
     });
   });
 
@@ -149,7 +151,7 @@ describe('Generation Workflow Integration', () => {
     await waitFor(() => {
       expect(screen.getByText('Select Business Profile')).toBeInTheDocument();
     });
-    
+
     fireEvent.click(screen.getByText('Test Business'));
     fireEvent.click(screen.getByText('Next'));
 
@@ -158,7 +160,7 @@ describe('Generation Workflow Integration', () => {
       expect(screen.getByText('Choose Template')).toBeInTheDocument();
       expect(screen.getByText('Test Template')).toBeInTheDocument();
     });
-    
+
     fireEvent.click(screen.getByText('Test Template'));
     fireEvent.click(screen.getByText('Next'));
 
@@ -167,7 +169,7 @@ describe('Generation Workflow Integration', () => {
       expect(screen.getByText('Confirm Generation')).toBeInTheDocument();
       expect(screen.getByText('Generate for 5 Credits')).toBeInTheDocument();
     });
-    
+
     fireEvent.click(screen.getByText('Generate for 5 Credits'));
 
     // 5. Generation progress
@@ -177,7 +179,9 @@ describe('Generation Workflow Integration', () => {
 
     // 6. Generation result
     await waitFor(() => {
-      expect(screen.getByText('Poster Generated Successfully!')).toBeInTheDocument();
+      expect(
+        screen.getByText('Poster Generated Successfully!')
+      ).toBeInTheDocument();
       expect(screen.getByText('Download')).toBeInTheDocument();
       expect(screen.getByText('Share Poster')).toBeInTheDocument();
     });
@@ -189,17 +193,23 @@ describe('Generation Workflow Integration', () => {
     expect(mockGenerationService.createGenerationJob).toHaveBeenCalledWith({
       profileId: 'profile-1',
       templateId: 'template-1',
-      customizations: undefined
+      customizations: undefined,
     });
-    expect(mockGenerationService.getGenerationProgress).toHaveBeenCalledWith('job-1');
-    expect(mockGenerationService.getGenerationResult).toHaveBeenCalledWith('job-1');
+    expect(mockGenerationService.getGenerationProgress).toHaveBeenCalledWith(
+      'job-1'
+    );
+    expect(mockGenerationService.getGenerationResult).toHaveBeenCalledWith(
+      'job-1'
+    );
   });
 
   it('handles generation workflow with URL parameters', async () => {
     // Mock URL search params
     delete (window as any).location;
-    (window as any).location = { search: '?template=template-1&profile=profile-1' };
-    
+    (window as any).location = {
+      search: '?template=template-1&profile=profile-1',
+    };
+
     render(
       <TestWrapper>
         <GeneratePage />
@@ -213,8 +223,12 @@ describe('Generation Workflow Integration', () => {
   });
 
   it('shows active generations on the page', async () => {
-    const activeJob = { ...mockJob, status: 'processing' as const, progress: 50 };
-    
+    const activeJob = {
+      ...mockJob,
+      status: 'processing' as const,
+      progress: 50,
+    };
+
     render(
       <TestWrapper>
         <RecoilRoot
@@ -233,9 +247,9 @@ describe('Generation Workflow Integration', () => {
   });
 
   it('shows completed generations on the page', async () => {
-    const completedJob = { 
-      ...mockJob, 
-      status: 'completed' as const, 
+    const completedJob = {
+      ...mockJob,
+      status: 'completed' as const,
       progress: 100,
       result: {
         imageUrl: 'https://example.com/result.jpg',
@@ -244,11 +258,11 @@ describe('Generation Workflow Integration', () => {
           high: 'https://example.com/result-high.jpg',
           medium: 'https://example.com/result-medium.jpg',
           low: 'https://example.com/result-low.jpg',
-          thumbnail: 'https://example.com/result-thumb.jpg'
-        }
-      }
+          thumbnail: 'https://example.com/result-thumb.jpg',
+        },
+      },
     };
-    
+
     render(
       <TestWrapper>
         <RecoilRoot
@@ -272,7 +286,7 @@ describe('Generation Workflow Integration', () => {
       status: 'failed',
       progress: 0,
       stage: 'Failed',
-      error: 'Generation failed due to server error'
+      error: 'Generation failed due to server error',
     });
 
     render(
@@ -283,7 +297,7 @@ describe('Generation Workflow Integration', () => {
 
     // Start and complete workflow until generation
     fireEvent.click(screen.getByText('Generate Poster'));
-    
+
     await waitFor(() => {
       fireEvent.click(screen.getByText('Test Business'));
     });
@@ -321,7 +335,7 @@ describe('Generation Workflow Integration', () => {
     );
 
     fireEvent.click(screen.getByText('Generate Poster'));
-    
+
     await waitFor(() => {
       fireEvent.click(screen.getByText('Test Business'));
     });
@@ -334,7 +348,9 @@ describe('Generation Workflow Integration', () => {
 
     await waitFor(() => {
       expect(screen.getByText('Insufficient Credits')).toBeInTheDocument();
-      expect(screen.getByText('You need 3 more credits to generate this poster.')).toBeInTheDocument();
+      expect(
+        screen.getByText('You need 3 more credits to generate this poster.')
+      ).toBeInTheDocument();
     });
   });
 
@@ -354,7 +370,11 @@ describe('Generation Workflow Integration', () => {
     );
 
     expect(screen.getByText('Generate Poster')).toBeDisabled();
-    expect(screen.getByText('You need to create at least one business profile before generating posters.')).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        'You need to create at least one business profile before generating posters.'
+      )
+    ).toBeInTheDocument();
   });
 
   it('handles template search and filtering in wizard', async () => {
@@ -362,7 +382,7 @@ describe('Generation Workflow Integration', () => {
       ...mockTemplate,
       id: 'template-2',
       name: 'Another Template',
-      category: 'Business'
+      category: 'Business',
     };
 
     mockTemplateService.getTemplates.mockResolvedValue({
@@ -370,7 +390,7 @@ describe('Generation Workflow Integration', () => {
       total: 2,
       page: 1,
       limit: 20,
-      hasMore: false
+      hasMore: false,
     });
 
     render(
@@ -380,14 +400,16 @@ describe('Generation Workflow Integration', () => {
     );
 
     fireEvent.click(screen.getByText('Generate Poster'));
-    
+
     await waitFor(() => {
       fireEvent.click(screen.getByText('Test Business'));
     });
     fireEvent.click(screen.getByText('Next'));
 
     await waitFor(() => {
-      expect(screen.getByPlaceholderText('Search templates...')).toBeInTheDocument();
+      expect(
+        screen.getByPlaceholderText('Search templates...')
+      ).toBeInTheDocument();
       expect(screen.getByText('Test Template')).toBeInTheDocument();
       expect(screen.getByText('Another Template')).toBeInTheDocument();
     });
@@ -407,7 +429,7 @@ describe('Generation Workflow Integration', () => {
 
   it('supports sharing generated posters', async () => {
     mockGenerationService.shareGeneration.mockResolvedValue({
-      shareUrl: 'https://facebook.com/share?url=...'
+      shareUrl: 'https://facebook.com/share?url=...',
     });
 
     // Mock window.open
@@ -422,7 +444,7 @@ describe('Generation Workflow Integration', () => {
 
     // Complete generation workflow
     fireEvent.click(screen.getByText('Generate Poster'));
-    
+
     await waitFor(() => {
       fireEvent.click(screen.getByText('Test Business'));
     });
@@ -445,14 +467,19 @@ describe('Generation Workflow Integration', () => {
     fireEvent.click(screen.getByText('Share Poster'));
 
     await waitFor(() => {
-      expect(screen.getByText('Choose a platform to share your generated poster:')).toBeInTheDocument();
+      expect(
+        screen.getByText('Choose a platform to share your generated poster:')
+      ).toBeInTheDocument();
     });
 
     // Test Facebook sharing
     fireEvent.click(screen.getByText('Facebook'));
 
     await waitFor(() => {
-      expect(mockGenerationService.shareGeneration).toHaveBeenCalledWith('job-1', 'facebook');
+      expect(mockGenerationService.shareGeneration).toHaveBeenCalledWith(
+        'job-1',
+        'facebook'
+      );
       expect(mockOpen).toHaveBeenCalledWith(
         'https://facebook.com/share?url=...',
         '_blank',
@@ -466,7 +493,7 @@ describe('Generation Workflow Integration', () => {
     const mockLink = {
       href: '',
       download: '',
-      click: jest.fn()
+      click: jest.fn(),
     };
     const mockCreateElement = jest.fn().mockReturnValue(mockLink);
     const mockAppendChild = jest.fn();
@@ -484,7 +511,7 @@ describe('Generation Workflow Integration', () => {
 
     // Complete generation workflow
     fireEvent.click(screen.getByText('Generate Poster'));
-    
+
     await waitFor(() => {
       fireEvent.click(screen.getByText('Test Business'));
     });

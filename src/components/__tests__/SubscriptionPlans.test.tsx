@@ -14,7 +14,9 @@ jest.mock('../../services', () => ({
   },
 }));
 
-const mockSubscriptionService = subscriptionService as jest.Mocked<typeof subscriptionService>;
+const mockSubscriptionService = subscriptionService as jest.Mocked<
+  typeof subscriptionService
+>;
 
 describe('SubscriptionPlans', () => {
   const mockPlans: SubscriptionPlan[] = [
@@ -69,7 +71,7 @@ describe('SubscriptionPlans', () => {
   it('should render all available plans', () => {
     render(
       <SubscriptionPlans
-        currentPlan="free"
+        currentPlan='free'
         plans={mockPlans}
         onPlanSelected={mockOnPlanSelected}
       />
@@ -83,7 +85,7 @@ describe('SubscriptionPlans', () => {
   it('should highlight the current plan', () => {
     render(
       <SubscriptionPlans
-        currentPlan="pro"
+        currentPlan='pro'
         plans={mockPlans}
         onPlanSelected={mockOnPlanSelected}
       />
@@ -95,7 +97,7 @@ describe('SubscriptionPlans', () => {
   it('should show popular badge for popular plans', () => {
     render(
       <SubscriptionPlans
-        currentPlan="free"
+        currentPlan='free'
         plans={mockPlans}
         onPlanSelected={mockOnPlanSelected}
       />
@@ -107,7 +109,7 @@ describe('SubscriptionPlans', () => {
   it('should display plan features correctly', () => {
     render(
       <SubscriptionPlans
-        currentPlan="free"
+        currentPlan='free'
         plans={mockPlans}
         onPlanSelected={mockOnPlanSelected}
       />
@@ -121,7 +123,7 @@ describe('SubscriptionPlans', () => {
   it('should display plan pricing correctly', () => {
     render(
       <SubscriptionPlans
-        currentPlan="free"
+        currentPlan='free'
         plans={mockPlans}
         onPlanSelected={mockOnPlanSelected}
       />
@@ -138,13 +140,15 @@ describe('SubscriptionPlans', () => {
       currency: 'INR',
     });
 
-    mockSubscriptionService.openRazorpayCheckout.mockImplementation(async (options) => {
-      // Simulate successful payment
-      options.handler({
-        razorpay_payment_id: 'pay_123',
-        razorpay_signature: 'sig_123',
-      });
-    });
+    mockSubscriptionService.openRazorpayCheckout.mockImplementation(
+      async options => {
+        // Simulate successful payment
+        options.handler({
+          razorpay_payment_id: 'pay_123',
+          razorpay_signature: 'sig_123',
+        });
+      }
+    );
 
     mockSubscriptionService.verifyRazorpayPayment.mockResolvedValue({
       success: true,
@@ -152,7 +156,7 @@ describe('SubscriptionPlans', () => {
 
     render(
       <SubscriptionPlans
-        currentPlan="free"
+        currentPlan='free'
         plans={mockPlans}
         onPlanSelected={mockOnPlanSelected}
       />
@@ -162,7 +166,9 @@ describe('SubscriptionPlans', () => {
     fireEvent.click(upgradeButton);
 
     await waitFor(() => {
-      expect(mockSubscriptionService.createRazorpayOrder).toHaveBeenCalledWith('plan-pro');
+      expect(mockSubscriptionService.createRazorpayOrder).toHaveBeenCalledWith(
+        'plan-pro'
+      );
     });
 
     await waitFor(() => {
@@ -183,11 +189,13 @@ describe('SubscriptionPlans', () => {
       description: 'Upgrade to Enterprise Plan with prorated billing',
     };
 
-    mockSubscriptionService.getProrationPreview.mockResolvedValue(mockProration);
+    mockSubscriptionService.getProrationPreview.mockResolvedValue(
+      mockProration
+    );
 
     render(
       <SubscriptionPlans
-        currentPlan="pro"
+        currentPlan='pro'
         plans={mockPlans}
         onPlanSelected={mockOnPlanSelected}
       />
@@ -215,7 +223,9 @@ describe('SubscriptionPlans', () => {
       description: 'Upgrade to Enterprise Plan',
     };
 
-    mockSubscriptionService.getProrationPreview.mockResolvedValue(mockProration);
+    mockSubscriptionService.getProrationPreview.mockResolvedValue(
+      mockProration
+    );
     mockSubscriptionService.createRazorpayOrder.mockResolvedValue({
       orderId: 'order_123',
       amount: 50000,
@@ -224,7 +234,7 @@ describe('SubscriptionPlans', () => {
 
     render(
       <SubscriptionPlans
-        currentPlan="pro"
+        currentPlan='pro'
         plans={mockPlans}
         onPlanSelected={mockOnPlanSelected}
       />
@@ -243,7 +253,9 @@ describe('SubscriptionPlans', () => {
     fireEvent.click(confirmButton);
 
     await waitFor(() => {
-      expect(mockSubscriptionService.createRazorpayOrder).toHaveBeenCalledWith('plan-enterprise');
+      expect(mockSubscriptionService.createRazorpayOrder).toHaveBeenCalledWith(
+        'plan-enterprise'
+      );
     });
   });
 
@@ -256,11 +268,13 @@ describe('SubscriptionPlans', () => {
       description: 'Upgrade to Enterprise Plan',
     };
 
-    mockSubscriptionService.getProrationPreview.mockResolvedValue(mockProration);
+    mockSubscriptionService.getProrationPreview.mockResolvedValue(
+      mockProration
+    );
 
     render(
       <SubscriptionPlans
-        currentPlan="pro"
+        currentPlan='pro'
         plans={mockPlans}
         onPlanSelected={mockOnPlanSelected}
       />
@@ -290,7 +304,7 @@ describe('SubscriptionPlans', () => {
 
     render(
       <SubscriptionPlans
-        currentPlan="free"
+        currentPlan='free'
         plans={mockPlans}
         onPlanSelected={mockOnPlanSelected}
       />
@@ -307,7 +321,7 @@ describe('SubscriptionPlans', () => {
   it('should disable current plan button', () => {
     render(
       <SubscriptionPlans
-        currentPlan="pro"
+        currentPlan='pro'
         plans={mockPlans}
         onPlanSelected={mockOnPlanSelected}
       />
@@ -324,7 +338,7 @@ describe('SubscriptionPlans', () => {
 
     render(
       <SubscriptionPlans
-        currentPlan="free"
+        currentPlan='free'
         plans={mockPlans}
         onPlanSelected={mockOnPlanSelected}
       />

@@ -10,7 +10,14 @@ export type { SelectProps, SelectOption } from './Select';
 export { Textarea } from './Textarea';
 export type { TextareaProps } from './Textarea';
 
-export { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from './Card';
+export {
+  Card,
+  CardHeader,
+  CardTitle,
+  CardDescription,
+  CardContent,
+  CardFooter,
+} from './Card';
 export type { CardProps } from './Card';
 
 export { Modal } from './Modal';
@@ -44,7 +51,10 @@ export { ImageUpload } from './ImageUpload';
 export type { ImageUploadProps } from './ImageUpload';
 
 export { ColorPicker, ColorPaletteSelector } from './ColorPicker';
-export type { ColorPickerProps, ColorPaletteSelectorProps } from './ColorPicker';
+export type {
+  ColorPickerProps,
+  ColorPaletteSelectorProps,
+} from './ColorPicker';
 
 // Skeleton components
 export { DashboardSkeleton } from './skeletons/DashboardSkeleton';

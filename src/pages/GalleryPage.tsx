@@ -17,6 +17,7 @@ import type { GenerationJob } from '../hooks/useGenerationService';
 import { Button } from '../components/ui/Button';
 import { Spinner } from '../components/ui/Spinner';
 import { Mascot } from '../components/ui/Mascot';
+import { toast } from 'sonner';
 import {
   galleryItemsState,
   galleryFiltersState,
@@ -187,10 +188,17 @@ export const GalleryPage: React.FC = () => {
     [filters, setGalleryItems, setLoading, setStatusCounts, galleryService]
   );
 
+  // Store the latest loadGalleryItems in a ref to avoid dependency issues
+  const loadGalleryItemsRef = useRef(loadGalleryItems);
+  useEffect(() => {
+    loadGalleryItemsRef.current = loadGalleryItems;
+  }, [loadGalleryItems]);
+
   // Initial load and filter changes
   useEffect(() => {
     loadGalleryItems(1, true);
-  }, [filters, loadGalleryItems]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [filters]); // Only depend on filters, not loadGalleryItems
 
   // --- Smart Auto-refresh (only for recent queued/processing items < 1 hour old) ---
   useEffect(() => {
@@ -208,7 +216,8 @@ export const GalleryPage: React.FC = () => {
       autoRefreshInterval.current = setInterval(() => {
         console.log('[GALLERY] Auto-refreshing...');
         // Don't show the main loading spinner, just refresh in the background
-        loadGalleryItems(1, true, false);
+        // Use the ref to avoid dependency issues
+        loadGalleryItemsRef.current(1, true, false);
       }, 30000); // Refresh every 30 seconds
     } else {
       console.log(
@@ -223,7 +232,7 @@ export const GalleryPage: React.FC = () => {
         autoRefreshInterval.current = undefined;
       }
     };
-  }, [hasRecentProcessingItems, loadGalleryItems]); // Only depend on the boolean flag
+  }, [hasRecentProcessingItems]); // Only depend on the boolean flag, not loadGalleryItems
 
   // Click outside to close filter popover
   useEffect(() => {
@@ -293,6 +302,9 @@ export const GalleryPage: React.FC = () => {
           if (job.status === 'completed') {
             console.log('[GALLERY] Job completed');
 
+            // Update current job with latest data
+            setCurrentJob(job);
+
             if (workflowModeRef.current === 'enhancement') {
               if (job.result?.imageUrl) {
                 setFinalImageUrl(job.result.imageUrl);
@@ -308,16 +320,33 @@ export const GalleryPage: React.FC = () => {
             stopPolling();
 
             if (workflowModeRef.current === 'enhancement') {
-              setCurrentJobStatus('pending');
+              // Set status to failed, not pending
+              setCurrentJobStatus('completed'); // Use completed to show the modal
               setShowProcessingModal(true);
               setShowQueuedModal(false);
+
+              // Update the current job to reflect failed status
+              setCurrentJob(job);
             } else {
               setShowQueuedModal(false);
               setShowProcessingModal(false);
+
+              // Update the current job to reflect failed status
+              setCurrentJob(job);
             }
           } else if (job.status === 'pending') {
             console.log('[GALLERY] Job status is pending');
+
+            // Update current job with latest data
+            setCurrentJob(job);
             setCurrentJobStatus('pending');
+
+            // Clear final image URL when going back to pending (for retry scenarios)
+            setFinalImageUrl(null);
+
+            // Reset workflow mode to generation (user needs to select image again)
+            setWorkflowMode('generation');
+            workflowModeRef.current = 'generation';
 
             if (
               job.result?.metadata?.baseImages &&
@@ -332,8 +361,13 @@ export const GalleryPage: React.FC = () => {
 
             setShowProcessingModal(true);
             setShowQueuedModal(false);
-            stopPolling();
+
+            // Don't stop polling - user might click continue again
+            // stopPolling(); // Removed - keep polling in case status changes
           } else if (job.status === 'queued' || job.status === 'processing') {
+            // Update current job with latest data
+            setCurrentJob(job);
+
             if (job.status === 'queued') {
               setShowQueuedModal(true);
               setShowProcessingModal(false);
@@ -832,7 +866,7 @@ export const GalleryPage: React.FC = () => {
       {/* --- END OF NEW HEADER --- */}
 
       {/* Gallery Content */}
-      <div className='mx-auto min-h-screen max-w-7xl py-6 lg:px-8'>
+      <div className='mx-auto max-w-7xl py-6 lg:px-8'>
         {loading ? (
           <div className='grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3'>
             {Array.from({ length: 12 }).map((_, index) => (
@@ -931,7 +965,12 @@ export const GalleryPage: React.FC = () => {
         <ModalPortal>
           <QueuedModal
             jobId={currentJobId}
-            templateName={currentJob.templateId as string}
+            templateName={
+              typeof currentJob.templateId === 'string'
+                ? currentJob.templateId
+                : (currentJob.templateId as { name?: string })?.name ||
+                  'Template'
+            }
             onClose={() => {
               setShowQueuedModal(false);
               stopPolling();
@@ -962,9 +1001,16 @@ export const GalleryPage: React.FC = () => {
         <ModalPortal>
           <ProcessingModal
             jobId={currentJobId}
-            templateName={currentJob.templateId as string}
+            templateName={
+              typeof currentJob.templateId === 'string'
+                ? currentJob.templateId
+                : (currentJob.templateId as { name?: string })?.name ||
+                  'Template'
+            }
             templateImageUrl={
-              finalImageUrl || currentJob.result?.imageUrl || ''
+              currentJobStatus === 'pending'
+                ? '' // Don't show final image when in pending state (retry scenario)
+                : finalImageUrl || currentJob.result?.imageUrl || ''
             }
             posterType={currentJob.generationContext?.posterType || 'wish'}
             aspectRatio={
@@ -995,14 +1041,16 @@ export const GalleryPage: React.FC = () => {
 
               if (!currentJobId) {
                 console.error('[GALLERY] No job ID available for enhancement');
-                return;
+                toast.error('Failed to submit your request');
+                throw new Error('No job ID available');
               }
 
               try {
                 const response = await enhanceImage(currentJobId, imageUrl);
 
                 if (!response.success) {
-                  return;
+                  toast.error('Failed to submit your request');
+                  throw new Error('Enhancement request failed');
                 }
 
                 // Update workflow mode to enhancement
@@ -1029,6 +1077,8 @@ export const GalleryPage: React.FC = () => {
                 startPolling(currentJobId);
               } catch (error) {
                 console.error('[GALLERY] Enhancement failed:', error);
+                toast.error('Failed to submit your request');
+                throw error; // Re-throw to let the modal handle button state
               }
             }}
           />

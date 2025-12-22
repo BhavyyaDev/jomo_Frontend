@@ -2,7 +2,8 @@ import React, { forwardRef } from 'react';
 import type { ReactNode } from 'react';
 import { Spinner } from './Spinner';
 
-export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
+export interface ButtonProps
+  extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: 'primary' | 'secondary' | 'outline' | 'ghost' | 'danger';
   size?: 'sm' | 'md' | 'lg';
   loading?: boolean;
@@ -81,7 +82,7 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
         {...props}
       >
         {loading && <Spinner size={size === 'sm' ? 'sm' : 'md'} />}
-        {!loading && icon && <span className="flex-shrink-0">{icon}</span>}
+        {!loading && icon && <span className='flex-shrink-0'>{icon}</span>}
         <span className={loading ? 'opacity-70' : ''}>{children}</span>
       </button>
     );

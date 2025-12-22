@@ -33,10 +33,10 @@ describe('colorUtils', () => {
     it('calculates luminance correctly', () => {
       // White should have luminance of 1
       expect(getRelativeLuminance(255, 255, 255)).toBeCloseTo(1, 2);
-      
+
       // Black should have luminance of 0
       expect(getRelativeLuminance(0, 0, 0)).toBeCloseTo(0, 2);
-      
+
       // Red should have lower luminance than white
       const redLuminance = getRelativeLuminance(255, 0, 0);
       expect(redLuminance).toBeGreaterThan(0);
@@ -95,7 +95,7 @@ describe('colorUtils', () => {
     it('generates color variations', () => {
       const variations = generateAccessibleVariations('#3B82F6');
       expect(variations).toHaveLength(18); // 9 lighter + 9 darker variations
-      
+
       // All variations should be valid hex colors
       variations.forEach(color => {
         expect(color).toMatch(/^#[0-9A-F]{6}$/i);

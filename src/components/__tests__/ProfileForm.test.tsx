@@ -55,12 +55,7 @@ describe('ProfileForm', () => {
   });
 
   it('renders form fields correctly', () => {
-    render(
-      <ProfileForm
-        onSubmit={mockOnSubmit}
-        onCancel={mockOnCancel}
-      />
-    );
+    render(<ProfileForm onSubmit={mockOnSubmit} onCancel={mockOnCancel} />);
 
     expect(screen.getByLabelText(/business name/i)).toBeInTheDocument();
     expect(screen.getByLabelText(/tagline/i)).toBeInTheDocument();
@@ -87,19 +82,18 @@ describe('ProfileForm', () => {
 
   it('validates required fields', async () => {
     const user = userEvent.setup();
-    
-    render(
-      <ProfileForm
-        onSubmit={mockOnSubmit}
-        onCancel={mockOnCancel}
-      />
-    );
 
-    const submitButton = screen.getByRole('button', { name: /create profile/i });
+    render(<ProfileForm onSubmit={mockOnSubmit} onCancel={mockOnCancel} />);
+
+    const submitButton = screen.getByRole('button', {
+      name: /create profile/i,
+    });
     await user.click(submitButton);
 
     await waitFor(() => {
-      expect(screen.getByText(/business name is required/i)).toBeInTheDocument();
+      expect(
+        screen.getByText(/business name is required/i)
+      ).toBeInTheDocument();
       expect(screen.getByText(/tagline is required/i)).toBeInTheDocument();
       expect(screen.getByText(/description is required/i)).toBeInTheDocument();
     });
@@ -109,19 +103,18 @@ describe('ProfileForm', () => {
 
   it('allows adding and removing products', async () => {
     const user = userEvent.setup();
-    
-    render(
-      <ProfileForm
-        onSubmit={mockOnSubmit}
-        onCancel={mockOnCancel}
-      />
-    );
+
+    render(<ProfileForm onSubmit={mockOnSubmit} onCancel={mockOnCancel} />);
 
     // Add a product
-    const addButton = screen.getByRole('button', { name: /add product\/service/i });
+    const addButton = screen.getByRole('button', {
+      name: /add product\/service/i,
+    });
     await user.click(addButton);
 
-    const productInputs = screen.getAllByPlaceholderText(/enter product or service/i);
+    const productInputs = screen.getAllByPlaceholderText(
+      /enter product or service/i
+    );
     expect(productInputs).toHaveLength(2);
 
     // Fill in products
@@ -130,32 +123,29 @@ describe('ProfileForm', () => {
 
     // Remove a product
     const removeButtons = screen.getAllByRole('button', { name: '' }); // X buttons
-    const removeButton = removeButtons.find(button => 
+    const removeButton = removeButtons.find(button =>
       button.querySelector('svg')?.getAttribute('class')?.includes('w-4')
     );
-    
+
     if (removeButton) {
       await user.click(removeButton);
     }
 
     await waitFor(() => {
-      const updatedInputs = screen.getAllByPlaceholderText(/enter product or service/i);
+      const updatedInputs = screen.getAllByPlaceholderText(
+        /enter product or service/i
+      );
       expect(updatedInputs).toHaveLength(1);
     });
   });
 
   it('toggles address section', async () => {
     const user = userEvent.setup();
-    
-    render(
-      <ProfileForm
-        onSubmit={mockOnSubmit}
-        onCancel={mockOnCancel}
-      />
-    );
+
+    render(<ProfileForm onSubmit={mockOnSubmit} onCancel={mockOnCancel} />);
 
     const addressCheckbox = screen.getByLabelText(/include business address/i);
-    
+
     // Address fields should not be visible initially
     expect(screen.queryByLabelText(/street address/i)).not.toBeInTheDocument();
 
@@ -172,25 +162,24 @@ describe('ProfileForm', () => {
 
   it('submits form with valid data', async () => {
     const user = userEvent.setup();
-    
-    render(
-      <ProfileForm
-        onSubmit={mockOnSubmit}
-        onCancel={mockOnCancel}
-      />
-    );
+
+    render(<ProfileForm onSubmit={mockOnSubmit} onCancel={mockOnCancel} />);
 
     // Fill in required fields
     await user.type(screen.getByLabelText(/business name/i), 'Test Business');
     await user.type(screen.getByLabelText(/tagline/i), 'Test tagline');
     await user.type(screen.getByLabelText(/description/i), 'Test description');
-    
+
     // Fill in a product
-    const productInput = screen.getByPlaceholderText(/enter product or service/i);
+    const productInput = screen.getByPlaceholderText(
+      /enter product or service/i
+    );
     await user.type(productInput, 'Test Product');
 
     // Submit form
-    const submitButton = screen.getByRole('button', { name: /create profile/i });
+    const submitButton = screen.getByRole('button', {
+      name: /create profile/i,
+    });
     await user.click(submitButton);
 
     await waitFor(() => {
@@ -207,13 +196,8 @@ describe('ProfileForm', () => {
 
   it('calls onCancel when cancel button is clicked', async () => {
     const user = userEvent.setup();
-    
-    render(
-      <ProfileForm
-        onSubmit={mockOnSubmit}
-        onCancel={mockOnCancel}
-      />
-    );
+
+    render(<ProfileForm onSubmit={mockOnSubmit} onCancel={mockOnCancel} />);
 
     const cancelButton = screen.getByRole('button', { name: /cancel/i });
     await user.click(cancelButton);
@@ -232,6 +216,8 @@ describe('ProfileForm', () => {
 
     expect(screen.getByLabelText(/business name/i)).toBeDisabled();
     expect(screen.getByLabelText(/tagline/i)).toBeDisabled();
-    expect(screen.getByRole('button', { name: /create profile/i })).toBeDisabled();
+    expect(
+      screen.getByRole('button', { name: /create profile/i })
+    ).toBeDisabled();
   });
 });

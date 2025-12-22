@@ -36,7 +36,12 @@ interface TemplateDetailModalProps {
   onClose: () => void;
 }
 
-type ModalPhase = 'idle' | 'generating' | 'baseImagesReady' | 'enhancing' | 'completed';
+type ModalPhase =
+  | 'idle'
+  | 'generating'
+  | 'baseImagesReady'
+  | 'enhancing'
+  | 'completed';
 
 export const TemplateDetailModal: React.FC<TemplateDetailModalProps> = ({
   template,
@@ -44,8 +49,10 @@ export const TemplateDetailModal: React.FC<TemplateDetailModalProps> = ({
   onClose,
 }) => {
   // Generation parameters
-  const [selectedPosterType, setSelectedPosterType] = useState<PosterType>('wish');
-  const [selectedAspectRatio, setSelectedAspectRatio] = useState<AspectRatio>('1:1');
+  const [selectedPosterType, setSelectedPosterType] =
+    useState<PosterType>('wish');
+  const [selectedAspectRatio, setSelectedAspectRatio] =
+    useState<AspectRatio>('1:1');
   const [selectedQuality, setSelectedQuality] = useState<Quality>(1);
 
   // Modal phases
@@ -53,7 +60,8 @@ export const TemplateDetailModal: React.FC<TemplateDetailModalProps> = ({
 
   // Job data
   const [currentJob, setCurrentJob] = useState<GenerationJob | null>(null);
-  const [selectedBaseImageIndex, setSelectedBaseImageIndex] = useState<number>(0);
+  const [selectedBaseImageIndex, setSelectedBaseImageIndex] =
+    useState<number>(0);
 
   // Polling
   const pollingIntervalRef = useRef<NodeJS.Timeout | null>(null);
@@ -92,16 +100,23 @@ export const TemplateDetailModal: React.FC<TemplateDetailModalProps> = ({
   // Handle job failure
   const handleJobFailure = useCallback(
     (job: GenerationJob) => {
-      console.log('[ERROR] Job failed:', job.status, 'Retry count:', job.retryCount);
-      
+      console.log(
+        '[ERROR] Job failed:',
+        job.status,
+        'Retry count:',
+        job.retryCount
+      );
+
       // Check if this is an enhancement failure (has base images and retry count > 0)
-      const isEnhancementFailure = job.result?.metadata?.baseImages && job.retryCount > 0;
-      
+      const isEnhancementFailure =
+        job.result?.metadata?.baseImages && job.retryCount > 0;
+
       if (isEnhancementFailure) {
         console.log('[ERROR] Enhancement failure detected');
         // Error during enhancement
         if (job.retryCount >= 3) {
-          const errorMsg = 'Maximum retry attempts (3) reached. Please start a new generation.';
+          const errorMsg =
+            'Maximum retry attempts (3) reached. Please start a new generation.';
           setErrorMessage(errorMsg);
           toast.error('Enhancement Failed', {
             description: errorMsg,
@@ -121,7 +136,8 @@ export const TemplateDetailModal: React.FC<TemplateDetailModalProps> = ({
       } else {
         console.log('[ERROR] Generation failure detected');
         // Error during initial generation
-        const errorMsg = job.error?.message || 'Generation failed. Please try again.';
+        const errorMsg =
+          job.error?.message || 'Generation failed. Please try again.';
         setErrorMessage(errorMsg);
         toast.error('Generation Failed', {
           description: errorMsg,
@@ -161,15 +177,22 @@ export const TemplateDetailModal: React.FC<TemplateDetailModalProps> = ({
             console.log('[TEMPLATE MODAL] Job failed, stopping polling');
             stopPolling();
             handleJobFailure(job);
-          } else if (job.status === 'pending' && job.result?.metadata?.baseImages) {
+          } else if (
+            job.status === 'pending' &&
+            job.result?.metadata?.baseImages
+          ) {
             console.log('[TEMPLATE MODAL] Base images ready, stopping polling');
             stopPolling();
             setModalPhase('baseImagesReady');
           } else if (job.status === 'queued' || job.status === 'processing') {
-            console.log('[TEMPLATE MODAL] Job still in progress, continuing polling');
+            console.log(
+              '[TEMPLATE MODAL] Job still in progress, continuing polling'
+            );
             // Keep polling - job is still in progress
           } else {
-            console.log('[TEMPLATE MODAL] Unexpected status, continuing polling');
+            console.log(
+              '[TEMPLATE MODAL] Unexpected status, continuing polling'
+            );
             // Keep polling for any other status
           }
         } catch (error) {
@@ -198,7 +221,9 @@ export const TemplateDetailModal: React.FC<TemplateDetailModalProps> = ({
 
       // Check 1: Is there an active brand?
       if (!activeProfileId) {
-        console.log('[TEMPLATE MODAL] No active profile, redirecting to brands');
+        console.log(
+          '[TEMPLATE MODAL] No active profile, redirecting to brands'
+        );
         toast.error('Please select an active brand first');
         navigate('/brands');
         onClose();
@@ -207,14 +232,18 @@ export const TemplateDetailModal: React.FC<TemplateDetailModalProps> = ({
 
       // Check 2: Does user have at least 1 credit?
       if (userProfileData && userProfileData.credits.availableCredits < 1) {
-        console.log('[TEMPLATE MODAL] No credits available, redirecting to subscription');
+        console.log(
+          '[TEMPLATE MODAL] No credits available, redirecting to subscription'
+        );
         toast.error('You need at least 1 credit. Please upgrade your plan.');
         navigate('/subscription?tab=plans');
         onClose();
         return;
       }
 
-      console.log('[TEMPLATE MODAL] All checks passed, proceeding with generation');
+      console.log(
+        '[TEMPLATE MODAL] All checks passed, proceeding with generation'
+      );
 
       try {
         setModalPhase('generating');
@@ -238,7 +267,8 @@ export const TemplateDetailModal: React.FC<TemplateDetailModalProps> = ({
 
         setCurrentJob(response.job);
         toast.success('Poster generation started!', {
-          description: 'Your poster is being generated. This may take up to 5 minutes...',
+          description:
+            'Your poster is being generated. This may take up to 5 minutes...',
           duration: 5000,
         });
 
@@ -340,7 +370,7 @@ export const TemplateDetailModal: React.FC<TemplateDetailModalProps> = ({
       resetToInitialState();
       stopPolling();
     }
-    
+
     // Cleanup on unmount
     return () => {
       stopPolling();
@@ -363,19 +393,19 @@ export const TemplateDetailModal: React.FC<TemplateDetailModalProps> = ({
       {/* Modal Container */}
       <div
         className='absolute bottom-0 left-0 right-0 flex h-[96vh] w-full animate-slide-up flex-col overflow-hidden rounded-t-3xl bg-white shadow-2xl dark:bg-white md:relative md:bottom-auto md:h-auto md:max-h-[96vh] md:max-w-5xl md:animate-none md:flex-row md:rounded-2xl'
-        onClick={(e) => e.stopPropagation()}
+        onClick={e => e.stopPropagation()}
       >
         {/* Close Button */}
         <button
           onClick={handleClose}
-          className='absolute right-3 top-3 z-10 rounded-full bg-gradient-to-br from-teal-500 to-teal-600 p-1 text-white shadow-xl ring-2 ring-teal-300 transition-all hover:from-teal-400 hover:to-teal-500 hover:ring-teal-200 hover:scale-110 dark:from-teal-400 dark:to-teal-500 dark:ring-teal-300 dark:hover:from-teal-300 dark:hover:to-teal-400 md:right-4 md:top-4'
+          className='absolute right-3 top-3 z-10 rounded-full bg-gradient-to-br from-teal-500 to-teal-600 p-1 text-white shadow-xl ring-2 ring-teal-300 transition-all hover:scale-110 hover:from-teal-400 hover:to-teal-500 hover:ring-teal-200 dark:from-teal-400 dark:to-teal-500 dark:ring-teal-300 dark:hover:from-teal-300 dark:hover:to-teal-400 md:right-4 md:top-4'
           title='Close modal'
         >
           <CloseIcon className='h-5 w-5 md:h-6 md:w-6' />
         </button>
 
         {/* Mobile: Image Section */}
-        <div className='relative flex w-full shrink-0 items-center justify-center overflow-hidden md:hidden bg-gradient-to-br from-white via-teal-50 to-teal-100 dark:from-teal-900 dark:via-teal-800 dark:to-teal-900'>
+        <div className='relative flex w-full shrink-0 items-center justify-center overflow-hidden bg-gradient-to-br from-white via-teal-50 to-teal-100 dark:from-teal-900 dark:via-teal-800 dark:to-teal-900 md:hidden'>
           {(modalPhase === 'idle' || modalPhase === 'generating') && (
             <>
               <img
@@ -397,37 +427,47 @@ export const TemplateDetailModal: React.FC<TemplateDetailModalProps> = ({
               )}
             </>
           )}
-          {modalPhase === 'baseImagesReady' && currentJob?.result.metadata.baseImages && (
-            <div className='h-[40vh] w-full flex items-center justify-center p-4'>
-              <img
-                src={currentJob.result.metadata.baseImages[selectedBaseImageIndex]?.url || ''}
-                alt={`Selected preview ${selectedBaseImageIndex + 1}`}
-                className='max-h-full max-w-full rounded-lg object-contain shadow-lg'
-              />
-            </div>
-          )}
-          {modalPhase === 'enhancing' && currentJob?.result.metadata.baseImages && (
-            <>
-              <img
-                src={currentJob.result.metadata.baseImages[selectedBaseImageIndex]?.url || ''}
-                alt={`Enhancing preview ${selectedBaseImageIndex + 1}`}
-                className='h-auto max-h-[40vh] w-full object-contain p-4 opacity-30 transition-opacity duration-300'
-              />
-              <div className='absolute inset-0 flex flex-col items-center justify-center bg-black/50 backdrop-blur-sm dark:bg-teal-900/80'>
-                <Mascot size='md' animate={true} className='mb-3' />
-                <p className='text-center text-sm font-semibold text-gray-900 dark:text-white'>
-                  {currentJob?.status === 'queued' && 'Queued...'}
-                  {currentJob?.status === 'processing' && 'Enhancing...'}
-                  {!currentJob && 'Starting...'}
-                </p>
-                <p className='mt-1 text-center text-xs text-gray-600 dark:text-teal-200'>
-                  Creating final poster
-                </p>
+          {modalPhase === 'baseImagesReady' &&
+            currentJob?.result.metadata.baseImages && (
+              <div className='flex h-[40vh] w-full items-center justify-center p-4'>
+                <img
+                  src={
+                    currentJob.result.metadata.baseImages[
+                      selectedBaseImageIndex
+                    ]?.url || ''
+                  }
+                  alt={`Selected preview ${selectedBaseImageIndex + 1}`}
+                  className='max-h-full max-w-full rounded-lg object-contain shadow-lg'
+                />
               </div>
-            </>
-          )}
+            )}
+          {modalPhase === 'enhancing' &&
+            currentJob?.result.metadata.baseImages && (
+              <>
+                <img
+                  src={
+                    currentJob.result.metadata.baseImages[
+                      selectedBaseImageIndex
+                    ]?.url || ''
+                  }
+                  alt={`Enhancing preview ${selectedBaseImageIndex + 1}`}
+                  className='h-auto max-h-[40vh] w-full object-contain p-4 opacity-30 transition-opacity duration-300'
+                />
+                <div className='absolute inset-0 flex flex-col items-center justify-center bg-black/50 backdrop-blur-sm dark:bg-teal-900/80'>
+                  <Mascot size='md' animate={true} className='mb-3' />
+                  <p className='text-center text-sm font-semibold text-gray-900 dark:text-white'>
+                    {currentJob?.status === 'queued' && 'Queued...'}
+                    {currentJob?.status === 'processing' && 'Enhancing...'}
+                    {!currentJob && 'Starting...'}
+                  </p>
+                  <p className='mt-1 text-center text-xs text-gray-600 dark:text-teal-200'>
+                    Creating final poster
+                  </p>
+                </div>
+              </>
+            )}
           {modalPhase === 'completed' && currentJob?.result.imageUrl && (
-            <div className='h-[40vh] w-full flex items-center justify-center p-4'>
+            <div className='flex h-[40vh] w-full items-center justify-center p-4'>
               <img
                 src={currentJob.result.imageUrl}
                 alt='Final poster'
@@ -438,7 +478,7 @@ export const TemplateDetailModal: React.FC<TemplateDetailModalProps> = ({
         </div>
 
         {/* Desktop: Left Section - Image/Preview */}
-        <div className='hidden w-full shrink-0 items-center justify-center overflow-hidden bg-white p-4 dark:bg-white md:flex md:w-1/2 relative'>
+        <div className='relative hidden w-full shrink-0 items-center justify-center overflow-hidden bg-white p-4 dark:bg-white md:flex md:w-1/2'>
           {/* Show template preview in idle and generating phases */}
           {(modalPhase === 'idle' || modalPhase === 'generating') && (
             <>
@@ -459,7 +499,8 @@ export const TemplateDetailModal: React.FC<TemplateDetailModalProps> = ({
                     {!currentJob && 'Starting...'}
                   </p>
                   <p className='mt-2 text-center text-sm text-gray-600'>
-                    {currentJob?.status === 'processing' && 'Creating preview images'}
+                    {currentJob?.status === 'processing' &&
+                      'Creating preview images'}
                     {currentJob?.status === 'queued' && 'Waiting in queue'}
                     {!currentJob && 'Please wait'}
                   </p>
@@ -469,37 +510,47 @@ export const TemplateDetailModal: React.FC<TemplateDetailModalProps> = ({
           )}
 
           {/* Show selected base image in full preview */}
-          {modalPhase === 'baseImagesReady' && currentJob?.result.metadata.baseImages && (
-            <div className='flex h-full w-full items-center justify-center p-4'>
-              <img
-                src={currentJob.result.metadata.baseImages[selectedBaseImageIndex]?.url || ''}
-                alt={`Selected preview ${selectedBaseImageIndex + 1}`}
-                className='max-h-full max-w-full rounded-lg object-contain shadow-lg'
-              />
-            </div>
-          )}
+          {modalPhase === 'baseImagesReady' &&
+            currentJob?.result.metadata.baseImages && (
+              <div className='flex h-full w-full items-center justify-center p-4'>
+                <img
+                  src={
+                    currentJob.result.metadata.baseImages[
+                      selectedBaseImageIndex
+                    ]?.url || ''
+                  }
+                  alt={`Selected preview ${selectedBaseImageIndex + 1}`}
+                  className='max-h-full max-w-full rounded-lg object-contain shadow-lg'
+                />
+              </div>
+            )}
 
           {/* Show selected base image with overlay during enhancement */}
-          {modalPhase === 'enhancing' && currentJob?.result.metadata.baseImages && (
-            <>
-              <img
-                src={currentJob.result.metadata.baseImages[selectedBaseImageIndex]?.url || ''}
-                alt={`Enhancing preview ${selectedBaseImageIndex + 1}`}
-                className='h-full w-full rounded-l-xl object-contain opacity-30 transition-opacity duration-300'
-              />
-              <div className='absolute inset-0 flex flex-col items-center justify-center bg-black/50 backdrop-blur-sm'>
-                <Mascot size='xl' animate={true} className='mb-4' />
-                <p className='text-center text-lg font-semibold text-gray-900'>
-                  {currentJob?.status === 'queued' && 'Queued...'}
-                  {currentJob?.status === 'processing' && 'Enhancing...'}
-                  {!currentJob && 'Starting...'}
-                </p>
-                <p className='mt-2 text-center text-sm text-gray-600'>
-                  Creating your final poster
-                </p>
-              </div>
-            </>
-          )}
+          {modalPhase === 'enhancing' &&
+            currentJob?.result.metadata.baseImages && (
+              <>
+                <img
+                  src={
+                    currentJob.result.metadata.baseImages[
+                      selectedBaseImageIndex
+                    ]?.url || ''
+                  }
+                  alt={`Enhancing preview ${selectedBaseImageIndex + 1}`}
+                  className='h-full w-full rounded-l-xl object-contain opacity-30 transition-opacity duration-300'
+                />
+                <div className='absolute inset-0 flex flex-col items-center justify-center bg-black/50 backdrop-blur-sm'>
+                  <Mascot size='xl' animate={true} className='mb-4' />
+                  <p className='text-center text-lg font-semibold text-gray-900'>
+                    {currentJob?.status === 'queued' && 'Queued...'}
+                    {currentJob?.status === 'processing' && 'Enhancing...'}
+                    {!currentJob && 'Starting...'}
+                  </p>
+                  <p className='mt-2 text-center text-sm text-gray-600'>
+                    Creating your final poster
+                  </p>
+                </div>
+              </>
+            )}
 
           {/* Show final image when completed */}
           {modalPhase === 'completed' && currentJob?.result.imageUrl && (
@@ -514,7 +565,7 @@ export const TemplateDetailModal: React.FC<TemplateDetailModalProps> = ({
         </div>
 
         {/* Right Section - Options/Controls */}
-        <div className='flex w-full overflow-y-auto flex-1 flex-col bg-gradient-to-br from-white via-teal-50 to-teal-100 p-4 dark:from-teal-900 dark:via-teal-800 dark:to-teal-900 md:w-1/2 md:p-6'>
+        <div className='flex w-full flex-1 flex-col overflow-y-auto bg-gradient-to-br from-white via-teal-50 to-teal-100 p-4 dark:from-teal-900 dark:via-teal-800 dark:to-teal-900 md:w-1/2 md:p-6'>
           {/* Header */}
           <div className='mb-4'>
             <h2
@@ -552,10 +603,11 @@ export const TemplateDetailModal: React.FC<TemplateDetailModalProps> = ({
                   Poster Type
                 </h3>
                 <div className='flex gap-2'>
-                  {(['wish', 'awareness', 'cta'] as PosterType[]).map((type) => {
+                  {(['wish', 'awareness', 'cta'] as PosterType[]).map(type => {
                     const styles = {
                       wish: {
-                        gradient: 'bg-gradient-to-br from-yellow-400 to-amber-500',
+                        gradient:
+                          'bg-gradient-to-br from-yellow-400 to-amber-500',
                         icon: 'M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z',
                         label: 'Wishing',
                       },
@@ -565,7 +617,8 @@ export const TemplateDetailModal: React.FC<TemplateDetailModalProps> = ({
                         label: 'Awareness',
                       },
                       cta: {
-                        gradient: 'bg-gradient-to-br from-green-400 to-emerald-600',
+                        gradient:
+                          'bg-gradient-to-br from-green-400 to-emerald-600',
                         icon: 'M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z',
                         label: 'Ads',
                       },
@@ -607,22 +660,28 @@ export const TemplateDetailModal: React.FC<TemplateDetailModalProps> = ({
                   Aspect Ratio
                 </h3>
                 <div className='grid grid-cols-4 gap-2'>
-                  {([
-                    { value: '1:1', label: 'Square', icon: '▢' },
-                    { value: '9:16', label: 'Portrait', icon: '▯' },
-                    { value: '16:9', label: 'Landscape', icon: '▭' },
-                    { value: '4:3', label: 'Classic', icon: '▭' },
-                  ] as Array<{ value: AspectRatio; label: string; icon: string }>).map((ratio) => (
+                  {(
+                    [
+                      { value: '1:1', label: 'Square', icon: '▢' },
+                      { value: '9:16', label: 'Portrait', icon: '▯' },
+                      { value: '16:9', label: 'Landscape', icon: '▭' },
+                      { value: '4:3', label: 'Classic', icon: '▭' },
+                    ] as Array<{
+                      value: AspectRatio;
+                      label: string;
+                      icon: string;
+                    }>
+                  ).map(ratio => (
                     <button
                       key={ratio.value}
                       onClick={() => setSelectedAspectRatio(ratio.value)}
                       className={`flex flex-col items-center justify-center rounded-lg px-2 py-3 text-sm font-semibold shadow-md transition-all ${
                         selectedAspectRatio === ratio.value
-                          ? 'bg-teal-600 text-white scale-105 shadow-lg'
+                          ? 'scale-105 bg-teal-600 text-white shadow-lg'
                           : 'bg-white text-gray-700 hover:bg-gray-100 dark:bg-teal-700 dark:text-white dark:hover:bg-teal-600'
                       }`}
                     >
-                      <span className='text-2xl mb-1'>{ratio.icon}</span>
+                      <span className='mb-1 text-2xl'>{ratio.icon}</span>
                       <span className='text-xs'>{ratio.label}</span>
                       <span className='text-xs opacity-75'>{ratio.value}</span>
                     </button>
@@ -636,67 +695,76 @@ export const TemplateDetailModal: React.FC<TemplateDetailModalProps> = ({
                   Quality
                 </h3>
                 <div className='space-y-2'>
-                  {([
-                    {
-                      value: 0.5,
-                      label: 'Fast',
-                      description: 'Fastest generation, lower quality',
-                    },
-                    {
-                      value: 1,
-                      label: 'Standard',
-                      description: 'Recommended - Balanced speed and quality',
-                    },
-                    {
-                      value: 2,
-                      label: 'High',
-                      description: 'Longer generation time, highest quality',
-                    },
-                  ] as Array<{ value: Quality; label: string; description: string }>).map(
-                    (quality) => (
-                      <button
-                        key={quality.value}
-                        onClick={() => setSelectedQuality(quality.value)}
-                        className={`w-full rounded-lg px-4 py-3 text-left shadow-md transition-all ${
-                          selectedQuality === quality.value
-                            ? 'bg-teal-600 text-white scale-[1.02] shadow-lg'
-                            : 'bg-white text-gray-700 hover:bg-gray-100 dark:bg-teal-700 dark:text-white dark:hover:bg-teal-600'
-                        }`}
-                      >
-                        <div className='flex items-center justify-between'>
-                          <div>
-                            <p className='font-semibold text-sm'>{quality.label}</p>
-                            <p className='text-xs opacity-90 mt-0.5'>{quality.description}</p>
-                          </div>
-                          {selectedQuality === quality.value && (
-                            <svg
-                              className='h-5 w-5'
-                              fill='none'
-                              stroke='currentColor'
-                              viewBox='0 0 24 24'
-                            >
-                              <path
-                                strokeLinecap='round'
-                                strokeLinejoin='round'
-                                strokeWidth={2}
-                                d='M5 13l4 4L19 7'
-                              />
-                            </svg>
-                          )}
+                  {(
+                    [
+                      {
+                        value: 0.5,
+                        label: 'Fast',
+                        description: 'Fastest generation, lower quality',
+                      },
+                      {
+                        value: 1,
+                        label: 'Standard',
+                        description: 'Recommended - Balanced speed and quality',
+                      },
+                      {
+                        value: 2,
+                        label: 'High',
+                        description: 'Longer generation time, highest quality',
+                      },
+                    ] as Array<{
+                      value: Quality;
+                      label: string;
+                      description: string;
+                    }>
+                  ).map(quality => (
+                    <button
+                      key={quality.value}
+                      onClick={() => setSelectedQuality(quality.value)}
+                      className={`w-full rounded-lg px-4 py-3 text-left shadow-md transition-all ${
+                        selectedQuality === quality.value
+                          ? 'scale-[1.02] bg-teal-600 text-white shadow-lg'
+                          : 'bg-white text-gray-700 hover:bg-gray-100 dark:bg-teal-700 dark:text-white dark:hover:bg-teal-600'
+                      }`}
+                    >
+                      <div className='flex items-center justify-between'>
+                        <div>
+                          <p className='text-sm font-semibold'>
+                            {quality.label}
+                          </p>
+                          <p className='mt-0.5 text-xs opacity-90'>
+                            {quality.description}
+                          </p>
                         </div>
-                      </button>
-                    )
-                  )}
+                        {selectedQuality === quality.value && (
+                          <svg
+                            className='h-5 w-5'
+                            fill='none'
+                            stroke='currentColor'
+                            viewBox='0 0 24 24'
+                          >
+                            <path
+                              strokeLinecap='round'
+                              strokeLinejoin='round'
+                              strokeWidth={2}
+                              d='M5 13l4 4L19 7'
+                            />
+                          </svg>
+                        )}
+                      </div>
+                    </button>
+                  ))}
                 </div>
                 <p className='mt-2 text-xs text-gray-600 dark:text-teal-200'>
-                  Generation may take up to 5 minutes for standard quality, longer for high quality
+                  Generation may take up to 5 minutes for standard quality,
+                  longer for high quality
                 </p>
               </div>
 
               {/* Generate Button */}
               <button
                 onClick={handleGenerateClick}
-                className='w-full rounded-lg bg-teal-600 py-3 px-4 font-bold text-white shadow-lg transition-all hover:bg-teal-500 hover:shadow-xl hover:scale-[1.02] active:scale-[0.98]'
+                className='w-full rounded-lg bg-teal-600 px-4 py-3 font-bold text-white shadow-lg transition-all hover:scale-[1.02] hover:bg-teal-500 hover:shadow-xl active:scale-[0.98]'
               >
                 <div className='flex items-center justify-center gap-2'>
                   <svg
@@ -729,13 +797,17 @@ export const TemplateDetailModal: React.FC<TemplateDetailModalProps> = ({
                   <Mascot size='sm' animate={true} className='flex-shrink-0' />
                   <div className='flex-1'>
                     <p className='text-sm font-semibold text-blue-900 dark:text-blue-100'>
-                      {currentJob?.status === 'queued' && '⏳ Queued for generation'}
-                      {currentJob?.status === 'processing' && '🎨 Generating your poster'}
+                      {currentJob?.status === 'queued' &&
+                        '⏳ Queued for generation'}
+                      {currentJob?.status === 'processing' &&
+                        '🎨 Generating your poster'}
                       {!currentJob && '🚀 Starting generation'}
                     </p>
                     <p className='mt-1 text-xs text-blue-700 dark:text-blue-200'>
-                      {currentJob?.status === 'queued' && 'Your request is in the queue. Processing will start shortly.'}
-                      {currentJob?.status === 'processing' && 'Creating 4 preview images for you to choose from.'}
+                      {currentJob?.status === 'queued' &&
+                        'Your request is in the queue. Processing will start shortly.'}
+                      {currentJob?.status === 'processing' &&
+                        'Creating 4 preview images for you to choose from.'}
                       {!currentJob && 'Submitting your request...'}
                     </p>
                   </div>
@@ -750,7 +822,9 @@ export const TemplateDetailModal: React.FC<TemplateDetailModalProps> = ({
                 <div className='space-y-1 text-xs text-gray-700 dark:text-teal-200'>
                   <div className='flex justify-between'>
                     <span>Poster Type:</span>
-                    <span className='font-medium capitalize'>{selectedPosterType}</span>
+                    <span className='font-medium capitalize'>
+                      {selectedPosterType}
+                    </span>
                   </div>
                   <div className='flex justify-between'>
                     <span>Aspect Ratio:</span>
@@ -774,7 +848,7 @@ export const TemplateDetailModal: React.FC<TemplateDetailModalProps> = ({
                     Preview Images
                   </h3>
                   <div className='grid grid-cols-4 gap-2'>
-                    {[1, 2, 3, 4].map((index) => (
+                    {[1, 2, 3, 4].map(index => (
                       <div
                         key={index}
                         className='aspect-square animate-pulse rounded-lg bg-gray-200 dark:bg-teal-600'
@@ -803,10 +877,17 @@ export const TemplateDetailModal: React.FC<TemplateDetailModalProps> = ({
               {/* Time Estimate */}
               <div className='mt-4 rounded-lg border border-gray-200 bg-gray-50 p-3 dark:border-teal-600 dark:bg-teal-800/50'>
                 <p className='text-xs text-gray-600 dark:text-teal-200'>
-                  ⏱️ <span className='font-medium'>Estimated time:</span> {selectedQuality === 2 ? '8-10' : selectedQuality === 0.5 ? '2-3' : '4-6'} minutes
+                  ⏱️ <span className='font-medium'>Estimated time:</span>{' '}
+                  {selectedQuality === 2
+                    ? '8-10'
+                    : selectedQuality === 0.5
+                      ? '2-3'
+                      : '4-6'}{' '}
+                  minutes
                 </p>
                 <p className='mt-1 text-xs text-gray-500 dark:text-teal-300'>
-                  You can close this modal anytime. Your generation will continue in the background.
+                  You can close this modal anytime. Your generation will
+                  continue in the background.
                 </p>
               </div>
             </div>
@@ -825,7 +906,8 @@ export const TemplateDetailModal: React.FC<TemplateDetailModalProps> = ({
               ) : (
                 <div className='mb-4 rounded-lg bg-yellow-100 p-3 dark:bg-yellow-900'>
                   <p className='text-sm font-semibold text-yellow-800 dark:text-yellow-200'>
-                    ⚠ Retry {currentJob.retryCount} of 3 - Select an image to try again
+                    ⚠ Retry {currentJob.retryCount} of 3 - Select an image to
+                    try again
                   </p>
                 </div>
               )}
@@ -838,21 +920,28 @@ export const TemplateDetailModal: React.FC<TemplateDetailModalProps> = ({
                 <div className='space-y-1 text-xs text-gray-700 dark:text-teal-200'>
                   <div className='flex justify-between'>
                     <span className='font-medium'>Poster Type:</span>
-                    <span className='capitalize'>{currentJob.generationContext.posterType}</span>
+                    <span className='capitalize'>
+                      {currentJob.generationContext.posterType}
+                    </span>
                   </div>
                   {currentJob.generationContext.posterSpecs.aspectRatio && (
                     <div className='flex justify-between'>
                       <span className='font-medium'>Aspect Ratio:</span>
-                      <span>{currentJob.generationContext.posterSpecs.aspectRatio}</span>
+                      <span>
+                        {currentJob.generationContext.posterSpecs.aspectRatio}
+                      </span>
                     </div>
                   )}
                   {currentJob.generationContext.posterSpecs.quality && (
                     <div className='flex justify-between'>
                       <span className='font-medium'>Quality:</span>
                       <span>
-                        {currentJob.generationContext.posterSpecs.quality === 0.5 && 'Fast'}
-                        {currentJob.generationContext.posterSpecs.quality === 1 && 'Standard'}
-                        {currentJob.generationContext.posterSpecs.quality === 2 && 'High'}
+                        {currentJob.generationContext.posterSpecs.quality ===
+                          0.5 && 'Fast'}
+                        {currentJob.generationContext.posterSpecs.quality ===
+                          1 && 'Standard'}
+                        {currentJob.generationContext.posterSpecs.quality ===
+                          2 && 'High'}
                       </span>
                     </div>
                   )}
@@ -860,53 +949,59 @@ export const TemplateDetailModal: React.FC<TemplateDetailModalProps> = ({
               </div>
 
               {/* Base Images Thumbnails */}
-              {currentJob.result.metadata.baseImages && currentJob.result.metadata.baseImages.length > 0 && (
-                <div className='mb-4'>
-                  <h3 className='mb-2 text-sm font-semibold text-gray-900 dark:text-white'>
-                    Select Image to Enhance
-                  </h3>
-                  <div className='flex gap-2 overflow-x-auto pb-2'>
-                    {currentJob.result.metadata.baseImages.map((image, index) => (
-                      <button
-                        key={index}
-                        onClick={() => handleBaseImageSelect(index)}
-                        className={`relative flex-shrink-0 rounded-lg overflow-hidden transition-all ${
-                          selectedBaseImageIndex === index
-                            ? 'ring-4 ring-teal-600 scale-105'
-                            : 'ring-2 ring-gray-300 hover:ring-teal-400'
-                        }`}
-                        style={{ width: '80px', height: '80px' }}
-                      >
-                        <img
-                          src={image.thumbnailUrl}
-                          alt={`Preview ${index + 1}`}
-                          className='h-full w-full object-cover'
-                        />
-                        {selectedBaseImageIndex === index && (
-                          <div className='absolute inset-0 flex items-center justify-center bg-teal-600/30'>
-                            <svg
-                              className='h-6 w-6 text-white'
-                              fill='currentColor'
-                              viewBox='0 0 24 24'
-                            >
-                              <path d='M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z' />
-                            </svg>
-                          </div>
-                        )}
-                      </button>
-                    ))}
+              {currentJob.result.metadata.baseImages &&
+                currentJob.result.metadata.baseImages.length > 0 && (
+                  <div className='mb-4'>
+                    <h3 className='mb-2 text-sm font-semibold text-gray-900 dark:text-white'>
+                      Select Image to Enhance
+                    </h3>
+                    <div className='flex gap-2 overflow-x-auto pb-2'>
+                      {currentJob.result.metadata.baseImages.map(
+                        (image, index) => (
+                          <button
+                            key={index}
+                            onClick={() => handleBaseImageSelect(index)}
+                            className={`relative flex-shrink-0 overflow-hidden rounded-lg transition-all ${
+                              selectedBaseImageIndex === index
+                                ? 'scale-105 ring-4 ring-teal-600'
+                                : 'ring-2 ring-gray-300 hover:ring-teal-400'
+                            }`}
+                            style={{ width: '80px', height: '80px' }}
+                          >
+                            <img
+                              src={image.thumbnailUrl}
+                              alt={`Preview ${index + 1}`}
+                              className='h-full w-full object-cover'
+                            />
+                            {selectedBaseImageIndex === index && (
+                              <div className='absolute inset-0 flex items-center justify-center bg-teal-600/30'>
+                                <svg
+                                  className='h-6 w-6 text-white'
+                                  fill='currentColor'
+                                  viewBox='0 0 24 24'
+                                >
+                                  <path d='M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z' />
+                                </svg>
+                              </div>
+                            )}
+                          </button>
+                        )
+                      )}
+                    </div>
+                    <p className='mt-2 text-xs text-gray-600 dark:text-teal-200'>
+                      Click on an image to preview it in full size
+                    </p>
                   </div>
-                  <p className='mt-2 text-xs text-gray-600 dark:text-teal-200'>
-                    Click on an image to preview it in full size
-                  </p>
-                </div>
-              )}
+                )}
 
               {/* Enhance Button */}
               <button
                 onClick={handleEnhanceClick}
-                disabled={!currentJob.result.metadata.baseImages || currentJob.result.metadata.baseImages.length === 0}
-                className='w-full rounded-lg bg-teal-600 py-3 px-4 font-bold text-white shadow-lg transition-all hover:bg-teal-500 hover:shadow-xl hover:scale-[1.02] active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed'
+                disabled={
+                  !currentJob.result.metadata.baseImages ||
+                  currentJob.result.metadata.baseImages.length === 0
+                }
+                className='w-full rounded-lg bg-teal-600 px-4 py-3 font-bold text-white shadow-lg transition-all hover:scale-[1.02] hover:bg-teal-500 hover:shadow-xl active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50'
               >
                 <div className='flex items-center justify-center gap-2'>
                   <svg
@@ -940,13 +1035,17 @@ export const TemplateDetailModal: React.FC<TemplateDetailModalProps> = ({
                   <Mascot size='sm' animate={true} className='flex-shrink-0' />
                   <div className='flex-1'>
                     <p className='text-sm font-semibold text-purple-900 dark:text-purple-100'>
-                      {currentJob?.status === 'queued' && '⏳ Enhancement queued'}
-                      {currentJob?.status === 'processing' && '✨ Enhancing your image'}
+                      {currentJob?.status === 'queued' &&
+                        '⏳ Enhancement queued'}
+                      {currentJob?.status === 'processing' &&
+                        '✨ Enhancing your image'}
                       {!currentJob && '🚀 Starting enhancement'}
                     </p>
                     <p className='mt-1 text-xs text-purple-700 dark:text-purple-200'>
-                      {currentJob?.status === 'queued' && 'Your enhancement request is in the queue. Processing will start shortly.'}
-                      {currentJob?.status === 'processing' && 'Creating your final high-quality poster. Almost there!'}
+                      {currentJob?.status === 'queued' &&
+                        'Your enhancement request is in the queue. Processing will start shortly.'}
+                      {currentJob?.status === 'processing' &&
+                        'Creating your final high-quality poster. Almost there!'}
                       {!currentJob && 'Submitting your enhancement request...'}
                     </p>
                   </div>
@@ -961,25 +1060,34 @@ export const TemplateDetailModal: React.FC<TemplateDetailModalProps> = ({
                 <div className='space-y-1 text-xs text-gray-700 dark:text-teal-200'>
                   <div className='flex justify-between'>
                     <span>Selected Image:</span>
-                    <span className='font-medium'>Preview #{selectedBaseImageIndex + 1}</span>
+                    <span className='font-medium'>
+                      Preview #{selectedBaseImageIndex + 1}
+                    </span>
                   </div>
                   <div className='flex justify-between'>
                     <span>Poster Type:</span>
-                    <span className='font-medium capitalize'>{currentJob.generationContext.posterType}</span>
+                    <span className='font-medium capitalize'>
+                      {currentJob.generationContext.posterType}
+                    </span>
                   </div>
                   {currentJob.generationContext.posterSpecs.aspectRatio && (
                     <div className='flex justify-between'>
                       <span>Aspect Ratio:</span>
-                      <span className='font-medium'>{currentJob.generationContext.posterSpecs.aspectRatio}</span>
+                      <span className='font-medium'>
+                        {currentJob.generationContext.posterSpecs.aspectRatio}
+                      </span>
                     </div>
                   )}
                   {currentJob.generationContext.posterSpecs.quality && (
                     <div className='flex justify-between'>
                       <span>Quality:</span>
                       <span className='font-medium'>
-                        {currentJob.generationContext.posterSpecs.quality === 0.5 && 'Fast'}
-                        {currentJob.generationContext.posterSpecs.quality === 1 && 'Standard'}
-                        {currentJob.generationContext.posterSpecs.quality === 2 && 'High'}
+                        {currentJob.generationContext.posterSpecs.quality ===
+                          0.5 && 'Fast'}
+                        {currentJob.generationContext.posterSpecs.quality ===
+                          1 && 'Standard'}
+                        {currentJob.generationContext.posterSpecs.quality ===
+                          2 && 'High'}
                       </span>
                     </div>
                   )}
@@ -995,8 +1103,14 @@ export const TemplateDetailModal: React.FC<TemplateDetailModalProps> = ({
                   <div className='rounded-lg bg-gradient-to-r from-purple-100 to-pink-100 p-4 dark:from-purple-900/50 dark:to-pink-900/50'>
                     <div className='flex items-center justify-center gap-2'>
                       <div className='h-2 w-2 animate-pulse rounded-full bg-purple-600'></div>
-                      <div className='h-2 w-2 animate-pulse rounded-full bg-purple-600' style={{ animationDelay: '0.2s' }}></div>
-                      <div className='h-2 w-2 animate-pulse rounded-full bg-purple-600' style={{ animationDelay: '0.4s' }}></div>
+                      <div
+                        className='h-2 w-2 animate-pulse rounded-full bg-purple-600'
+                        style={{ animationDelay: '0.2s' }}
+                      ></div>
+                      <div
+                        className='h-2 w-2 animate-pulse rounded-full bg-purple-600'
+                        style={{ animationDelay: '0.4s' }}
+                      ></div>
                     </div>
                     <p className='mt-2 text-center text-xs font-medium text-purple-900 dark:text-purple-100'>
                       Applying enhancements...
@@ -1008,14 +1122,17 @@ export const TemplateDetailModal: React.FC<TemplateDetailModalProps> = ({
               {/* Time Estimate */}
               <div className='rounded-lg border border-gray-200 bg-gray-50 p-3 dark:border-teal-600 dark:bg-teal-800/50'>
                 <p className='text-xs text-gray-600 dark:text-teal-200'>
-                  ⏱️ <span className='font-medium'>Estimated time:</span> {
-                    currentJob.generationContext.posterSpecs.quality === 2 ? '6-8' : 
-                    currentJob.generationContext.posterSpecs.quality === 0.5 ? '1-2' : 
-                    '3-5'
-                  } minutes
+                  ⏱️ <span className='font-medium'>Estimated time:</span>{' '}
+                  {currentJob.generationContext.posterSpecs.quality === 2
+                    ? '6-8'
+                    : currentJob.generationContext.posterSpecs.quality === 0.5
+                      ? '1-2'
+                      : '3-5'}{' '}
+                  minutes
                 </p>
                 <p className='mt-1 text-xs text-gray-500 dark:text-teal-300'>
-                  You can close this modal anytime. Your enhancement will continue in the background.
+                  You can close this modal anytime. Your enhancement will
+                  continue in the background.
                 </p>
               </div>
             </div>
@@ -1039,27 +1156,36 @@ export const TemplateDetailModal: React.FC<TemplateDetailModalProps> = ({
                 <div className='space-y-1 text-xs text-gray-700 dark:text-teal-200'>
                   <div className='flex justify-between'>
                     <span className='font-medium'>Poster Type:</span>
-                    <span className='capitalize'>{currentJob.generationContext.posterType}</span>
+                    <span className='capitalize'>
+                      {currentJob.generationContext.posterType}
+                    </span>
                   </div>
                   {currentJob.generationContext.posterSpecs.aspectRatio && (
                     <div className='flex justify-between'>
                       <span className='font-medium'>Aspect Ratio:</span>
-                      <span>{currentJob.generationContext.posterSpecs.aspectRatio}</span>
+                      <span>
+                        {currentJob.generationContext.posterSpecs.aspectRatio}
+                      </span>
                     </div>
                   )}
                   {currentJob.generationContext.posterSpecs.quality && (
                     <div className='flex justify-between'>
                       <span className='font-medium'>Quality:</span>
                       <span>
-                        {currentJob.generationContext.posterSpecs.quality === 0.5 && 'Fast'}
-                        {currentJob.generationContext.posterSpecs.quality === 1 && 'Standard'}
-                        {currentJob.generationContext.posterSpecs.quality === 2 && 'High'}
+                        {currentJob.generationContext.posterSpecs.quality ===
+                          0.5 && 'Fast'}
+                        {currentJob.generationContext.posterSpecs.quality ===
+                          1 && 'Standard'}
+                        {currentJob.generationContext.posterSpecs.quality ===
+                          2 && 'High'}
                       </span>
                     </div>
                   )}
                   <div className='flex justify-between'>
                     <span className='font-medium'>Job ID:</span>
-                    <span className='font-mono text-xs'>{(currentJob.id || currentJob._id).slice(0, 8)}...</span>
+                    <span className='font-mono text-xs'>
+                      {(currentJob.id || currentJob._id).slice(0, 8)}...
+                    </span>
                   </div>
                 </div>
               </div>
@@ -1068,7 +1194,7 @@ export const TemplateDetailModal: React.FC<TemplateDetailModalProps> = ({
               <button
                 onClick={handleDownload}
                 disabled={!currentJob.result.imageUrl}
-                className='w-full rounded-lg bg-teal-600 py-3 px-4 font-bold text-white shadow-lg transition-all hover:bg-teal-500 hover:shadow-xl hover:scale-[1.02] active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed'
+                className='w-full rounded-lg bg-teal-600 px-4 py-3 font-bold text-white shadow-lg transition-all hover:scale-[1.02] hover:bg-teal-500 hover:shadow-xl active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50'
               >
                 <div className='flex items-center justify-center gap-2'>
                   <svg

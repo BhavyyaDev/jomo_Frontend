@@ -22,9 +22,7 @@ const mockSubscriptionService = subscriptionService as any;
 const renderWithProviders = (component: React.ReactElement) => {
   return render(
     <BrowserRouter>
-      <RecoilRoot>
-        {component}
-      </RecoilRoot>
+      <RecoilRoot>{component}</RecoilRoot>
     </BrowserRouter>
   );
 };
@@ -62,9 +60,7 @@ describe('Subscription Integration', () => {
       topTemplateCategories: [
         { category: 'business', count: 8, creditsUsed: 16 },
       ],
-      dailyUsage: [
-        { date: '2024-01-01', creditsUsed: 5, generationsCount: 2 },
-      ],
+      dailyUsage: [{ date: '2024-01-01', creditsUsed: 5, generationsCount: 2 }],
     });
 
     mockSubscriptionService.getAvailablePlans.mockResolvedValue([
@@ -122,7 +118,11 @@ describe('Subscription Integration', () => {
       expect(screen.getByText('Free Plan')).toBeInTheDocument();
     });
 
-    expect(screen.getByText("You're currently on the free plan with limited features")).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        "You're currently on the free plan with limited features"
+      )
+    ).toBeInTheDocument();
     expect(screen.getByText('Upgrade to Pro')).toBeInTheDocument();
   });
 

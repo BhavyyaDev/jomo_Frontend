@@ -3,7 +3,11 @@ import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { RecoilRoot } from 'recoil';
 import { BrowserRouter } from 'react-router-dom';
 import { GenerationWizard } from '../GenerationWizard';
-import { businessProfilesState, selectedTemplateState, creditBalanceState } from '../../state/atoms';
+import {
+  businessProfilesState,
+  selectedTemplateState,
+  creditBalanceState,
+} from '../../state/atoms';
 import { generationService } from '../../services/generationService';
 import { templateService } from '../../services/templateService';
 import type { BusinessProfile, GenerationJob } from '../../state/atoms';
@@ -27,15 +31,15 @@ const mockProfile: BusinessProfile = {
   colorPalette: {
     primary: '#FF0000',
     secondary: '#00FF00',
-    accent: '#0000FF'
+    accent: '#0000FF',
   },
   typography: {
     primary: 'Arial',
-    secondary: 'Helvetica'
+    secondary: 'Helvetica',
   },
   products: ['Product 1', 'Product 2'],
   createdAt: new Date(),
-  updatedAt: new Date()
+  updatedAt: new Date(),
 };
 
 const mockTemplate: Template = {
@@ -50,7 +54,7 @@ const mockTemplate: Template = {
   complexity: 'simple',
   popularity: 85,
   createdAt: new Date(),
-  updatedAt: new Date()
+  updatedAt: new Date(),
 };
 
 const mockJob: GenerationJob = {
@@ -61,7 +65,7 @@ const mockJob: GenerationJob = {
   status: 'pending',
   progress: 0,
   creditsUsed: 5,
-  createdAt: new Date()
+  createdAt: new Date(),
 };
 
 const TestWrapper: React.FC<{ children: React.ReactNode }> = ({ children }) => (
@@ -80,44 +84,41 @@ const TestWrapper: React.FC<{ children: React.ReactNode }> = ({ children }) => (
 describe('GenerationWizard', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    
+
     mockTemplateService.getTemplates = vi.fn().mockResolvedValue({
       data: [mockTemplate],
       total: 1,
       page: 1,
       limit: 20,
-      hasMore: false
+      hasMore: false,
     });
-    
+
     mockTemplateService.getTemplate = vi.fn().mockResolvedValue(mockTemplate);
-    
+
     mockGenerationService.calculateCost = vi.fn().mockResolvedValue({
       baseCredits: 5,
       complexityMultiplier: 1,
       customizationCredits: 0,
       totalCredits: 5,
-      breakdown: [
-        { label: 'Base generation', credits: 5 }
-      ]
+      breakdown: [{ label: 'Base generation', credits: 5 }],
     });
-    
-    mockGenerationService.createGenerationJob = vi.fn().mockResolvedValue(mockJob);
-    
+
+    mockGenerationService.createGenerationJob = vi
+      .fn()
+      .mockResolvedValue(mockJob);
+
     mockGenerationService.getGenerationProgress = vi.fn().mockResolvedValue({
       jobId: 'job-1',
       status: 'completed',
       progress: 100,
-      stage: 'Finalizing'
+      stage: 'Finalizing',
     });
   });
 
   it('renders wizard with correct steps', () => {
     render(
       <TestWrapper>
-        <GenerationWizard
-          isOpen={true}
-          onClose={vi.fn()}
-        />
+        <GenerationWizard isOpen={true} onClose={vi.fn()} />
       </TestWrapper>
     );
 
@@ -130,10 +131,7 @@ describe('GenerationWizard', () => {
   it('shows profile selection step first', () => {
     render(
       <TestWrapper>
-        <GenerationWizard
-          isOpen={true}
-          onClose={jest.fn()}
-        />
+        <GenerationWizard isOpen={true} onClose={jest.fn()} />
       </TestWrapper>
     );
 
@@ -145,16 +143,13 @@ describe('GenerationWizard', () => {
   it('advances to template selection after profile selection', async () => {
     render(
       <TestWrapper>
-        <GenerationWizard
-          isOpen={true}
-          onClose={jest.fn()}
-        />
+        <GenerationWizard isOpen={true} onClose={jest.fn()} />
       </TestWrapper>
     );
 
     // Select profile
     fireEvent.click(screen.getByText('Test Business'));
-    
+
     // Click Next
     fireEvent.click(screen.getByText('Next'));
 
@@ -169,13 +164,15 @@ describe('GenerationWizard', () => {
         <GenerationWizard
           isOpen={true}
           onClose={jest.fn()}
-          initialProfileId="profile-1"
+          initialProfileId='profile-1'
         />
       </TestWrapper>
     );
 
     await waitFor(() => {
-      expect(screen.getByPlaceholderText('Search templates...')).toBeInTheDocument();
+      expect(
+        screen.getByPlaceholderText('Search templates...')
+      ).toBeInTheDocument();
       expect(screen.getByText('Test Template')).toBeInTheDocument();
     });
   });
@@ -186,7 +183,7 @@ describe('GenerationWizard', () => {
         <GenerationWizard
           isOpen={true}
           onClose={jest.fn()}
-          initialProfileId="profile-1"
+          initialProfileId='profile-1'
         />
       </TestWrapper>
     );
@@ -197,7 +194,7 @@ describe('GenerationWizard', () => {
 
     // Select template
     fireEvent.click(screen.getByText('Test Template'));
-    
+
     // Click Next
     fireEvent.click(screen.getByText('Next'));
 
@@ -213,8 +210,8 @@ describe('GenerationWizard', () => {
         <GenerationWizard
           isOpen={true}
           onClose={jest.fn()}
-          initialProfileId="profile-1"
-          initialTemplateId="template-1"
+          initialProfileId='profile-1'
+          initialTemplateId='template-1'
         />
       </TestWrapper>
     );
@@ -233,8 +230,8 @@ describe('GenerationWizard', () => {
         <GenerationWizard
           isOpen={true}
           onClose={jest.fn()}
-          initialProfileId="profile-1"
-          initialTemplateId="template-1"
+          initialProfileId='profile-1'
+          initialTemplateId='template-1'
         />
       </TestWrapper>
     );
@@ -249,7 +246,7 @@ describe('GenerationWizard', () => {
       expect(mockGenerationService.createGenerationJob).toHaveBeenCalledWith({
         profileId: 'profile-1',
         templateId: 'template-1',
-        customizations: undefined
+        customizations: undefined,
       });
     });
   });
@@ -259,7 +256,7 @@ describe('GenerationWizard', () => {
       jobId: 'job-1',
       status: 'processing',
       progress: 50,
-      stage: 'Processing template'
+      stage: 'Processing template',
     });
 
     render(
@@ -267,8 +264,8 @@ describe('GenerationWizard', () => {
         <GenerationWizard
           isOpen={true}
           onClose={jest.fn()}
-          initialProfileId="profile-1"
-          initialTemplateId="template-1"
+          initialProfileId='profile-1'
+          initialTemplateId='template-1'
         />
       </TestWrapper>
     );
@@ -294,14 +291,14 @@ describe('GenerationWizard', () => {
         high: 'https://example.com/result-high.jpg',
         medium: 'https://example.com/result-medium.jpg',
         low: 'https://example.com/result-low.jpg',
-        thumbnail: 'https://example.com/result-thumb.jpg'
+        thumbnail: 'https://example.com/result-thumb.jpg',
       },
       metadata: {
         dimensions: { width: 800, height: 800 },
         format: 'PNG',
         size: 1024000,
-        createdAt: new Date()
-      }
+        createdAt: new Date(),
+      },
     });
 
     render(
@@ -309,8 +306,8 @@ describe('GenerationWizard', () => {
         <GenerationWizard
           isOpen={true}
           onClose={jest.fn()}
-          initialProfileId="profile-1"
-          initialTemplateId="template-1"
+          initialProfileId='profile-1'
+          initialTemplateId='template-1'
         />
       </TestWrapper>
     );
@@ -322,7 +319,9 @@ describe('GenerationWizard', () => {
     fireEvent.click(screen.getByText('Generate for 5 Credits'));
 
     await waitFor(() => {
-      expect(screen.getByText('Poster Generated Successfully!')).toBeInTheDocument();
+      expect(
+        screen.getByText('Poster Generated Successfully!')
+      ).toBeInTheDocument();
       expect(screen.getByText('Download')).toBeInTheDocument();
       expect(screen.getByText('Share Poster')).toBeInTheDocument();
     });
@@ -340,8 +339,8 @@ describe('GenerationWizard', () => {
           <GenerationWizard
             isOpen={true}
             onClose={jest.fn()}
-            initialProfileId="profile-1"
-            initialTemplateId="template-1"
+            initialProfileId='profile-1'
+            initialTemplateId='template-1'
           />
         </RecoilRoot>
       </TestWrapper>
@@ -349,21 +348,25 @@ describe('GenerationWizard', () => {
 
     await waitFor(() => {
       expect(screen.getByText('Insufficient Credits')).toBeInTheDocument();
-      expect(screen.getByText('You need 3 more credits to generate this poster.')).toBeInTheDocument();
+      expect(
+        screen.getByText('You need 3 more credits to generate this poster.')
+      ).toBeInTheDocument();
       expect(screen.getByText('Buy Credits')).toBeInTheDocument();
     });
   });
 
   it('handles generation errors with retry option', async () => {
-    mockGenerationService.createGenerationJob.mockRejectedValue(new Error('Generation failed'));
+    mockGenerationService.createGenerationJob.mockRejectedValue(
+      new Error('Generation failed')
+    );
 
     render(
       <TestWrapper>
         <GenerationWizard
           isOpen={true}
           onClose={jest.fn()}
-          initialProfileId="profile-1"
-          initialTemplateId="template-1"
+          initialProfileId='profile-1'
+          initialTemplateId='template-1'
         />
       </TestWrapper>
     );
@@ -382,10 +385,7 @@ describe('GenerationWizard', () => {
   it('allows navigation between steps', async () => {
     render(
       <TestWrapper>
-        <GenerationWizard
-          isOpen={true}
-          onClose={jest.fn()}
-        />
+        <GenerationWizard isOpen={true} onClose={jest.fn()} />
       </TestWrapper>
     );
 
@@ -407,13 +407,10 @@ describe('GenerationWizard', () => {
 
   it('closes wizard and resets state', () => {
     const onClose = vi.fn();
-    
+
     render(
       <TestWrapper>
-        <GenerationWizard
-          isOpen={true}
-          onClose={onClose}
-        />
+        <GenerationWizard isOpen={true} onClose={onClose} />
       </TestWrapper>
     );
 

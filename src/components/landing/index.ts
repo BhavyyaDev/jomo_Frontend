@@ -1,9 +1,9 @@
 /**
  * Landing Page Components - Barrel Export
- * 
+ *
  * Central export file for all landing page components, types, constants, and hooks.
  * This makes it easy to import components from a single location.
- * 
+ *
  * @example
  * ```tsx
  * import { LandingPage, HeroSection, HERO_CONTENT } from '@/components/landing';
@@ -33,7 +33,7 @@ export type { OptimizedImageProps } from './OptimizedImage';
 export type {
   // Common
   CTAButton,
-  
+
   // Component Props
   LandingPageProps,
   LandingHeaderProps,
@@ -48,7 +48,7 @@ export type {
   FAQSectionProps,
   FinalCTASectionProps,
   LandingFooterProps,
-  
+
   // Data Types
   Problem,
   Solution,
@@ -68,42 +68,42 @@ export type {
 export {
   // Hero
   HERO_CONTENT,
-  
+
   // Problem & Solution
   PROBLEMS,
   PROBLEM_SECTION_HEADING,
   SOLUTIONS,
   SOLUTION_SECTION_HEADING,
-  
+
   // How It Works
   STEPS,
   HOW_IT_WORKS_HEADING,
-  
+
   // Features
   FEATURES,
   FEATURES_SECTION_HEADING,
   FEATURES_SECTION_SUBHEADING,
-  
+
   // Social Proof
   STATISTICS,
   TESTIMONIALS,
-  
+
   // Template Gallery
   TEMPLATE_GALLERY_HEADING,
   TEMPLATE_PREVIEWS,
-  
+
   // Pricing
   PRICING_PLANS,
   PRICING_SECTION_HEADING,
   PRICING_SECTION_SUBHEADING,
-  
+
   // FAQ
   FAQS,
   FAQ_SECTION_HEADING,
-  
+
   // Final CTA
   FINAL_CTA_CONTENT,
-  
+
   // Footer
   FOOTER_SECTIONS,
   SOCIAL_LINKS,

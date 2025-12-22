@@ -22,31 +22,31 @@ const PageLoader: React.FC<PageLoaderProps> = ({
     switch (variant) {
       case 'minimal':
         return (
-          <div className="flex items-center space-x-2">
-            <Spinner size="sm" />
-            <span className="text-sm text-muted-foreground">{message}</span>
+          <div className='flex items-center space-x-2'>
+            <Spinner size='sm' />
+            <span className='text-sm text-muted-foreground'>{message}</span>
           </div>
         );
 
       case 'branded':
         return (
-          <div className="text-center space-y-4">
+          <div className='space-y-4 text-center'>
             {/* Logo placeholder - replace with actual logo */}
-            <div className="w-16 h-16 mx-auto bg-accent-medium rounded-lg flex items-center justify-center">
-              <span className="text-white font-bold text-xl">J</span>
+            <div className='bg-accent-medium mx-auto flex h-16 w-16 items-center justify-center rounded-lg'>
+              <span className='text-xl font-bold text-white'>J</span>
             </div>
-            <div className="space-y-2">
-              <Spinner size="lg" className="mx-auto" />
-              <p className="text-muted-foreground">{message}</p>
+            <div className='space-y-2'>
+              <Spinner size='lg' className='mx-auto' />
+              <p className='text-muted-foreground'>{message}</p>
             </div>
           </div>
         );
 
       default:
         return (
-          <div className="text-center space-y-4">
-            <Spinner size="lg" className="mx-auto" />
-            <p className="text-muted-foreground">{message}</p>
+          <div className='space-y-4 text-center'>
+            <Spinner size='lg' className='mx-auto' />
+            <p className='text-muted-foreground'>{message}</p>
           </div>
         );
     }
@@ -55,12 +55,12 @@ const PageLoader: React.FC<PageLoaderProps> = ({
   return (
     <div
       className={`${containerClasses} flex items-center justify-center ${className}`}
-      data-testid="page-loader"
-      role="status"
-      aria-live="polite"
+      data-testid='page-loader'
+      role='status'
+      aria-live='polite'
       aria-label={message}
     >
-      <div className="bg-card border rounded-lg p-8 shadow-lg">
+      <div className='rounded-lg border bg-card p-8 shadow-lg'>
         {renderContent()}
       </div>
     </div>

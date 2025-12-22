@@ -19,18 +19,18 @@ const SuggestionChip: React.FC<SuggestionChipProps> = ({
     <button
       onClick={onClick}
       className={cn(
-        'inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium',
-        'transition-all duration-200 border-2',
+        'inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-medium',
+        'border-2 transition-all duration-200',
         'focus:outline-none focus:ring-2 focus:ring-primary/50 focus:ring-offset-2',
         selected
-          ? 'bg-primary text-primary-foreground border-primary shadow-lg scale-105'
-          : 'bg-background text-foreground border-border hover:border-primary/50 hover:bg-primary/5 hover:scale-105',
+          ? 'scale-105 border-primary bg-primary text-primary-foreground shadow-lg'
+          : 'border-border bg-background text-foreground hover:scale-105 hover:border-primary/50 hover:bg-primary/5',
         'active:scale-95'
       )}
-      type="button"
+      type='button'
       aria-pressed={selected}
     >
-      {icon && <span className="flex-shrink-0">{icon}</span>}
+      {icon && <span className='flex-shrink-0'>{icon}</span>}
       <span>{label}</span>
     </button>
   );

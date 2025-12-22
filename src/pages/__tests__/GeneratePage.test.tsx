@@ -3,7 +3,11 @@ import { render, screen } from '@testing-library/react';
 import { RecoilRoot } from 'recoil';
 import { BrowserRouter } from 'react-router-dom';
 import { GeneratePage } from '../GeneratePage';
-import { businessProfilesState, creditBalanceState, generationJobsState } from '../../state/atoms';
+import {
+  businessProfilesState,
+  creditBalanceState,
+  generationJobsState,
+} from '../../state/atoms';
 import type { BusinessProfile } from '../../state/atoms';
 
 const mockProfile: BusinessProfile = {
@@ -15,15 +19,15 @@ const mockProfile: BusinessProfile = {
   colorPalette: {
     primary: '#FF0000',
     secondary: '#00FF00',
-    accent: '#0000FF'
+    accent: '#0000FF',
   },
   typography: {
     primary: 'Arial',
-    secondary: 'Helvetica'
+    secondary: 'Helvetica',
   },
   products: ['Product 1', 'Product 2'],
   createdAt: new Date(),
-  updatedAt: new Date()
+  updatedAt: new Date(),
 };
 
 const TestWrapper: React.FC<{ children: React.ReactNode }> = ({ children }) => (
@@ -48,8 +52,14 @@ describe('GeneratePage', () => {
       </TestWrapper>
     );
 
-    expect(screen.getByRole('heading', { name: 'Generate Poster' })).toBeInTheDocument();
-    expect(screen.getByText('Create AI-powered posters using your business profiles and templates')).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { name: 'Generate Poster' })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        'Create AI-powered posters using your business profiles and templates'
+      )
+    ).toBeInTheDocument();
   });
 
   it('shows generate button when profiles exist', () => {
@@ -59,7 +69,9 @@ describe('GeneratePage', () => {
       </TestWrapper>
     );
 
-    expect(screen.getByRole('button', { name: 'Generate Poster' })).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'Generate Poster' })
+    ).toBeInTheDocument();
     expect(screen.getByText('Start New Generation')).toBeInTheDocument();
   });
 
@@ -78,7 +90,11 @@ describe('GeneratePage', () => {
       </TestWrapper>
     );
 
-    expect(screen.getByText('You need to create at least one business profile before generating posters.')).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        'You need to create at least one business profile before generating posters.'
+      )
+    ).toBeInTheDocument();
   });
 
   it('shows empty state when no generations exist', () => {
@@ -89,6 +105,8 @@ describe('GeneratePage', () => {
     );
 
     expect(screen.getByText('No Generations Yet')).toBeInTheDocument();
-    expect(screen.getByText('Start creating your first AI-powered poster')).toBeInTheDocument();
+    expect(
+      screen.getByText('Start creating your first AI-powered poster')
+    ).toBeInTheDocument();
   });
 });

@@ -6,12 +6,12 @@ import { RecentGenerationsWidget } from '../RecentGenerationsWidget';
 import { generationJobsState } from '../../../state/atoms';
 import type { GenerationJob } from '../../../state/atoms';
 
-const MockRecoilRoot: React.FC<{ children: React.ReactNode; initialState?: any }> = ({ 
-  children, 
-  initialState = {} 
-}) => (
+const MockRecoilRoot: React.FC<{
+  children: React.ReactNode;
+  initialState?: any;
+}> = ({ children, initialState = {} }) => (
   <RecoilRoot
-    initializeState={(snapshot) => {
+    initializeState={snapshot => {
       Object.entries(initialState).forEach(([key, value]) => {
         snapshot.set(key, value);
       });
@@ -71,7 +71,10 @@ describe('RecentGenerationsWidget', () => {
 
     render(
       <MockRecoilRoot initialState={initialState}>
-        <RecentGenerationsWidget onViewAll={mockOnViewAll} onViewGeneration={mockOnViewGeneration} />
+        <RecentGenerationsWidget
+          onViewAll={mockOnViewAll}
+          onViewGeneration={mockOnViewGeneration}
+        />
       </MockRecoilRoot>
     );
 
@@ -88,7 +91,10 @@ describe('RecentGenerationsWidget', () => {
 
     render(
       <MockRecoilRoot initialState={initialState}>
-        <RecentGenerationsWidget onViewAll={mockOnViewAll} onViewGeneration={mockOnViewGeneration} />
+        <RecentGenerationsWidget
+          onViewAll={mockOnViewAll}
+          onViewGeneration={mockOnViewGeneration}
+        />
       </MockRecoilRoot>
     );
 
@@ -104,7 +110,10 @@ describe('RecentGenerationsWidget', () => {
 
     render(
       <MockRecoilRoot initialState={initialState}>
-        <RecentGenerationsWidget onViewAll={mockOnViewAll} onViewGeneration={mockOnViewGeneration} />
+        <RecentGenerationsWidget
+          onViewAll={mockOnViewAll}
+          onViewGeneration={mockOnViewGeneration}
+        />
       </MockRecoilRoot>
     );
 
@@ -118,12 +127,17 @@ describe('RecentGenerationsWidget', () => {
 
     render(
       <MockRecoilRoot initialState={initialState}>
-        <RecentGenerationsWidget onViewAll={mockOnViewAll} onViewGeneration={mockOnViewGeneration} />
+        <RecentGenerationsWidget
+          onViewAll={mockOnViewAll}
+          onViewGeneration={mockOnViewGeneration}
+        />
       </MockRecoilRoot>
     );
 
     expect(screen.getByText('No generations yet')).toBeInTheDocument();
-    expect(screen.getByText('Start creating your first poster')).toBeInTheDocument();
+    expect(
+      screen.getByText('Start creating your first poster')
+    ).toBeInTheDocument();
   });
 
   it('calls onViewGeneration when a generation item is clicked', () => {
@@ -133,11 +147,16 @@ describe('RecentGenerationsWidget', () => {
 
     render(
       <MockRecoilRoot initialState={initialState}>
-        <RecentGenerationsWidget onViewAll={mockOnViewAll} onViewGeneration={mockOnViewGeneration} />
+        <RecentGenerationsWidget
+          onViewAll={mockOnViewAll}
+          onViewGeneration={mockOnViewGeneration}
+        />
       </MockRecoilRoot>
     );
 
-    const generationItem = screen.getByText('Generation #job_001').closest('div');
+    const generationItem = screen
+      .getByText('Generation #job_001')
+      .closest('div');
     fireEvent.click(generationItem!);
     expect(mockOnViewGeneration).toHaveBeenCalledWith('job_001');
   });
@@ -149,7 +168,10 @@ describe('RecentGenerationsWidget', () => {
 
     render(
       <MockRecoilRoot initialState={initialState}>
-        <RecentGenerationsWidget onViewAll={mockOnViewAll} onViewGeneration={mockOnViewGeneration} />
+        <RecentGenerationsWidget
+          onViewAll={mockOnViewAll}
+          onViewGeneration={mockOnViewGeneration}
+        />
       </MockRecoilRoot>
     );
 
@@ -165,7 +187,10 @@ describe('RecentGenerationsWidget', () => {
 
     render(
       <MockRecoilRoot initialState={initialState}>
-        <RecentGenerationsWidget onViewAll={mockOnViewAll} onViewGeneration={mockOnViewGeneration} />
+        <RecentGenerationsWidget
+          onViewAll={mockOnViewAll}
+          onViewGeneration={mockOnViewGeneration}
+        />
       </MockRecoilRoot>
     );
 
@@ -179,7 +204,10 @@ describe('RecentGenerationsWidget', () => {
 
     render(
       <MockRecoilRoot initialState={initialState}>
-        <RecentGenerationsWidget onViewAll={mockOnViewAll} onViewGeneration={mockOnViewGeneration} />
+        <RecentGenerationsWidget
+          onViewAll={mockOnViewAll}
+          onViewGeneration={mockOnViewGeneration}
+        />
       </MockRecoilRoot>
     );
 

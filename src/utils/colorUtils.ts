@@ -3,7 +3,9 @@ import type { ColorAccessibility } from '../types/profile';
 /**
  * Convert hex color to RGB values
  */
-export function hexToRgb(hex: string): { r: number; g: number; b: number } | null {
+export function hexToRgb(
+  hex: string
+): { r: number; g: number; b: number } | null {
   const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
   return result
     ? {
@@ -18,7 +20,7 @@ export function hexToRgb(hex: string): { r: number; g: number; b: number } | nul
  * Calculate relative luminance of a color
  */
 export function getRelativeLuminance(r: number, g: number, b: number): number {
-  const [rs, gs, bs] = [r, g, b].map((c) => {
+  const [rs, gs, bs] = [r, g, b].map(c => {
     c = c / 255;
     return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
   });
@@ -78,7 +80,7 @@ export function generateAccessibleVariations(baseColor: string): string[] {
   if (!rgb) return [];
 
   const variations: string[] = [];
-  
+
   // Generate lighter and darker variations
   for (let i = 0.1; i <= 0.9; i += 0.1) {
     // Lighter variation
@@ -87,7 +89,7 @@ export function generateAccessibleVariations(baseColor: string): string[] {
       g: Math.min(255, Math.round(rgb.g + (255 - rgb.g) * i)),
       b: Math.min(255, Math.round(rgb.b + (255 - rgb.b) * i)),
     };
-    
+
     // Darker variation
     const darker = {
       r: Math.max(0, Math.round(rgb.r * (1 - i))),

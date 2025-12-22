@@ -47,7 +47,9 @@ describe('Layout Component', () => {
   it('renders header component', () => {
     renderLayout();
     // Look for Jomobit in the header specifically (h1 element)
-    expect(screen.getByRole('heading', { name: 'Jomobit' })).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { name: 'Jomobit' })
+    ).toBeInTheDocument();
   });
 
   it('renders sidebar component', () => {
@@ -81,41 +83,46 @@ describe('Layout Component', () => {
         </RecoilRoot>
       </MemoryRouter>
     );
-    
-    expect(screen.getByRole('navigation', { name: 'Breadcrumb' })).toBeInTheDocument();
+
+    expect(
+      screen.getByRole('navigation', { name: 'Breadcrumb' })
+    ).toBeInTheDocument();
   });
 
   it('hides breadcrumbs when disabled', () => {
     renderLayout({ showBreadcrumbs: false });
-    expect(screen.queryByRole('navigation', { name: 'Breadcrumb' })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('navigation', { name: 'Breadcrumb' })
+    ).not.toBeInTheDocument();
   });
 
   it('toggles sidebar when menu button is clicked', () => {
     mockInnerWidth(768); // Mobile width
     renderLayout();
-    
+
     const menuButton = screen.getByLabelText('Open menu');
     fireEvent.click(menuButton);
-    
+
     // Sidebar should be open (visible)
-    const sidebar = screen.getByRole('complementary') || document.querySelector('aside');
+    const sidebar =
+      screen.getByRole('complementary') || document.querySelector('aside');
     expect(sidebar).toHaveClass('translate-x-0');
   });
 
   it('closes sidebar when overlay is clicked on mobile', () => {
     mockInnerWidth(768); // Mobile width
     renderLayout();
-    
+
     // Open sidebar first
     const menuButton = screen.getByLabelText('Open menu');
     fireEvent.click(menuButton);
-    
+
     // Click overlay to close
     const overlay = document.querySelector('.bg-black\\/50');
     if (overlay) {
       fireEvent.click(overlay);
     }
-    
+
     // Sidebar should be closed
     const sidebar = document.querySelector('aside');
     expect(sidebar).toHaveClass('-translate-x-full');
@@ -123,46 +130,48 @@ describe('Layout Component', () => {
 
   it('has gradient background decorations', () => {
     const { container } = renderLayout();
-    
-    const gradients = container.querySelectorAll('.bg-gradient-to-bl, .bg-gradient-to-tr, .bg-gradient-to-br, .bg-gradient-to-tl');
+
+    const gradients = container.querySelectorAll(
+      '.bg-gradient-to-bl, .bg-gradient-to-tr, .bg-gradient-to-br, .bg-gradient-to-tl'
+    );
     expect(gradients.length).toBeGreaterThan(0);
   });
 
   it('prevents body scroll when mobile sidebar is open', () => {
     mockInnerWidth(768); // Mobile width
     renderLayout();
-    
+
     const menuButton = screen.getByLabelText('Open menu');
     fireEvent.click(menuButton);
-    
+
     expect(document.body.style.overflow).toBe('hidden');
   });
 
   it('restores body scroll when sidebar is closed', () => {
     mockInnerWidth(768); // Mobile width
     renderLayout();
-    
+
     const menuButton = screen.getByLabelText('Open menu');
-    
+
     // Open and close sidebar
     fireEvent.click(menuButton);
     fireEvent.click(menuButton);
-    
+
     expect(document.body.style.overflow).toBe('unset');
   });
 
   it('closes sidebar on window resize to desktop', () => {
     mockInnerWidth(768); // Start mobile
     renderLayout();
-    
+
     // Open sidebar
     const menuButton = screen.getByLabelText('Open menu');
     fireEvent.click(menuButton);
-    
+
     // Resize to desktop
     mockInnerWidth(1024);
     fireEvent(window, new Event('resize'));
-    
+
     // Sidebar should be closed
     const sidebar = document.querySelector('aside');
     expect(sidebar).toHaveClass('-translate-x-full');
@@ -170,10 +179,10 @@ describe('Layout Component', () => {
 
   it('has proper responsive layout structure', () => {
     const { container } = renderLayout();
-    
+
     const mainLayout = container.querySelector('.flex.h-screen');
     expect(mainLayout).toBeInTheDocument();
-    
+
     const contentArea = container.querySelector('.flex-1.flex.flex-col');
     expect(contentArea).toBeInTheDocument();
   });

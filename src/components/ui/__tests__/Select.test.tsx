@@ -19,10 +19,13 @@ describe('Select Component', () => {
   });
 
   it('renders with label', () => {
-    render(<Select label="Choose option" options={mockOptions} />);
+    render(<Select label='Choose option' options={mockOptions} />);
 
     expect(screen.getByLabelText('Choose option')).toBeInTheDocument();
-    expect(screen.getByText('Choose option')).toHaveClass('text-sm', 'font-medium');
+    expect(screen.getByText('Choose option')).toHaveClass(
+      'text-sm',
+      'font-medium'
+    );
   });
 
   it('renders all options', () => {
@@ -34,7 +37,7 @@ describe('Select Component', () => {
   });
 
   it('renders placeholder option', () => {
-    render(<Select options={mockOptions} placeholder="Select an option" />);
+    render(<Select options={mockOptions} placeholder='Select an option' />);
 
     const placeholder = screen.getByText('Select an option');
     expect(placeholder).toBeInTheDocument();
@@ -50,7 +53,13 @@ describe('Select Component', () => {
   });
 
   it('shows error state and message', () => {
-    render(<Select label="Category" options={mockOptions} error="Please select a category" />);
+    render(
+      <Select
+        label='Category'
+        options={mockOptions}
+        error='Please select a category'
+      />
+    );
 
     const select = screen.getByLabelText('Category');
     const errorMessage = screen.getByText('Please select a category');
@@ -62,7 +71,13 @@ describe('Select Component', () => {
   });
 
   it('shows helper text when no error', () => {
-    render(<Select label="Priority" options={mockOptions} helperText="Choose priority level" />);
+    render(
+      <Select
+        label='Priority'
+        options={mockOptions}
+        helperText='Choose priority level'
+      />
+    );
 
     const helperText = screen.getByText('Choose priority level');
     expect(helperText).toHaveClass('text-muted-foreground');
@@ -71,10 +86,10 @@ describe('Select Component', () => {
   it('prioritizes error over helper text', () => {
     render(
       <Select
-        label="Status"
+        label='Status'
         options={mockOptions}
-        error="Status is required"
-        helperText="Select current status"
+        error='Status is required'
+        helperText='Select current status'
       />
     );
 
@@ -104,7 +119,10 @@ describe('Select Component', () => {
     const select = screen.getByRole('combobox');
 
     expect(select).toBeDisabled();
-    expect(select).toHaveClass('disabled:cursor-not-allowed', 'disabled:opacity-50');
+    expect(select).toHaveClass(
+      'disabled:cursor-not-allowed',
+      'disabled:opacity-50'
+    );
   });
 
   it('forwards ref correctly', () => {
@@ -117,8 +135,8 @@ describe('Select Component', () => {
   it('generates unique IDs when not provided', () => {
     render(
       <div>
-        <Select label="First" options={mockOptions} />
-        <Select label="Second" options={mockOptions} />
+        <Select label='First' options={mockOptions} />
+        <Select label='Second' options={mockOptions} />
       </div>
     );
 
@@ -129,14 +147,16 @@ describe('Select Component', () => {
   });
 
   it('uses provided ID', () => {
-    render(<Select id="custom-select" label="Custom" options={mockOptions} />);
+    render(<Select id='custom-select' label='Custom' options={mockOptions} />);
 
     const select = screen.getByRole('combobox');
     expect(select).toHaveAttribute('id', 'custom-select');
   });
 
   it('links label and select with correct IDs', () => {
-    render(<Select id="test-select" label="Test Label" options={mockOptions} />);
+    render(
+      <Select id='test-select' label='Test Label' options={mockOptions} />
+    );
 
     const label = screen.getByText('Test Label');
     const select = screen.getByRole('combobox');
@@ -146,7 +166,7 @@ describe('Select Component', () => {
   });
 
   it('has proper ARIA attributes', () => {
-    render(<Select label="Test" options={mockOptions} error="Error message" />);
+    render(<Select label='Test' options={mockOptions} error='Error message' />);
 
     const select = screen.getByRole('combobox');
     expect(select).toHaveAttribute('aria-invalid', 'true');
@@ -154,7 +174,7 @@ describe('Select Component', () => {
   });
 
   it('applies custom className', () => {
-    render(<Select className="custom-select" options={mockOptions} />);
+    render(<Select className='custom-select' options={mockOptions} />);
     expect(screen.getByRole('combobox')).toHaveClass('custom-select');
   });
 
@@ -162,7 +182,9 @@ describe('Select Component', () => {
     render(<Select options={mockOptions} />);
 
     // Check for the SVG arrow icon
-    const arrow = screen.getByRole('combobox').parentElement?.querySelector('svg');
+    const arrow = screen
+      .getByRole('combobox')
+      .parentElement?.querySelector('svg');
     expect(arrow).toBeInTheDocument();
     expect(arrow).toHaveClass('w-4', 'h-4', 'text-muted-foreground');
   });

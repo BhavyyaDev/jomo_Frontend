@@ -27,7 +27,8 @@ const UserTable: React.FC<UserTableProps> = ({
   onUpdateStatus,
 }) => {
   const allSelected = users.length > 0 && selectedUsers.length === users.length;
-  const someSelected = selectedUsers.length > 0 && selectedUsers.length < users.length;
+  const someSelected =
+    selectedUsers.length > 0 && selectedUsers.length < users.length;
 
   const getStatusBadge = (status: AdminUser['status']) => {
     const statusConfig = {
@@ -47,96 +48,110 @@ const UserTable: React.FC<UserTableProps> = ({
   };
 
   return (
-    <div className="overflow-x-auto">
-      <table className="min-w-full divide-y divide-gray-200">
-        <thead className="bg-gray-50">
+    <div className='overflow-x-auto'>
+      <table className='min-w-full divide-y divide-gray-200'>
+        <thead className='bg-gray-50'>
           <tr>
-            <th className="px-6 py-3 text-left">
+            <th className='px-6 py-3 text-left'>
               <input
-                type="checkbox"
+                type='checkbox'
                 checked={allSelected}
-                ref={(input) => {
+                ref={input => {
                   if (input) input.indeterminate = someSelected;
                 }}
-                onChange={(e) => onSelectAll(e.target.checked)}
-                className="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                onChange={e => onSelectAll(e.target.checked)}
+                className='rounded border-gray-300 text-blue-600 focus:ring-blue-500'
               />
             </th>
-            <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+            <th className='px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500'>
               User
             </th>
-            <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+            <th className='px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500'>
               Role
             </th>
-            <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+            <th className='px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500'>
               Status
             </th>
-            <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+            <th className='px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500'>
               Activity
             </th>
-            <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+            <th className='px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500'>
               Actions
             </th>
           </tr>
         </thead>
-        <tbody className="bg-white divide-y divide-gray-200">
-          {users.map((user) => (
-            <tr key={user.id} className="hover:bg-gray-50">
-              <td className="px-6 py-4">
+        <tbody className='divide-y divide-gray-200 bg-white'>
+          {users.map(user => (
+            <tr key={user.id} className='hover:bg-gray-50'>
+              <td className='px-6 py-4'>
                 <input
-                  type="checkbox"
+                  type='checkbox'
                   checked={selectedUsers.includes(user.id)}
                   onChange={() => onSelectUser(user.id)}
-                  className="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                  className='rounded border-gray-300 text-blue-600 focus:ring-blue-500'
                 />
               </td>
-              <td className="px-6 py-4">
-                <div className="flex items-center">
+              <td className='px-6 py-4'>
+                <div className='flex items-center'>
                   {user.avatar && (
-                    <div className="relative inline-block mr-3">
+                    <div className='relative mr-3 inline-block'>
                       <img
-                        className="h-8 w-8 rounded-full"
+                        className='h-8 w-8 rounded-full'
                         src={user.avatar}
                         alt={user.name}
                       />
-                      <SubscriptionBadge 
-                        tier={(user.subscription?.plan as 'free' | 'pro' | 'max' | 'enterprise') || 'free'} 
-                        size="sm" 
+                      <SubscriptionBadge
+                        tier={
+                          (user.subscription?.plan as
+                            | 'free'
+                            | 'pro'
+                            | 'max'
+                            | 'enterprise') || 'free'
+                        }
+                        size='sm'
                         showTooltip={true}
                       />
                     </div>
                   )}
                   <div>
-                    <div className="text-sm font-medium text-gray-900">{user.name}</div>
-                    <div className="text-sm text-gray-500">{user.email}</div>
+                    <div className='text-sm font-medium text-gray-900'>
+                      {user.name}
+                    </div>
+                    <div className='text-sm text-gray-500'>{user.email}</div>
                   </div>
                 </div>
               </td>
-              <td className="px-6 py-4">
-                <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${getRoleBadge(user.role)}`}>
+              <td className='px-6 py-4'>
+                <span
+                  className={`inline-flex rounded-full px-2 py-1 text-xs font-semibold ${getRoleBadge(user.role)}`}
+                >
                   {user.role}
                 </span>
               </td>
-              <td className="px-6 py-4">
-                <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${getStatusBadge(user.status)}`}>
+              <td className='px-6 py-4'>
+                <span
+                  className={`inline-flex rounded-full px-2 py-1 text-xs font-semibold ${getStatusBadge(user.status)}`}
+                >
                   {user.status}
                 </span>
               </td>
-              <td className="px-6 py-4 text-sm text-gray-900">
+              <td className='px-6 py-4 text-sm text-gray-900'>
                 <div>{user.generationsCount} generations</div>
-                <div className="text-gray-500">{user.creditsUsed} credits used</div>
+                <div className='text-gray-500'>
+                  {user.creditsUsed} credits used
+                </div>
               </td>
-              <td className="px-6 py-4 text-sm font-medium space-x-2">
+              <td className='space-x-2 px-6 py-4 text-sm font-medium'>
                 <button
                   onClick={() => onViewUser(user)}
-                  className="text-blue-600 hover:text-blue-900"
+                  className='text-blue-600 hover:text-blue-900'
                 >
                   View
                 </button>
                 {user.status === 'active' && (
                   <button
                     onClick={() => onUpdateStatus(user.id, 'suspended')}
-                    className="text-yellow-600 hover:text-yellow-900"
+                    className='text-yellow-600 hover:text-yellow-900'
                   >
                     Suspend
                   </button>
@@ -144,7 +159,7 @@ const UserTable: React.FC<UserTableProps> = ({
                 {user.status === 'suspended' && (
                   <button
                     onClick={() => onUpdateStatus(user.id, 'active')}
-                    className="text-green-600 hover:text-green-900"
+                    className='text-green-600 hover:text-green-900'
                   >
                     Activate
                   </button>
@@ -164,73 +179,101 @@ interface UserDetailModalProps {
   onClose: () => void;
 }
 
-const UserDetailModal: React.FC<UserDetailModalProps> = ({ user, isOpen, onClose }) => {
+const UserDetailModal: React.FC<UserDetailModalProps> = ({
+  user,
+  isOpen,
+  onClose,
+}) => {
   if (!user) return null;
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} title="User Details" size="lg">
-      <div className="space-y-6">
-        <div className="flex items-center space-x-4">
+    <Modal isOpen={isOpen} onClose={onClose} title='User Details' size='lg'>
+      <div className='space-y-6'>
+        <div className='flex items-center space-x-4'>
           {user.avatar && (
-            <div className="relative inline-block">
+            <div className='relative inline-block'>
               <img
-                className="h-16 w-16 rounded-full"
+                className='h-16 w-16 rounded-full'
                 src={user.avatar}
                 alt={user.name}
               />
-              <SubscriptionBadge 
-                tier={(user.subscription?.plan as 'free' | 'pro' | 'max' | 'enterprise') || 'free'} 
-                size="md" 
+              <SubscriptionBadge
+                tier={
+                  (user.subscription?.plan as
+                    | 'free'
+                    | 'pro'
+                    | 'max'
+                    | 'enterprise') || 'free'
+                }
+                size='md'
                 showTooltip={true}
               />
             </div>
           )}
           <div>
-            <h3 className="text-lg font-medium text-gray-900">{user.name}</h3>
-            <p className="text-gray-500">{user.email}</p>
+            <h3 className='text-lg font-medium text-gray-900'>{user.name}</h3>
+            <p className='text-gray-500'>{user.email}</p>
           </div>
         </div>
 
-        <div className="grid grid-cols-2 gap-4">
+        <div className='grid grid-cols-2 gap-4'>
           <div>
-            <label className="block text-sm font-medium text-gray-700">Role</label>
-            <p className="mt-1 text-sm text-gray-900">{user.role}</p>
+            <label className='block text-sm font-medium text-gray-700'>
+              Role
+            </label>
+            <p className='mt-1 text-sm text-gray-900'>{user.role}</p>
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700">Status</label>
-            <p className="mt-1 text-sm text-gray-900">{user.status}</p>
+            <label className='block text-sm font-medium text-gray-700'>
+              Status
+            </label>
+            <p className='mt-1 text-sm text-gray-900'>{user.status}</p>
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700">Created</label>
-            <p className="mt-1 text-sm text-gray-900">
+            <label className='block text-sm font-medium text-gray-700'>
+              Created
+            </label>
+            <p className='mt-1 text-sm text-gray-900'>
               {user.createdAt.toLocaleDateString()}
             </p>
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700">Last Login</label>
-            <p className="mt-1 text-sm text-gray-900">
+            <label className='block text-sm font-medium text-gray-700'>
+              Last Login
+            </label>
+            <p className='mt-1 text-sm text-gray-900'>
               {user.lastLoginAt.toLocaleDateString()}
             </p>
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700">Generations</label>
-            <p className="mt-1 text-sm text-gray-900">{user.generationsCount}</p>
+            <label className='block text-sm font-medium text-gray-700'>
+              Generations
+            </label>
+            <p className='mt-1 text-sm text-gray-900'>
+              {user.generationsCount}
+            </p>
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700">Credits Used</label>
-            <p className="mt-1 text-sm text-gray-900">{user.creditsUsed}</p>
+            <label className='block text-sm font-medium text-gray-700'>
+              Credits Used
+            </label>
+            <p className='mt-1 text-sm text-gray-900'>{user.creditsUsed}</p>
           </div>
         </div>
 
         {user.subscription && (
           <div>
-            <label className="block text-sm font-medium text-gray-700">Subscription</label>
-            <div className="mt-1 bg-gray-50 rounded-md p-3">
-              <p className="text-sm text-gray-900">
-                Plan: <span className="font-medium">{user.subscription.plan}</span>
+            <label className='block text-sm font-medium text-gray-700'>
+              Subscription
+            </label>
+            <div className='mt-1 rounded-md bg-gray-50 p-3'>
+              <p className='text-sm text-gray-900'>
+                Plan:{' '}
+                <span className='font-medium'>{user.subscription.plan}</span>
               </p>
-              <p className="text-sm text-gray-900">
-                Status: <span className="font-medium">{user.subscription.status}</span>
+              <p className='text-sm text-gray-900'>
+                Status:{' '}
+                <span className='font-medium'>{user.subscription.status}</span>
               </p>
             </div>
           </div>
@@ -281,7 +324,10 @@ export const UserManagement: React.FC = () => {
     setShowUserDetail(true);
   };
 
-  const handleUpdateStatus = async (userId: string, status: AdminUser['status']) => {
+  const handleUpdateStatus = async (
+    userId: string,
+    status: AdminUser['status']
+  ) => {
     try {
       await adminService.updateUserStatus(userId, status);
       await fetchUsers();
@@ -310,18 +356,18 @@ export const UserManagement: React.FC = () => {
   };
 
   return (
-    <div className="space-y-6">
+    <div className='space-y-6'>
       {/* Filters */}
-      <Card className="p-6">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+      <Card className='p-6'>
+        <div className='grid grid-cols-1 gap-4 md:grid-cols-4'>
           <Input
-            placeholder="Search users..."
+            placeholder='Search users...'
             value={filters.search || ''}
-            onChange={(e) => handleFilterChange('search', e.target.value)}
+            onChange={e => handleFilterChange('search', e.target.value)}
           />
           <Select
             value={filters.role || 'all'}
-            onChange={(e) => handleFilterChange('role', e.target.value)}
+            onChange={e => handleFilterChange('role', e.target.value)}
             options={[
               { value: 'all', label: 'All Roles' },
               { value: 'user', label: 'User' },
@@ -330,7 +376,7 @@ export const UserManagement: React.FC = () => {
           />
           <Select
             value={filters.status || 'all'}
-            onChange={(e) => handleFilterChange('status', e.target.value)}
+            onChange={e => handleFilterChange('status', e.target.value)}
             options={[
               { value: 'all', label: 'All Status' },
               { value: 'active', label: 'Active' },
@@ -340,7 +386,7 @@ export const UserManagement: React.FC = () => {
           />
           <Select
             value={filters.plan || 'all'}
-            onChange={(e) => handleFilterChange('plan', e.target.value)}
+            onChange={e => handleFilterChange('plan', e.target.value)}
             options={[
               { value: 'all', label: 'All Plans' },
               { value: 'free', label: 'Free' },
@@ -354,29 +400,30 @@ export const UserManagement: React.FC = () => {
 
       {/* Batch Actions */}
       {selectedUsers.length > 0 && (
-        <Card className="p-4">
-          <div className="flex items-center justify-between">
-            <span className="text-sm text-gray-600">
-              {selectedUsers.length} user{selectedUsers.length > 1 ? 's' : ''} selected
+        <Card className='p-4'>
+          <div className='flex items-center justify-between'>
+            <span className='text-sm text-gray-600'>
+              {selectedUsers.length} user{selectedUsers.length > 1 ? 's' : ''}{' '}
+              selected
             </span>
-            <div className="space-x-2">
+            <div className='space-x-2'>
               <Button
-                variant="outline"
-                size="sm"
+                variant='outline'
+                size='sm'
                 onClick={() => handleBatchOperation('suspend')}
               >
                 Suspend
               </Button>
               <Button
-                variant="outline"
-                size="sm"
+                variant='outline'
+                size='sm'
                 onClick={() => handleBatchOperation('unsuspend')}
               >
                 Activate
               </Button>
               <Button
-                variant="danger"
-                size="sm"
+                variant='danger'
+                size='sm'
                 onClick={() => handleBatchOperation('delete')}
               >
                 Delete
@@ -389,8 +436,8 @@ export const UserManagement: React.FC = () => {
       {/* Users Table */}
       <Card>
         {loading ? (
-          <div className="flex items-center justify-center h-64">
-            <Spinner size="lg" />
+          <div className='flex h-64 items-center justify-center'>
+            <Spinner size='lg' />
           </div>
         ) : (
           <UserTable

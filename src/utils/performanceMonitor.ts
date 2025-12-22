@@ -1,9 +1,9 @@
 /**
  * Performance Monitoring Utilities
- * 
+ *
  * Utilities for tracking and reporting web vitals and performance metrics.
  * Helps ensure the landing page meets performance targets.
- * 
+ *
  * @module performanceMonitor
  */
 
@@ -66,7 +66,12 @@ function getRating(
 function reportMetric(metric: PerformanceMetric): void {
   // In development, log to console
   if (import.meta.env.DEV) {
-    const emoji = metric.rating === 'good' ? '✅' : metric.rating === 'needs-improvement' ? '⚠️' : '❌';
+    const emoji =
+      metric.rating === 'good'
+        ? '✅'
+        : metric.rating === 'needs-improvement'
+          ? '⚠️'
+          : '❌';
     console.log(
       `${emoji} ${metric.name}: ${metric.value.toFixed(2)}ms (${metric.rating})`
     );
@@ -89,7 +94,7 @@ export function measureLCP(): void {
   if (!('PerformanceObserver' in window)) return;
 
   try {
-    const observer = new PerformanceObserver((list) => {
+    const observer = new PerformanceObserver(list => {
       const entries = list.getEntries();
       const lastEntry = entries[entries.length - 1] as PerformanceEntry & {
         renderTime?: number;
@@ -97,7 +102,7 @@ export function measureLCP(): void {
       };
 
       const value = lastEntry.renderTime || lastEntry.loadTime || 0;
-      
+
       reportMetric({
         name: 'LCP',
         value,
@@ -119,10 +124,12 @@ export function measureFID(): void {
   if (!('PerformanceObserver' in window)) return;
 
   try {
-    const observer = new PerformanceObserver((list) => {
+    const observer = new PerformanceObserver(list => {
       const entries = list.getEntries();
-      entries.forEach((entry) => {
-        const fidEntry = entry as PerformanceEntry & { processingStart?: number };
+      entries.forEach(entry => {
+        const fidEntry = entry as PerformanceEntry & {
+          processingStart?: number;
+        };
         const value = fidEntry.processingStart
           ? fidEntry.processingStart - entry.startTime
           : 0;
@@ -151,10 +158,13 @@ export function measureCLS(): void {
   try {
     let clsValue = 0;
 
-    const observer = new PerformanceObserver((list) => {
+    const observer = new PerformanceObserver(list => {
       const entries = list.getEntries();
-      entries.forEach((entry) => {
-        const layoutShiftEntry = entry as PerformanceEntry & { value?: number; hadRecentInput?: boolean };
+      entries.forEach(entry => {
+        const layoutShiftEntry = entry as PerformanceEntry & {
+          value?: number;
+          hadRecentInput?: boolean;
+        };
         if (!layoutShiftEntry.hadRecentInput) {
           clsValue += layoutShiftEntry.value || 0;
         }
@@ -181,9 +191,9 @@ export function measureFCP(): void {
   if (!('PerformanceObserver' in window)) return;
 
   try {
-    const observer = new PerformanceObserver((list) => {
+    const observer = new PerformanceObserver(list => {
       const entries = list.getEntries();
-      entries.forEach((entry) => {
+      entries.forEach(entry => {
         const value = entry.startTime;
 
         reportMetric({
@@ -208,10 +218,13 @@ export function measureTTFB(): void {
   if (!('performance' in window) || !('timing' in performance)) return;
 
   try {
-    const navigationEntry = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming;
-    
+    const navigationEntry = performance.getEntriesByType(
+      'navigation'
+    )[0] as PerformanceNavigationTiming;
+
     if (navigationEntry) {
-      const value = navigationEntry.responseStart - navigationEntry.requestStart;
+      const value =
+        navigationEntry.responseStart - navigationEntry.requestStart;
 
       reportMetric({
         name: 'TTFB',
@@ -263,17 +276,29 @@ function startMeasuring(): void {
 function logBundleInfo(): void {
   if (!('performance' in window)) return;
 
-  const resources = performance.getEntriesByType('resource') as PerformanceResourceTiming[];
-  
+  const resources = performance.getEntriesByType(
+    'resource'
+  ) as PerformanceResourceTiming[];
+
   const jsResources = resources.filter(r => r.name.endsWith('.js'));
   const cssResources = resources.filter(r => r.name.endsWith('.css'));
-  
-  const totalJsSize = jsResources.reduce((sum, r) => sum + (r.transferSize || 0), 0);
-  const totalCssSize = cssResources.reduce((sum, r) => sum + (r.transferSize || 0), 0);
+
+  const totalJsSize = jsResources.reduce(
+    (sum, r) => sum + (r.transferSize || 0),
+    0
+  );
+  const totalCssSize = cssResources.reduce(
+    (sum, r) => sum + (r.transferSize || 0),
+    0
+  );
 
   console.group('📦 Bundle Information');
-  console.log(`JavaScript: ${(totalJsSize / 1024).toFixed(2)} KB (${jsResources.length} files)`);
-  console.log(`CSS: ${(totalCssSize / 1024).toFixed(2)} KB (${cssResources.length} files)`);
+  console.log(
+    `JavaScript: ${(totalJsSize / 1024).toFixed(2)} KB (${jsResources.length} files)`
+  );
+  console.log(
+    `CSS: ${(totalCssSize / 1024).toFixed(2)} KB (${cssResources.length} files)`
+  );
   console.log(`Total: ${((totalJsSize + totalCssSize) / 1024).toFixed(2)} KB`);
   console.groupEnd();
 }
@@ -290,9 +315,13 @@ export function getPerformanceMetrics(): {
   if (!('performance' in window)) return {};
 
   return {
-    navigation: performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming,
+    navigation: performance.getEntriesByType(
+      'navigation'
+    )[0] as PerformanceNavigationTiming,
     paint: performance.getEntriesByType('paint') as PerformancePaintTiming[],
-    resources: performance.getEntriesByType('resource') as PerformanceResourceTiming[],
+    resources: performance.getEntriesByType(
+      'resource'
+    ) as PerformanceResourceTiming[],
   };
 }
 

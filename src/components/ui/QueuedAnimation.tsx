@@ -2,17 +2,19 @@ import React from 'react';
 
 export const QueuedAnimation: React.FC = () => {
   return (
-    <div className="relative h-full w-full overflow-hidden">
+    <div className='relative h-full w-full overflow-hidden'>
       {/* Gradient Background */}
-      <div className="absolute inset-0 animate-wave-gradient bg-gradient-to-br from-teal-500 via-cyan-500 to-blue-500" 
-           style={{ backgroundSize: '200% 200%' }} />
-      
+      <div
+        className='animate-wave-gradient absolute inset-0 bg-gradient-to-br from-teal-500 via-cyan-500 to-blue-500'
+        style={{ backgroundSize: '200% 200%' }}
+      />
+
       {/* Floating Particles */}
-      <div className="absolute inset-0">
-        {[1, 2, 3, 4].map((i) => (
+      <div className='absolute inset-0'>
+        {[1, 2, 3, 4].map(i => (
           <div
             key={i}
-            className="absolute h-2 w-2 rounded-full bg-white/60 animate-float-gentle"
+            className='animate-float-gentle absolute h-2 w-2 rounded-full bg-white/60'
             style={{
               left: `${i * 25}%`,
               animationDelay: `${(i - 1) * 1.5}s`,
@@ -20,23 +22,21 @@ export const QueuedAnimation: React.FC = () => {
           />
         ))}
       </div>
-      
+
       {/* Center Content */}
-      <div className="absolute inset-0 flex flex-col items-center justify-center">
+      <div className='absolute inset-0 flex flex-col items-center justify-center'>
         {/* Hourglass Icon */}
-        <div className="mb-4 text-5xl animate-gentle-rotate">
-          ⏳
-        </div>
-        
+        <div className='animate-gentle-rotate mb-4 text-5xl'>⏳</div>
+
         {/* Text */}
-        <p className="text-white text-lg font-semibold text-center px-4">
+        <p className='px-4 text-center text-lg font-semibold text-white'>
           Your request is in the queue
         </p>
-        <p className="text-white/80 text-sm mt-2 text-center px-4">
+        <p className='mt-2 px-4 text-center text-sm text-white/80'>
           Processing will start shortly...
         </p>
       </div>
-      
+
       <style>{`
         @keyframes wave-gradient {
           0% { background-position: 0% 50%; }

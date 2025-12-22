@@ -22,16 +22,16 @@ const Step7_ColorPaletteChoice: React.FC<Step7_ColorPaletteChoiceProps> = ({
   };
 
   return (
-    <div className="grid md:grid-cols-2 gap-6 max-w-3xl mx-auto">
+    <div className='mx-auto grid max-w-3xl gap-6 md:grid-cols-2'>
       <Card
         isSelected={value === 'custom'}
-        className="cursor-pointer hover:shadow-lg transition-all"
+        className='cursor-pointer transition-all hover:shadow-lg'
         onClick={() => handleSelect('custom')}
       >
-        <CardContent className="pt-8 pb-8 text-center">
-          <Palette className="w-16 h-16 mx-auto mb-4 text-primary" />
-          <h3 className="text-xl font-semibold mb-2">I Have My Colors</h3>
-          <p className="text-muted-foreground">
+        <CardContent className='pb-8 pt-8 text-center'>
+          <Palette className='mx-auto mb-4 h-16 w-16 text-primary' />
+          <h3 className='mb-2 text-xl font-semibold'>I Have My Colors</h3>
+          <p className='text-muted-foreground'>
             I'll choose my own brand colors
           </p>
         </CardContent>
@@ -39,13 +39,13 @@ const Step7_ColorPaletteChoice: React.FC<Step7_ColorPaletteChoiceProps> = ({
 
       <Card
         isSelected={value === 'suggested'}
-        className="cursor-pointer hover:shadow-lg transition-all"
+        className='cursor-pointer transition-all hover:shadow-lg'
         onClick={() => handleSelect('suggested')}
       >
-        <CardContent className="pt-8 pb-8 text-center">
-          <Sparkles className="w-16 h-16 mx-auto mb-4 text-primary" />
-          <h3 className="text-xl font-semibold mb-2">Suggest Colors</h3>
-          <p className="text-muted-foreground">
+        <CardContent className='pb-8 pt-8 text-center'>
+          <Sparkles className='mx-auto mb-4 h-16 w-16 text-primary' />
+          <h3 className='mb-2 text-xl font-semibold'>Suggest Colors</h3>
+          <p className='text-muted-foreground'>
             Get AI-powered color palette suggestions
           </p>
         </CardContent>

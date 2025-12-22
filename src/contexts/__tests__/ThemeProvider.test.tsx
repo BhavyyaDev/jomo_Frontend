@@ -48,14 +48,14 @@ const TestComponent = () => {
 
   return (
     <div>
-      <span data-testid="current-theme">{theme}</span>
-      <button data-testid="toggle-theme" onClick={toggleTheme}>
+      <span data-testid='current-theme'>{theme}</span>
+      <button data-testid='toggle-theme' onClick={toggleTheme}>
         Toggle Theme
       </button>
-      <button data-testid="set-dark" onClick={() => setTheme('dark')}>
+      <button data-testid='set-dark' onClick={() => setTheme('dark')}>
         Set Dark
       </button>
-      <button data-testid="set-light" onClick={() => setTheme('light')}>
+      <button data-testid='set-light' onClick={() => setTheme('light')}>
         Set Light
       </button>
     </div>
@@ -64,9 +64,7 @@ const TestComponent = () => {
 
 const TestWrapper = ({ children }: { children: React.ReactNode }) => (
   <RecoilRoot>
-    <ThemeProvider>
-      {children}
-    </ThemeProvider>
+    <ThemeProvider>{children}</ThemeProvider>
   </RecoilRoot>
 );
 

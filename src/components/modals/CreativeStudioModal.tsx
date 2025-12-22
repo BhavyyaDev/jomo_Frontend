@@ -730,10 +730,7 @@ const CreativeStudioModal: React.FC<ModalProps> = props => {
       );
 
       if (!response.success) {
-        toast.error('Generation Failed', {
-          description: 'Unable to submit your request. Please try again.',
-          duration: 5000,
-        });
+        toast.error('Failed to submit request');
         setIsSubmitting(false);
         return;
       }
@@ -749,10 +746,7 @@ const CreativeStudioModal: React.FC<ModalProps> = props => {
       startPolling(jobId);
     } catch (error) {
       console.error('[CREATIVE STUDIO] Generation failed:', error);
-      toast.error('Generation Failed', {
-        description: 'Unable to submit your request. Please try again.',
-        duration: 5000,
-      });
+      toast.error('Failed to submit request');
       setIsSubmitting(false);
     }
   };

@@ -5,7 +5,12 @@
 //   Template,
 // } from '../types/modal';
 
-import type { PosterType, AspectRatio, QualityOption, Template } from "../types/modal";
+import type {
+  PosterType,
+  AspectRatio,
+  QualityOption,
+  Template,
+} from '../types/modal';
 
 export const POSTER_TYPE_INFO: Record<PosterType, string> = {
   Wishing:

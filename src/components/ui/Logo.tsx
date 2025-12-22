@@ -10,39 +10,39 @@ export interface LogoProps {
   onClick?: () => void;
 }
 
-export const Logo: React.FC<LogoProps> = ({ 
-  variant = 'full', 
+export const Logo: React.FC<LogoProps> = ({
+  variant = 'full',
   className = '',
-  onClick 
+  onClick,
 }) => {
   const { theme } = useTheme();
-  
+
   // console.log('[Logo] Rendering with theme:', theme, 'variant:', variant);
-  
+
   if (variant === 'icon') {
     // console.log('[Logo] Rendering icon variant with fevicon:', fevicon);
     return (
-      <img 
-        src={fevicon} 
-        alt="JOMO" 
+      <img
+        src={fevicon}
+        alt='JOMO'
         className={className}
         onClick={onClick}
         style={{ cursor: onClick ? 'pointer' : 'default' }}
       />
     );
   }
-  
+
   // Directly use theme to select logo source - this ensures instant updates
   const logoSrc = theme === 'dark' ? mainLogoWhite : mainLogoTeal;
   // console.log('[Logo] Selected logo source:', logoSrc, 'for theme:', theme);
   // console.log('[Logo] mainLogoTeal:', mainLogoTeal);
   // console.log('[Logo] mainLogoWhite:', mainLogoWhite);
-  
+
   return (
-    <img 
+    <img
       key={theme}
-      src={logoSrc} 
-      alt="JOMO" 
+      src={logoSrc}
+      alt='JOMO'
       className={className}
       onClick={onClick}
       style={{ cursor: onClick ? 'pointer' : 'default' }}

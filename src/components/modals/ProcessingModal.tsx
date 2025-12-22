@@ -57,7 +57,7 @@ export const ProcessingModal: React.FC<ProcessingModalProps> = ({
   onEnhance,
   mode = 'generation',
   isFailed = false,
-  errorMessage,
+  errorMessage: _errorMessage,
 }) => {
   const config = {
     posterType: posterType as PosterType,
@@ -257,7 +257,7 @@ export const ProcessingModal: React.FC<ProcessingModalProps> = ({
     }
   };
 
-  const handleEnhanceClick = (url: string) => {
+  const handleEnhanceClick = async (url: string) => {
     if (isExploding) return; // Prevent double clicks
 
     // CRITICAL FIX: Clear any existing error state immediately upon retry.
@@ -265,12 +265,19 @@ export const ProcessingModal: React.FC<ProcessingModalProps> = ({
     if (onClearError) onClearError();
 
     setIsExploding(true);
-    // Delay action to let animation play
-    setTimeout(() => {
+
+    try {
+      // Delay action to let animation play
+      await new Promise(resolve => setTimeout(resolve, 2000));
+
       if (onEnhance) {
-        onEnhance(url);
+        await onEnhance(url);
       }
-    }, 2000); // Matched with new animation duration
+    } catch (error) {
+      // Reset button state on error
+      console.error('[PROCESSING MODAL] Enhancement failed:', error);
+      setIsExploding(false);
+    }
   };
 
   return (
@@ -378,7 +385,7 @@ export const ProcessingModal: React.FC<ProcessingModalProps> = ({
               <div className='pointer-events-none absolute inset-0 z-50 flex flex-col items-center justify-center p-6'>
                 <h3 className='animate-pulse text-center text-3xl font-black uppercase italic tracking-tighter text-white drop-shadow-lg md:text-3xl'>
                   {mode === 'enhancement'
-                    ? 'Enhancing\nPoster'
+                    ? 'Adding Final\nTouch'
                     : 'Generating\nVisuals'}
                 </h3>
               </div>
@@ -495,16 +502,22 @@ export const ProcessingModal: React.FC<ProcessingModalProps> = ({
               {isComplete
                 ? mode === 'enhancement'
                   ? 'Production Ready'
-                  : 'Ready to Enhance'
+                  : 'Ready to Continue'
                 : 'Processing Job'}
             </h2>
-            <p className='flex items-center gap-2 text-xs font-bold uppercase tracking-[0.3em] text-accent'>
+            <p
+              className={`flex items-center gap-2 text-xs font-bold uppercase tracking-[0.3em] ${isFailed ? 'text-red-400' : 'text-accent'}`}
+            >
               {isComplete ? (
                 <>
-                  <span className='h-2 w-2 rounded-full bg-accent shadow-[0_0_8px_#00dfd8]' />
-                  {mode === 'enhancement'
-                    ? 'Enhancement Complete'
-                    : 'System Standby'}
+                  <span
+                    className={`h-2 w-2 rounded-full ${isFailed ? 'bg-red-400 shadow-[0_0_8px_#ff0000]' : 'bg-accent shadow-[0_0_8px_#00dfd8]'}`}
+                  />
+                  {isFailed
+                    ? 'Generation Failed'
+                    : mode === 'enhancement'
+                      ? 'Enhancement Complete'
+                      : 'System Standby'}
                 </>
               ) : (
                 <>
@@ -634,7 +647,7 @@ export const ProcessingModal: React.FC<ProcessingModalProps> = ({
                 </div>
                 {isComplete && (
                   <p className='mt-3 text-[10px] font-medium text-textDim'>
-                    Select one image to enhance.
+                    Select one image to continue.
                   </p>
                 )}
               </section>
@@ -685,7 +698,7 @@ export const ProcessingModal: React.FC<ProcessingModalProps> = ({
                         isExploding ? 'opacity-0' : 'opacity-100'
                       }`}
                     >
-                      ENHANCE
+                      CONTINUE
                     </span>
 
                     {isExploding && (
@@ -796,8 +809,7 @@ export const ProcessingModal: React.FC<ProcessingModalProps> = ({
                           Generation Failed
                         </p>
                         <p className='mt-1 text-xs text-white/60'>
-                          {errorMessage ||
-                            'An error occurred during generation. Please try again.'}
+                          Oops! Something went wrong from our side
                         </p>
                         <p className='mt-2 text-xs font-medium text-green-400'>
                           ✓ Reserved credits have been released
@@ -843,7 +855,7 @@ export const ProcessingModal: React.FC<ProcessingModalProps> = ({
             <div className='relative z-10 space-y-6 p-6'>
               <div className='pt-2 text-center'>
                 <p className='inline-block rounded-full border border-white/10 bg-black/40 px-3 py-1 text-[10px] font-bold uppercase tracking-widest text-white/80 shadow-lg backdrop-blur-md'>
-                  Select one image to enhance
+                  Select one image to continue
                 </p>
               </div>
               <div className='no-scrollbar flex justify-center gap-3 overflow-x-auto pb-2'>
@@ -1134,8 +1146,7 @@ export const ProcessingModal: React.FC<ProcessingModalProps> = ({
                         Generation Failed
                       </p>
                       <p className='mt-1 text-[10px] text-white/60'>
-                        {errorMessage ||
-                          'An error occurred during generation. Please try again.'}
+                        Oops! Something went wrong from our side
                       </p>
                       <p className='mt-2 text-[10px] font-medium text-green-400'>
                         ✓ Reserved credits have been released
