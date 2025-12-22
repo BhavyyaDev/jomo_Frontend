@@ -57,10 +57,9 @@ describe('Theme State', () => {
   });
 
   it('should initialize with light theme by default', () => {
-    const { result } = renderHook(
-      () => useRecoilValue(themeState),
-      { wrapper: TestWrapper }
-    );
+    const { result } = renderHook(() => useRecoilValue(themeState), {
+      wrapper: TestWrapper,
+    });
 
     expect(result.current).toBe('light');
   });
@@ -68,10 +67,9 @@ describe('Theme State', () => {
   it('should initialize with saved theme from localStorage', () => {
     localStorageMock.getItem.mockReturnValue('dark');
 
-    const { result } = renderHook(
-      () => useRecoilValue(themeState),
-      { wrapper: TestWrapper }
-    );
+    const { result } = renderHook(() => useRecoilValue(themeState), {
+      wrapper: TestWrapper,
+    });
 
     expect(result.current).toBe('dark');
     expect(localStorageMock.getItem).toHaveBeenCalledWith('theme');
@@ -90,19 +88,17 @@ describe('Theme State', () => {
       dispatchEvent: vi.fn(),
     }));
 
-    const { result } = renderHook(
-      () => useRecoilValue(themeState),
-      { wrapper: TestWrapper }
-    );
+    const { result } = renderHook(() => useRecoilValue(themeState), {
+      wrapper: TestWrapper,
+    });
 
     expect(result.current).toBe('dark');
   });
 
   it('should persist theme changes to localStorage', () => {
-    const { result } = renderHook(
-      () => useRecoilState(themeState),
-      { wrapper: TestWrapper }
-    );
+    const { result } = renderHook(() => useRecoilState(themeState), {
+      wrapper: TestWrapper,
+    });
 
     act(() => {
       result.current[1]('dark');
@@ -112,10 +108,9 @@ describe('Theme State', () => {
   });
 
   it('should apply dark class to document element when theme is dark', () => {
-    const { result } = renderHook(
-      () => useRecoilState(themeState),
-      { wrapper: TestWrapper }
-    );
+    const { result } = renderHook(() => useRecoilState(themeState), {
+      wrapper: TestWrapper,
+    });
 
     act(() => {
       result.current[1]('dark');
@@ -127,11 +122,10 @@ describe('Theme State', () => {
   it('should remove dark class from document element when theme is light', () => {
     // Start with dark theme
     localStorageMock.getItem.mockReturnValue('dark');
-    
-    const { result } = renderHook(
-      () => useRecoilState(themeState),
-      { wrapper: TestWrapper }
-    );
+
+    const { result } = renderHook(() => useRecoilState(themeState), {
+      wrapper: TestWrapper,
+    });
 
     act(() => {
       result.current[1]('light');
@@ -141,10 +135,9 @@ describe('Theme State', () => {
   });
 
   it('should toggle between light and dark themes', () => {
-    const { result } = renderHook(
-      () => useRecoilState(themeState),
-      { wrapper: TestWrapper }
-    );
+    const { result } = renderHook(() => useRecoilState(themeState), {
+      wrapper: TestWrapper,
+    });
 
     // Start with light theme
     expect(result.current[0]).toBe('light');

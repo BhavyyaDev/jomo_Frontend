@@ -11,7 +11,7 @@ describe('Skeleton', () => {
   });
 
   it('applies custom className', () => {
-    render(<Skeleton className="custom-class" />);
+    render(<Skeleton className='custom-class' />);
     const skeleton = screen.getByTestId('skeleton');
     expect(skeleton).toHaveClass('custom-class');
   });
@@ -26,7 +26,7 @@ describe('Skeleton', () => {
   });
 
   it('applies custom width and height as strings', () => {
-    render(<Skeleton width="50%" height="2rem" />);
+    render(<Skeleton width='50%' height='2rem' />);
     const skeleton = screen.getByTestId('skeleton');
     expect(skeleton).toHaveStyle({
       width: '50%',

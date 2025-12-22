@@ -85,7 +85,8 @@ const Step11_Address: React.FC<Step11_AddressProps> = ({
 }) => {
   // Local state for debounced auto-save
   const [localAddress, setLocalAddress] = useState(address);
-  const [localIncludeAddress, setLocalIncludeAddress] = useState(includeAddress);
+  const [localIncludeAddress, setLocalIncludeAddress] =
+    useState(includeAddress);
 
   // Handle checkbox toggle
   const handleCheckboxToggle = () => {
@@ -108,7 +109,10 @@ const Step11_Address: React.FC<Step11_AddressProps> = ({
   };
 
   // Handle address field changes
-  const handleAddressChange = (field: keyof typeof localAddress, value: string) => {
+  const handleAddressChange = (
+    field: keyof typeof localAddress,
+    value: string
+  ) => {
     const updatedAddress = {
       ...localAddress,
       [field]: value,
@@ -131,38 +135,37 @@ const Step11_Address: React.FC<Step11_AddressProps> = ({
   }, [localAddress, localIncludeAddress, onChange]);
 
   return (
-    <div className="max-w-2xl mx-auto space-y-6">
+    <div className='mx-auto max-w-2xl space-y-6'>
       {/* Checkbox to include address */}
-      <div className="flex items-center gap-3 p-4 bg-muted/30 rounded-lg border border-border">
+      <div className='flex items-center gap-3 rounded-lg border border-border bg-muted/30 p-4'>
         <button
-          type="button"
+          type='button'
           onClick={handleCheckboxToggle}
-          className={`
-            flex items-center justify-center w-6 h-6 rounded border-2 transition-all
-            ${
-              localIncludeAddress
-                ? 'bg-primary border-primary'
-                : 'bg-background border-input hover:border-primary/50'
-            }
-          `}
+          className={`flex h-6 w-6 items-center justify-center rounded border-2 transition-all ${
+            localIncludeAddress
+              ? 'border-primary bg-primary'
+              : 'border-input bg-background hover:border-primary/50'
+          } `}
           aria-checked={localIncludeAddress}
-          role="checkbox"
+          role='checkbox'
         >
-          {localIncludeAddress && <Check className="w-4 h-4 text-primary-foreground" />}
+          {localIncludeAddress && (
+            <Check className='h-4 w-4 text-primary-foreground' />
+          )}
         </button>
-        <div className="flex-1">
+        <div className='flex-1'>
           <label
-            htmlFor="include-address"
-            className="text-sm font-medium text-foreground cursor-pointer"
+            htmlFor='include-address'
+            className='cursor-pointer text-sm font-medium text-foreground'
             onClick={handleCheckboxToggle}
           >
             Include business address
           </label>
-          <p className="text-xs text-muted-foreground mt-0.5">
+          <p className='mt-0.5 text-xs text-muted-foreground'>
             Add your business location (optional)
           </p>
         </div>
-        <MapPin className="w-5 h-5 text-primary" />
+        <MapPin className='h-5 w-5 text-primary' />
       </div>
 
       {/* Address form - conditionally rendered with animation */}
@@ -173,46 +176,46 @@ const Step11_Address: React.FC<Step11_AddressProps> = ({
             animate={{ opacity: 1, height: 'auto' }}
             exit={{ opacity: 0, height: 0 }}
             transition={{ duration: 0.3 }}
-            className="space-y-4"
+            className='space-y-4'
           >
             {/* Street Address */}
             <Input
-              label="Street Address"
+              label='Street Address'
               value={localAddress.street}
-              onChange={(e) => handleAddressChange('street', e.target.value)}
-              placeholder="Enter your street address"
+              onChange={e => handleAddressChange('street', e.target.value)}
+              placeholder='Enter your street address'
               error={errors.street}
               fullWidth
             />
 
             {/* City */}
             <Input
-              label="City"
+              label='City'
               value={localAddress.city}
-              onChange={(e) => handleAddressChange('city', e.target.value)}
-              placeholder="Enter your city"
+              onChange={e => handleAddressChange('city', e.target.value)}
+              placeholder='Enter your city'
               error={errors.city}
               fullWidth
             />
 
             {/* State */}
             <Select
-              label="State"
+              label='State'
               value={localAddress.state}
-              onChange={(e) => handleAddressChange('state', e.target.value)}
+              onChange={e => handleAddressChange('state', e.target.value)}
               options={INDIAN_STATES}
-              placeholder="Select your state"
+              placeholder='Select your state'
               error={errors.state}
               fullWidth
             />
 
             {/* Pincode */}
             <Input
-              label="Pincode"
+              label='Pincode'
               value={localAddress.zipCode}
-              onChange={(e) => handleAddressChange('zipCode', e.target.value)}
-              placeholder="Enter 6-digit pincode"
-              pattern="[0-9]{6}"
+              onChange={e => handleAddressChange('zipCode', e.target.value)}
+              placeholder='Enter 6-digit pincode'
+              pattern='[0-9]{6}'
               maxLength={6}
               error={errors.zipCode}
               fullWidth
@@ -220,7 +223,7 @@ const Step11_Address: React.FC<Step11_AddressProps> = ({
 
             {/* Country (disabled, always India) */}
             <Input
-              label="Country"
+              label='Country'
               value={localAddress.country}
               disabled
               fullWidth
@@ -231,12 +234,10 @@ const Step11_Address: React.FC<Step11_AddressProps> = ({
 
       {/* Helper text when address is not included */}
       {!localIncludeAddress && (
-        <div className="text-center py-8 px-4 border-2 border-dashed border-border rounded-lg">
-          <MapPin className="w-12 h-12 text-muted-foreground mx-auto mb-3 opacity-50" />
-          <p className="text-muted-foreground">
-            Business address is optional
-          </p>
-          <p className="text-sm text-muted-foreground mt-1">
+        <div className='rounded-lg border-2 border-dashed border-border px-4 py-8 text-center'>
+          <MapPin className='mx-auto mb-3 h-12 w-12 text-muted-foreground opacity-50' />
+          <p className='text-muted-foreground'>Business address is optional</p>
+          <p className='mt-1 text-sm text-muted-foreground'>
             Check the box above if you'd like to include your location
           </p>
         </div>

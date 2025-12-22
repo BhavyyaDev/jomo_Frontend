@@ -31,13 +31,16 @@ const TestWrapper = ({ children }: { children: React.ReactNode }) => (
 describe('State Selectors', () => {
   describe('availableCreditsSelector', () => {
     it('should return full balance when no active jobs', () => {
-      const { result } = renderHook(() => {
-        const setCreditBalance = useSetRecoilState(creditBalanceState);
-        const setGenerationJobs = useSetRecoilState(generationJobsState);
-        const availableCredits = useRecoilValue(availableCreditsSelector);
+      const { result } = renderHook(
+        () => {
+          const setCreditBalance = useSetRecoilState(creditBalanceState);
+          const setGenerationJobs = useSetRecoilState(generationJobsState);
+          const availableCredits = useRecoilValue(availableCreditsSelector);
 
-        return { setCreditBalance, setGenerationJobs, availableCredits };
-      }, { wrapper: TestWrapper });
+          return { setCreditBalance, setGenerationJobs, availableCredits };
+        },
+        { wrapper: TestWrapper }
+      );
 
       act(() => {
         result.current.setCreditBalance(100);
@@ -48,13 +51,16 @@ describe('State Selectors', () => {
     });
 
     it('should subtract credits from active jobs', () => {
-      const { result } = renderHook(() => {
-        const setCreditBalance = useSetRecoilState(creditBalanceState);
-        const setGenerationJobs = useSetRecoilState(generationJobsState);
-        const availableCredits = useRecoilValue(availableCreditsSelector);
+      const { result } = renderHook(
+        () => {
+          const setCreditBalance = useSetRecoilState(creditBalanceState);
+          const setGenerationJobs = useSetRecoilState(generationJobsState);
+          const availableCredits = useRecoilValue(availableCreditsSelector);
 
-        return { setCreditBalance, setGenerationJobs, availableCredits };
-      }, { wrapper: TestWrapper });
+          return { setCreditBalance, setGenerationJobs, availableCredits };
+        },
+        { wrapper: TestWrapper }
+      );
 
       const activeJobs: GenerationJob[] = [
         {
@@ -88,13 +94,16 @@ describe('State Selectors', () => {
     });
 
     it('should not go below 0', () => {
-      const { result } = renderHook(() => {
-        const setCreditBalance = useSetRecoilState(creditBalanceState);
-        const setGenerationJobs = useSetRecoilState(generationJobsState);
-        const availableCredits = useRecoilValue(availableCreditsSelector);
+      const { result } = renderHook(
+        () => {
+          const setCreditBalance = useSetRecoilState(creditBalanceState);
+          const setGenerationJobs = useSetRecoilState(generationJobsState);
+          const availableCredits = useRecoilValue(availableCreditsSelector);
 
-        return { setCreditBalance, setGenerationJobs, availableCredits };
-      }, { wrapper: TestWrapper });
+          return { setCreditBalance, setGenerationJobs, availableCredits };
+        },
+        { wrapper: TestWrapper }
+      );
 
       const activeJobs: GenerationJob[] = [
         {
@@ -120,12 +129,15 @@ describe('State Selectors', () => {
 
   describe('userPlanSelector', () => {
     it('should return free when no subscription', () => {
-      const { result } = renderHook(() => {
-        const setSubscription = useSetRecoilState(subscriptionState);
-        const userPlan = useRecoilValue(userPlanSelector);
+      const { result } = renderHook(
+        () => {
+          const setSubscription = useSetRecoilState(subscriptionState);
+          const userPlan = useRecoilValue(userPlanSelector);
 
-        return { setSubscription, userPlan };
-      }, { wrapper: TestWrapper });
+          return { setSubscription, userPlan };
+        },
+        { wrapper: TestWrapper }
+      );
 
       act(() => {
         result.current.setSubscription(null);
@@ -135,12 +147,15 @@ describe('State Selectors', () => {
     });
 
     it('should return subscription plan when available', () => {
-      const { result } = renderHook(() => {
-        const setSubscription = useSetRecoilState(subscriptionState);
-        const userPlan = useRecoilValue(userPlanSelector);
+      const { result } = renderHook(
+        () => {
+          const setSubscription = useSetRecoilState(subscriptionState);
+          const userPlan = useRecoilValue(userPlanSelector);
 
-        return { setSubscription, userPlan };
-      }, { wrapper: TestWrapper });
+          return { setSubscription, userPlan };
+        },
+        { wrapper: TestWrapper }
+      );
 
       const mockSubscription: Subscription = {
         id: '1',
@@ -164,12 +179,15 @@ describe('State Selectors', () => {
 
   describe('profileCountSelector', () => {
     it('should return 0 when no profiles', () => {
-      const { result } = renderHook(() => {
-        const setProfiles = useSetRecoilState(businessProfilesState);
-        const profileCount = useRecoilValue(profileCountSelector);
+      const { result } = renderHook(
+        () => {
+          const setProfiles = useSetRecoilState(businessProfilesState);
+          const profileCount = useRecoilValue(profileCountSelector);
 
-        return { setProfiles, profileCount };
-      }, { wrapper: TestWrapper });
+          return { setProfiles, profileCount };
+        },
+        { wrapper: TestWrapper }
+      );
 
       act(() => {
         result.current.setProfiles([]);
@@ -179,12 +197,15 @@ describe('State Selectors', () => {
     });
 
     it('should return correct profile count', () => {
-      const { result } = renderHook(() => {
-        const setProfiles = useSetRecoilState(businessProfilesState);
-        const profileCount = useRecoilValue(profileCountSelector);
+      const { result } = renderHook(
+        () => {
+          const setProfiles = useSetRecoilState(businessProfilesState);
+          const profileCount = useRecoilValue(profileCountSelector);
 
-        return { setProfiles, profileCount };
-      }, { wrapper: TestWrapper });
+          return { setProfiles, profileCount };
+        },
+        { wrapper: TestWrapper }
+      );
 
       const mockProfiles: BusinessProfile[] = [
         {
@@ -223,13 +244,16 @@ describe('State Selectors', () => {
 
   describe('canCreateProfileSelector', () => {
     it('should allow 1 profile for free plan', () => {
-      const { result } = renderHook(() => {
-        const setSubscription = useSetRecoilState(subscriptionState);
-        const setProfiles = useSetRecoilState(businessProfilesState);
-        const canCreateProfile = useRecoilValue(canCreateProfileSelector);
+      const { result } = renderHook(
+        () => {
+          const setSubscription = useSetRecoilState(subscriptionState);
+          const setProfiles = useSetRecoilState(businessProfilesState);
+          const canCreateProfile = useRecoilValue(canCreateProfileSelector);
 
-        return { setSubscription, setProfiles, canCreateProfile };
-      }, { wrapper: TestWrapper });
+          return { setSubscription, setProfiles, canCreateProfile };
+        },
+        { wrapper: TestWrapper }
+      );
 
       act(() => {
         result.current.setSubscription(null); // Free plan
@@ -260,13 +284,16 @@ describe('State Selectors', () => {
     });
 
     it('should respect subscription profile limits', () => {
-      const { result } = renderHook(() => {
-        const setSubscription = useSetRecoilState(subscriptionState);
-        const setProfiles = useSetRecoilState(businessProfilesState);
-        const canCreateProfile = useRecoilValue(canCreateProfileSelector);
+      const { result } = renderHook(
+        () => {
+          const setSubscription = useSetRecoilState(subscriptionState);
+          const setProfiles = useSetRecoilState(businessProfilesState);
+          const canCreateProfile = useRecoilValue(canCreateProfileSelector);
 
-        return { setSubscription, setProfiles, canCreateProfile };
-      }, { wrapper: TestWrapper });
+          return { setSubscription, setProfiles, canCreateProfile };
+        },
+        { wrapper: TestWrapper }
+      );
 
       const mockSubscription: Subscription = {
         id: '1',
@@ -291,12 +318,15 @@ describe('State Selectors', () => {
 
   describe('isAuthenticatedSelector', () => {
     it('should return false when not authenticated', () => {
-      const { result } = renderHook(() => {
-        const setAuth = useSetRecoilState(authState);
-        const isAuthenticated = useRecoilValue(isAuthenticatedSelector);
+      const { result } = renderHook(
+        () => {
+          const setAuth = useSetRecoilState(authState);
+          const isAuthenticated = useRecoilValue(isAuthenticatedSelector);
 
-        return { setAuth, isAuthenticated };
-      }, { wrapper: TestWrapper });
+          return { setAuth, isAuthenticated };
+        },
+        { wrapper: TestWrapper }
+      );
 
       const mockAuthState: AuthState = {
         user: null,
@@ -313,12 +343,15 @@ describe('State Selectors', () => {
     });
 
     it('should return true when authenticated with user', () => {
-      const { result } = renderHook(() => {
-        const setAuth = useSetRecoilState(authState);
-        const isAuthenticated = useRecoilValue(isAuthenticatedSelector);
+      const { result } = renderHook(
+        () => {
+          const setAuth = useSetRecoilState(authState);
+          const isAuthenticated = useRecoilValue(isAuthenticatedSelector);
 
-        return { setAuth, isAuthenticated };
-      }, { wrapper: TestWrapper });
+          return { setAuth, isAuthenticated };
+        },
+        { wrapper: TestWrapper }
+      );
 
       const mockAuthState: AuthState = {
         user: {
@@ -344,12 +377,15 @@ describe('State Selectors', () => {
 
   describe('isAdminSelector', () => {
     it('should return false for regular user', () => {
-      const { result } = renderHook(() => {
-        const setAuth = useSetRecoilState(authState);
-        const isAdmin = useRecoilValue(isAdminSelector);
+      const { result } = renderHook(
+        () => {
+          const setAuth = useSetRecoilState(authState);
+          const isAdmin = useRecoilValue(isAdminSelector);
 
-        return { setAuth, isAdmin };
-      }, { wrapper: TestWrapper });
+          return { setAuth, isAdmin };
+        },
+        { wrapper: TestWrapper }
+      );
 
       const mockAuthState: AuthState = {
         user: {
@@ -373,12 +409,15 @@ describe('State Selectors', () => {
     });
 
     it('should return true for admin user', () => {
-      const { result } = renderHook(() => {
-        const setAuth = useSetRecoilState(authState);
-        const isAdmin = useRecoilValue(isAdminSelector);
+      const { result } = renderHook(
+        () => {
+          const setAuth = useSetRecoilState(authState);
+          const isAdmin = useRecoilValue(isAdminSelector);
 
-        return { setAuth, isAdmin };
-      }, { wrapper: TestWrapper });
+          return { setAuth, isAdmin };
+        },
+        { wrapper: TestWrapper }
+      );
 
       const mockAuthState: AuthState = {
         user: {
@@ -404,12 +443,15 @@ describe('State Selectors', () => {
 
   describe('daysUntilRenewalSelector', () => {
     it('should return null when no subscription', () => {
-      const { result } = renderHook(() => {
-        const setSubscription = useSetRecoilState(subscriptionState);
-        const daysUntilRenewal = useRecoilValue(daysUntilRenewalSelector);
+      const { result } = renderHook(
+        () => {
+          const setSubscription = useSetRecoilState(subscriptionState);
+          const daysUntilRenewal = useRecoilValue(daysUntilRenewalSelector);
 
-        return { setSubscription, daysUntilRenewal };
-      }, { wrapper: TestWrapper });
+          return { setSubscription, daysUntilRenewal };
+        },
+        { wrapper: TestWrapper }
+      );
 
       act(() => {
         result.current.setSubscription(null);
@@ -419,12 +461,15 @@ describe('State Selectors', () => {
     });
 
     it('should calculate days until renewal correctly', () => {
-      const { result } = renderHook(() => {
-        const setSubscription = useSetRecoilState(subscriptionState);
-        const daysUntilRenewal = useRecoilValue(daysUntilRenewalSelector);
+      const { result } = renderHook(
+        () => {
+          const setSubscription = useSetRecoilState(subscriptionState);
+          const daysUntilRenewal = useRecoilValue(daysUntilRenewalSelector);
 
-        return { setSubscription, daysUntilRenewal };
-      }, { wrapper: TestWrapper });
+          return { setSubscription, daysUntilRenewal };
+        },
+        { wrapper: TestWrapper }
+      );
 
       const futureDate = new Date();
       futureDate.setDate(futureDate.getDate() + 30); // 30 days from now

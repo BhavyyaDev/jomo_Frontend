@@ -59,7 +59,8 @@ const mockUsers: AdminUser[] = [
     id: '1',
     email: 'john@example.com',
     name: 'John Doe',
-    avatar: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=32&h=32&fit=crop&crop=face',
+    avatar:
+      'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=32&h=32&fit=crop&crop=face',
     role: 'user',
     status: 'active',
     createdAt: new Date('2024-01-15'),
@@ -75,7 +76,8 @@ const mockUsers: AdminUser[] = [
     id: '2',
     email: 'jane@example.com',
     name: 'Jane Smith',
-    avatar: 'https://images.unsplash.com/photo-1494790108755-2616b612b786?w=32&h=32&fit=crop&crop=face',
+    avatar:
+      'https://images.unsplash.com/photo-1494790108755-2616b612b786?w=32&h=32&fit=crop&crop=face',
     role: 'user',
     status: 'active',
     createdAt: new Date('2024-01-10'),
@@ -105,7 +107,8 @@ const mockTemplates: AdminTemplate[] = [
     id: '1',
     name: 'Modern Business Card',
     description: 'Clean and professional business card template',
-    thumbnail: 'https://images.unsplash.com/photo-1586953208448-b95a79798f07?w=300&h=200&fit=crop',
+    thumbnail:
+      'https://images.unsplash.com/photo-1586953208448-b95a79798f07?w=300&h=200&fit=crop',
     category: 'Business',
     tags: ['business', 'professional', 'modern'],
     status: 'active',
@@ -118,7 +121,8 @@ const mockTemplates: AdminTemplate[] = [
     id: '2',
     name: 'Event Poster',
     description: 'Eye-catching event poster template',
-    thumbnail: 'https://images.unsplash.com/photo-1492684223066-81342ee5ff30?w=300&h=200&fit=crop',
+    thumbnail:
+      'https://images.unsplash.com/photo-1492684223066-81342ee5ff30?w=300&h=200&fit=crop',
     category: 'Events',
     tags: ['event', 'poster', 'colorful'],
     status: 'active',
@@ -172,7 +176,7 @@ class AdminService {
   // User Management
   async getUsers(filters?: UserFilters): Promise<AdminUser[]> {
     await new Promise(resolve => setTimeout(resolve, 300));
-    
+
     let filteredUsers = [...mockUsers];
 
     if (filters?.search) {
@@ -189,7 +193,9 @@ class AdminService {
     }
 
     if (filters?.status && filters.status !== 'all') {
-      filteredUsers = filteredUsers.filter(user => user.status === filters.status);
+      filteredUsers = filteredUsers.filter(
+        user => user.status === filters.status
+      );
     }
 
     return filteredUsers;
@@ -200,7 +206,10 @@ class AdminService {
     return mockUsers.find(user => user.id === id) || null;
   }
 
-  async updateUserStatus(id: string, status: AdminUser['status']): Promise<void> {
+  async updateUserStatus(
+    id: string,
+    status: AdminUser['status']
+  ): Promise<void> {
     await new Promise(resolve => setTimeout(resolve, 300));
     const user = mockUsers.find(u => u.id === id);
     if (user) {
@@ -217,7 +226,7 @@ class AdminService {
   // Template Management
   async getTemplates(filters?: AdminTemplateFilters): Promise<AdminTemplate[]> {
     await new Promise(resolve => setTimeout(resolve, 300));
-    
+
     let filteredTemplates = [...mockTemplates];
 
     if (filters?.search) {
@@ -246,7 +255,7 @@ class AdminService {
 
   async uploadTemplate(data: UploadTemplateData): Promise<AdminTemplate> {
     await new Promise(resolve => setTimeout(resolve, 1000));
-    
+
     const newTemplate: AdminTemplate = {
       id: Date.now().toString(),
       name: data.name,
@@ -265,7 +274,10 @@ class AdminService {
     return newTemplate;
   }
 
-  async updateTemplateStatus(id: string, status: AdminTemplate['status']): Promise<void> {
+  async updateTemplateStatus(
+    id: string,
+    status: AdminTemplate['status']
+  ): Promise<void> {
     await new Promise(resolve => setTimeout(resolve, 300));
     const template = mockTemplates.find(t => t.id === id);
     if (template) {

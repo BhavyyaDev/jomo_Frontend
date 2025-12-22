@@ -1,6 +1,7 @@
 import React, { forwardRef } from 'react';
 
-export interface TextareaProps extends React.TextareaHTMLAttributes<HTMLTextAreaElement> {
+export interface TextareaProps
+  extends React.TextareaHTMLAttributes<HTMLTextAreaElement> {
   label?: string;
   error?: string;
   helperText?: string;
@@ -23,7 +24,8 @@ const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
     },
     ref
   ) => {
-    const textareaId = id || `textarea-${Math.random().toString(36).substr(2, 9)}`;
+    const textareaId =
+      id || `textarea-${Math.random().toString(36).substr(2, 9)}`;
     const hasError = Boolean(error);
 
     const baseClasses = [
@@ -60,7 +62,7 @@ const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
         {label && (
           <label
             htmlFor={textareaId}
-            className="block text-sm font-medium text-foreground mb-2"
+            className='mb-2 block text-sm font-medium text-foreground'
           >
             {label}
           </label>
@@ -72,15 +74,19 @@ const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
           className={textareaClasses}
           aria-invalid={hasError}
           aria-describedby={
-            error ? `${textareaId}-error` : helperText ? `${textareaId}-helper` : undefined
+            error
+              ? `${textareaId}-error`
+              : helperText
+                ? `${textareaId}-helper`
+                : undefined
           }
           {...props}
         />
         {error && (
           <p
             id={`${textareaId}-error`}
-            className="mt-1 text-sm text-destructive"
-            role="alert"
+            className='mt-1 text-sm text-destructive'
+            role='alert'
           >
             {error}
           </p>
@@ -88,7 +94,7 @@ const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
         {helperText && !error && (
           <p
             id={`${textareaId}-helper`}
-            className="mt-1 text-sm text-muted-foreground"
+            className='mt-1 text-sm text-muted-foreground'
           >
             {helperText}
           </p>

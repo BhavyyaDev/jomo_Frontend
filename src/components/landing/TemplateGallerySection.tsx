@@ -1,9 +1,9 @@
 /**
  * TemplateGallerySection - Template preview grid
- * 
+ *
  * Displays a preview of available templates with category badges,
  * hover effects, lazy loading, and modal integration for optimal performance.
- * 
+ *
  * @component
  * @example
  * ```tsx
@@ -13,11 +13,11 @@
  *   onViewAll={() => navigate('/templates')}
  * />
  * ```
- * 
+ *
  * Dependencies:
  * - lucide-react (icons)
  * - Tailwind CSS (styling)
- * 
+ *
  * Reusability: Can be extracted and used in any React project
  */
 
@@ -28,7 +28,7 @@ import { TEMPLATE_GALLERY_HEADING, TEMPLATE_PREVIEWS } from './constants';
 import { useStaggeredAnimation } from './hooks/useScrollAnimation';
 
 // Lazy load the modal component for better performance
-const TemplateDetailModal = lazy(() => 
+const TemplateDetailModal = lazy(() =>
   Promise.resolve({ default: TemplateDetailModalComponent })
 );
 
@@ -37,7 +37,8 @@ const TemplateGallerySection: React.FC<TemplateGallerySectionProps> = ({
   templates = TEMPLATE_PREVIEWS,
   onViewAll,
 }) => {
-  const [selectedTemplate, setSelectedTemplate] = useState<TemplatePreview | null>(null);
+  const [selectedTemplate, setSelectedTemplate] =
+    useState<TemplatePreview | null>(null);
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
 
@@ -70,26 +71,30 @@ const TemplateGallerySection: React.FC<TemplateGallerySectionProps> = ({
   }, [onViewAll]);
 
   return (
-    <section className="py-12 md:py-20 bg-white dark:bg-black">
-      <div className="container mx-auto px-4 md:px-6 lg:px-8 max-w-7xl">
+    <section className='bg-white py-12 dark:bg-black md:py-20'>
+      <div className='container mx-auto max-w-7xl px-4 md:px-6 lg:px-8'>
         {/* Section Heading */}
-        <div className="text-center mb-12 md:mb-16">
-          <h2 id="templates-heading" className="text-3xl sm:text-4xl md:text-5xl font-bold text-gray-900 dark:text-white mb-4">
+        <div className='mb-12 text-center md:mb-16'>
+          <h2
+            id='templates-heading'
+            className='mb-4 text-3xl font-bold text-gray-900 dark:text-white sm:text-4xl md:text-5xl'
+          >
             {heading}
           </h2>
-          <p className="text-lg md:text-xl text-gray-600 dark:text-gray-400 max-w-2xl mx-auto">
-            Browse our collection of professionally designed templates for every festival and celebration
+          <p className='mx-auto max-w-2xl text-lg text-gray-600 dark:text-gray-400 md:text-xl'>
+            Browse our collection of professionally designed templates for every
+            festival and celebration
           </p>
         </div>
 
         {/* Template Grid */}
         <div
           ref={gridRef}
-          className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6 mb-12"
+          className='mb-12 grid grid-cols-2 gap-4 md:grid-cols-3 md:gap-6 lg:grid-cols-4'
         >
           {templates.slice(0, 12).map((template, index) => {
             const itemProps = getItemProps(index);
-            
+
             return (
               <TemplateCard
                 key={template.id}
@@ -107,22 +112,15 @@ const TemplateGallerySection: React.FC<TemplateGallerySectionProps> = ({
 
         {/* View All CTA Button */}
         {onViewAll && (
-          <div className="text-center">
+          <div className='text-center'>
             <button
               onClick={handleViewAllClick}
-              className="
-                group inline-flex items-center gap-3 px-8 py-4
-                bg-teal-600 hover:bg-teal-500 text-white font-semibold rounded-lg
-                transition-all duration-300 ease-out
-                hover:shadow-xl hover:shadow-teal-500/30 hover:scale-105
-                focus:outline-none focus:ring-2 focus:ring-teal-500 focus:ring-offset-2
-                dark:focus:ring-offset-black
-              "
-              aria-label="View all templates"
+              className='group inline-flex items-center gap-3 rounded-lg bg-teal-600 px-8 py-4 font-semibold text-white transition-all duration-300 ease-out hover:scale-105 hover:bg-teal-500 hover:shadow-xl hover:shadow-teal-500/30 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:ring-offset-2 dark:focus:ring-offset-black'
+              aria-label='View all templates'
             >
-              <Sparkles className="w-5 h-5" />
+              <Sparkles className='h-5 w-5' />
               <span>View All Templates</span>
-              <ArrowRight className="w-5 h-5 transition-transform duration-300 group-hover:translate-x-1" />
+              <ArrowRight className='h-5 w-5 transition-transform duration-300 group-hover:translate-x-1' />
             </button>
           </div>
         )}
@@ -172,71 +170,43 @@ const TemplateCard: React.FC<TemplateCardProps> = ({
       onMouseEnter={onHover}
       onMouseLeave={onLeave}
       onClick={onClick}
-      className={`
-        group relative cursor-pointer overflow-hidden
-        bg-gray-100 dark:bg-gray-900
-        shadow-lg hover:shadow-2xl
-        transition-all duration-500 ease-out
-        ${isHovered ? 'scale-105 z-10' : 'scale-100'}
-        ${animationProps.className}
-      `}
+      className={`group relative cursor-pointer overflow-hidden bg-gray-100 shadow-lg transition-all duration-500 ease-out hover:shadow-2xl dark:bg-gray-900 ${isHovered ? 'z-10 scale-105' : 'scale-100'} ${animationProps.className} `}
       style={animationProps.style}
     >
       {/* Direct image from S3 with lazy loading */}
-      <div className="relative aspect-square overflow-hidden">
+      <div className='relative aspect-square overflow-hidden'>
         <img
           src={template.thumbnail}
           alt={`${template.name} - ${template.category} festival poster template`}
-          loading="lazy"
-          className={`
-            w-full h-full object-cover
-            transition-transform duration-500 ease-out
-            ${isHovered ? 'scale-110' : 'scale-100'}
-          `}
+          loading='lazy'
+          className={`h-full w-full object-cover transition-transform duration-500 ease-out ${isHovered ? 'scale-110' : 'scale-100'} `}
         />
 
-      
         {/* Category Badge */}
-        <div className="absolute top-3 left-3 z-10">
-          <span className="
-            inline-block px-3 py-1 text-xs font-semibold
-            bg-white/90 dark:bg-black/90 text-gray-900 dark:text-white
-            rounded-full shadow-md backdrop-blur-sm
-          ">
+        <div className='absolute left-3 top-3 z-10'>
+          <span className='inline-block rounded-full bg-white/90 px-3 py-1 text-xs font-semibold text-gray-900 shadow-md backdrop-blur-sm dark:bg-black/90 dark:text-white'>
             {template.category}
           </span>
         </div>
 
         {/* Hover Overlay */}
         <div
-          className={`
-            absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent
-            transition-opacity duration-300 z-10
-            ${isHovered ? 'opacity-100' : 'opacity-0'}
-          `}
+          className={`absolute inset-0 z-10 bg-gradient-to-t from-black/80 via-black/40 to-transparent transition-opacity duration-300 ${isHovered ? 'opacity-100' : 'opacity-0'} `}
         >
           {/* Template Name */}
-          <div className="absolute bottom-0 left-0 right-0 p-4">
-            <h3 className="text-white font-semibold text-sm md:text-base line-clamp-2">
+          <div className='absolute bottom-0 left-0 right-0 p-4'>
+            <h3 className='line-clamp-2 text-sm font-semibold text-white md:text-base'>
               {template.name}
             </h3>
-            <p className="text-white/80 text-xs mt-1">
-              Click to preview
-            </p>
+            <p className='mt-1 text-xs text-white/80'>Click to preview</p>
           </div>
         </div>
 
         {/* Sparkle icon on hover */}
         <div
-          className={`
-            absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-10
-            w-12 h-12 rounded-full bg-teal-500 flex items-center justify-center
-            shadow-lg shadow-teal-500/50
-            transition-all duration-300
-            ${isHovered ? 'opacity-100 scale-100' : 'opacity-0 scale-75'}
-          `}
+          className={`absolute left-1/2 top-1/2 z-10 flex h-12 w-12 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-teal-500 shadow-lg shadow-teal-500/50 transition-all duration-300 ${isHovered ? 'scale-100 opacity-100' : 'scale-75 opacity-0'} `}
         >
-          <Sparkles className="w-6 h-6 text-white" />
+          <Sparkles className='h-6 w-6 text-white' />
         </div>
       </div>
     </div>
@@ -245,7 +215,7 @@ const TemplateCard: React.FC<TemplateCardProps> = ({
 
 /**
  * TemplateDetailModal - Modal for displaying template details
- * 
+ *
  * A lightweight modal component for the landing page that shows
  * template information without requiring authentication.
  */
@@ -284,90 +254,85 @@ const TemplateDetailModalComponent: React.FC<TemplateDetailModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm"
+      className='fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm'
       onClick={onClose}
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="modal-title"
+      role='dialog'
+      aria-modal='true'
+      aria-labelledby='modal-title'
     >
       {/* Modal Content */}
       <div
-        className="
-          relative w-full max-w-4xl max-h-[90vh] overflow-y-auto
-          bg-white dark:bg-gray-900 shadow-2xl
-          transform transition-all duration-300
-          animate-in fade-in zoom-in-95
-        "
-        onClick={(e) => e.stopPropagation()}
+        className='relative max-h-[90vh] w-full max-w-4xl transform overflow-y-auto bg-white shadow-2xl transition-all duration-300 animate-in fade-in zoom-in-95 dark:bg-gray-900'
+        onClick={e => e.stopPropagation()}
       >
         {/* Close Button */}
         <button
           onClick={onClose}
-          className="
-            absolute top-4 right-4 z-10
-            w-10 h-10 flex items-center justify-center
-            bg-black/20 hover:bg-black/40 dark:bg-white/20 dark:hover:bg-white/40
-            rounded-full backdrop-blur-sm
-            transition-all duration-200
-            focus:outline-none focus:ring-2 focus:ring-teal-500
-          "
-          aria-label="Close modal"
+          className='absolute right-4 top-4 z-10 flex h-10 w-10 items-center justify-center rounded-full bg-black/20 backdrop-blur-sm transition-all duration-200 hover:bg-black/40 focus:outline-none focus:ring-2 focus:ring-teal-500 dark:bg-white/20 dark:hover:bg-white/40'
+          aria-label='Close modal'
         >
-          <X className="w-6 h-6 text-white" />
+          <X className='h-6 w-6 text-white' />
         </button>
 
         {/* Template Image */}
-        <div className="relative aspect-video bg-gray-100 dark:bg-gray-800 overflow-hidden">
+        <div className='relative aspect-video overflow-hidden bg-gray-100 dark:bg-gray-800'>
           <img
             src={template.thumbnail}
             alt={`${template.name} - ${template.category} festival poster template preview`}
-            loading="eager"
-            className="w-full h-full object-cover"
+            loading='eager'
+            className='h-full w-full object-cover'
           />
-          
+
           {/* Gradient overlay */}
-          <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
-          
+          <div className='absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent' />
+
           {/* Template info overlay */}
-          <div className="absolute bottom-0 left-0 right-0 p-6 md:p-8">
-            <span className="inline-block px-3 py-1 text-sm font-semibold bg-teal-500 text-white rounded-full mb-3">
+          <div className='absolute bottom-0 left-0 right-0 p-6 md:p-8'>
+            <span className='mb-3 inline-block rounded-full bg-teal-500 px-3 py-1 text-sm font-semibold text-white'>
               {template.category}
             </span>
-            <h2 id="modal-title" className="text-2xl md:text-3xl font-bold text-white">
+            <h2
+              id='modal-title'
+              className='text-2xl font-bold text-white md:text-3xl'
+            >
               {template.name}
             </h2>
           </div>
         </div>
 
         {/* Modal Body */}
-        <div className="p-6 md:p-8">
-          <div className="space-y-6">
+        <div className='p-6 md:p-8'>
+          <div className='space-y-6'>
             {/* Description */}
             <div>
-              <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">
+              <h3 className='mb-2 text-lg font-semibold text-gray-900 dark:text-white'>
                 About This Template
               </h3>
-              <p className="text-gray-600 dark:text-gray-400">
-                This professionally designed template is perfect for {template.category} celebrations. 
-                Create stunning posters in seconds with your brand automatically applied.
+              <p className='text-gray-600 dark:text-gray-400'>
+                This professionally designed template is perfect for{' '}
+                {template.category} celebrations. Create stunning posters in
+                seconds with your brand automatically applied.
               </p>
             </div>
 
             {/* Features */}
             <div>
-              <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-3">
+              <h3 className='mb-3 text-lg font-semibold text-gray-900 dark:text-white'>
                 What's Included
               </h3>
-              <ul className="space-y-2">
+              <ul className='space-y-2'>
                 {[
                   'AI-powered brand integration',
                   'High-resolution output (1080x1080px)',
                   'Instant download',
                   'Social media optimized',
                 ].map((feature, index) => (
-                  <li key={index} className="flex items-center gap-3 text-gray-600 dark:text-gray-400">
-                    <div className="w-5 h-5 rounded-full bg-teal-500/20 flex items-center justify-center flex-shrink-0">
-                      <Sparkles className="w-3 h-3 text-teal-600 dark:text-teal-400" />
+                  <li
+                    key={index}
+                    className='flex items-center gap-3 text-gray-600 dark:text-gray-400'
+                  >
+                    <div className='flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full bg-teal-500/20'>
+                      <Sparkles className='h-3 w-3 text-teal-600 dark:text-teal-400' />
                     </div>
                     <span>{feature}</span>
                   </li>
@@ -376,27 +341,16 @@ const TemplateDetailModalComponent: React.FC<TemplateDetailModalProps> = ({
             </div>
 
             {/* CTA Buttons */}
-            <div className="flex flex-col sm:flex-row gap-3 pt-4">
+            <div className='flex flex-col gap-3 pt-4 sm:flex-row'>
               <button
                 onClick={onClose}
-                className="
-                  flex-1 px-6 py-3 bg-teal-600 hover:bg-teal-500 text-white font-semibold rounded-lg
-                  transition-all duration-300 hover:shadow-lg hover:shadow-teal-500/30
-                  focus:outline-none focus:ring-2 focus:ring-teal-500 focus:ring-offset-2
-                  dark:focus:ring-offset-gray-900
-                "
+                className='flex-1 rounded-lg bg-teal-600 px-6 py-3 font-semibold text-white transition-all duration-300 hover:bg-teal-500 hover:shadow-lg hover:shadow-teal-500/30 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:ring-offset-2 dark:focus:ring-offset-gray-900'
               >
                 Sign Up to Use This Template
               </button>
               <button
                 onClick={onClose}
-                className="
-                  px-6 py-3 bg-gray-100 hover:bg-gray-200 dark:bg-gray-800 dark:hover:bg-gray-700
-                  text-gray-900 dark:text-white font-semibold rounded-lg
-                  transition-all duration-300
-                  focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-offset-2
-                  dark:focus:ring-offset-gray-900
-                "
+                className='rounded-lg bg-gray-100 px-6 py-3 font-semibold text-gray-900 transition-all duration-300 hover:bg-gray-200 focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-offset-2 dark:bg-gray-800 dark:text-white dark:hover:bg-gray-700 dark:focus:ring-offset-gray-900'
               >
                 Close
               </button>

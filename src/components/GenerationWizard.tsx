@@ -1,9 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useRecoilValue, useRecoilState } from 'recoil';
-import { 
-  businessProfilesState, 
-  generationJobsState
-} from '../state/atoms';
+import { businessProfilesState, generationJobsState } from '../state/atoms';
 import { availableCreditsSelector } from '../state/selectors';
 import { Button } from './ui/Button';
 import { Card } from './ui/Card';
@@ -28,12 +25,12 @@ export const GenerationWizard: React.FC<GenerationWizardProps> = ({
   isOpen,
   onClose,
   initialTemplateId,
-  initialProfileId
+  initialProfileId,
 }) => {
   const [currentStep, setCurrentStep] = useState(0);
   const [wizardData, setWizardData] = useState<GenerationWizardData>({
     profileId: initialProfileId || null,
-    templateId: initialTemplateId || null
+    templateId: initialTemplateId || null,
   });
   const [isGenerating, setIsGenerating] = useState(false);
   const [currentJob, setCurrentJob] = useState<GenerationJob | null>(null);
@@ -49,22 +46,22 @@ export const GenerationWizard: React.FC<GenerationWizardProps> = ({
       title: 'Select Profile',
       description: 'Choose the business profile for your poster',
       isCompleted: !!wizardData.profileId,
-      isActive: currentStep === 0
+      isActive: currentStep === 0,
     },
     {
       id: 'template',
       title: 'Choose Template',
       description: 'Pick a template design for your poster',
       isCompleted: !!wizardData.templateId,
-      isActive: currentStep === 1
+      isActive: currentStep === 1,
     },
     {
       id: 'confirm',
       title: 'Confirm & Generate',
       description: 'Review your selection and confirm generation',
       isCompleted: false,
-      isActive: currentStep === 2
-    }
+      isActive: currentStep === 2,
+    },
   ];
 
   // Initialize wizard data from props
@@ -73,7 +70,7 @@ export const GenerationWizard: React.FC<GenerationWizardProps> = ({
       setWizardData(prev => ({
         ...prev,
         templateId: initialTemplateId || prev.templateId,
-        profileId: initialProfileId || prev.profileId
+        profileId: initialProfileId || prev.profileId,
       }));
     }
   }, [initialTemplateId, initialProfileId]);
@@ -120,7 +117,7 @@ export const GenerationWizard: React.FC<GenerationWizardProps> = ({
       const job = await generationService.createGenerationJob({
         profileId: wizardData.profileId,
         templateId: wizardData.templateId,
-        customizations: wizardData.customizations
+        customizations: wizardData.customizations,
       });
 
       setCurrentJob(job);
@@ -128,9 +125,10 @@ export const GenerationWizard: React.FC<GenerationWizardProps> = ({
 
       // Start polling for progress
       pollGenerationProgress(job.id);
-
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to start generation');
+      setError(
+        err instanceof Error ? err.message : 'Failed to start generation'
+      );
       setIsGenerating(false);
     }
   };
@@ -138,11 +136,11 @@ export const GenerationWizard: React.FC<GenerationWizardProps> = ({
   const pollGenerationProgress = async (jobId: string) => {
     try {
       const progress = await generationService.getGenerationProgress(jobId);
-      
+
       // Update job in state
-      setGenerationJobs(prev => 
-        prev.map(job => 
-          job.id === jobId 
+      setGenerationJobs(prev =>
+        prev.map(job =>
+          job.id === jobId
             ? { ...job, status: progress.status, progress: progress.progress }
             : job
         )
@@ -171,20 +169,20 @@ export const GenerationWizard: React.FC<GenerationWizardProps> = ({
     try {
       setError(null);
       setIsGenerating(true);
-      
+
       const retryJob = await generationService.retryGeneration(currentJob.id);
       setCurrentJob(retryJob);
-      
+
       // Update job in state
-      setGenerationJobs(prev => 
-        prev.map(job => 
-          job.id === retryJob.id ? retryJob : job
-        )
+      setGenerationJobs(prev =>
+        prev.map(job => (job.id === retryJob.id ? retryJob : job))
       );
 
       pollGenerationProgress(retryJob.id);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to retry generation');
+      setError(
+        err instanceof Error ? err.message : 'Failed to retry generation'
+      );
       setIsGenerating(false);
     }
   };
@@ -222,7 +220,7 @@ export const GenerationWizard: React.FC<GenerationWizardProps> = ({
             onSelect={handleProfileSelect}
           />
         );
-      
+
       case 1:
         return (
           <TemplateSelector
@@ -231,7 +229,7 @@ export const GenerationWizard: React.FC<GenerationWizardProps> = ({
             profileId={wizardData.profileId}
           />
         );
-      
+
       case 2:
         return (
           <CostCalculator
@@ -243,7 +241,7 @@ export const GenerationWizard: React.FC<GenerationWizardProps> = ({
             isGenerating={isGenerating}
           />
         );
-      
+
       case 3:
         return currentJob ? (
           isGenerating ? (
@@ -260,7 +258,7 @@ export const GenerationWizard: React.FC<GenerationWizardProps> = ({
             />
           )
         ) : null;
-      
+
       default:
         return null;
     }
@@ -270,12 +268,12 @@ export const GenerationWizard: React.FC<GenerationWizardProps> = ({
     <Modal
       isOpen={isOpen}
       onClose={handleClose}
-      title="Generate Poster"
-      size="xl"
+      title='Generate Poster'
+      size='xl'
     >
-      <div className="space-y-6">
+      <div className='space-y-6'>
         {/* Progress Steps */}
-        <div className="flex items-center justify-between">
+        <div className='flex items-center justify-between'>
           {steps.map((step, index) => (
             <div
               key={step.id}
@@ -283,33 +281,39 @@ export const GenerationWizard: React.FC<GenerationWizardProps> = ({
                 index < steps.length - 1 ? 'flex-1' : ''
               }`}
             >
-              <div className="flex items-center">
+              <div className='flex items-center'>
                 <div
-                  className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-medium ${
+                  className={`flex h-8 w-8 items-center justify-center rounded-full text-sm font-medium ${
                     step.isCompleted
                       ? 'bg-accent-medium text-white'
                       : step.isActive
-                      ? 'bg-accent-light text-accent-dark border-2 border-accent-medium'
-                      : 'bg-muted text-muted-foreground'
+                        ? 'bg-accent-light text-accent-dark border-accent-medium border-2'
+                        : 'bg-muted text-muted-foreground'
                   }`}
                 >
                   {step.isCompleted ? '✓' : index + 1}
                 </div>
-                <div className="ml-3">
-                  <p className={`text-sm font-medium ${
-                    step.isActive ? 'text-foreground' : 'text-muted-foreground'
-                  }`}>
+                <div className='ml-3'>
+                  <p
+                    className={`text-sm font-medium ${
+                      step.isActive
+                        ? 'text-foreground'
+                        : 'text-muted-foreground'
+                    }`}
+                  >
                     {step.title}
                   </p>
-                  <p className="text-xs text-muted-foreground">
+                  <p className='text-xs text-muted-foreground'>
                     {step.description}
                   </p>
                 </div>
               </div>
               {index < steps.length - 1 && (
-                <div className={`flex-1 h-px mx-4 ${
-                  step.isCompleted ? 'bg-accent-medium' : 'bg-border'
-                }`} />
+                <div
+                  className={`mx-4 h-px flex-1 ${
+                    step.isCompleted ? 'bg-accent-medium' : 'bg-border'
+                  }`}
+                />
               )}
             </div>
           ))}
@@ -317,34 +321,29 @@ export const GenerationWizard: React.FC<GenerationWizardProps> = ({
 
         {/* Error Display */}
         {error && (
-          <Card className="border-destructive bg-destructive/10">
-            <div className="p-4">
-              <p className="text-sm text-destructive">{error}</p>
+          <Card className='border-destructive bg-destructive/10'>
+            <div className='p-4'>
+              <p className='text-sm text-destructive'>{error}</p>
             </div>
           </Card>
         )}
 
         {/* Step Content */}
-        <div className="min-h-[400px]">
-          {renderStepContent()}
-        </div>
+        <div className='min-h-[400px]'>{renderStepContent()}</div>
 
         {/* Navigation Buttons */}
         {currentStep < 3 && (
-          <div className="flex justify-between pt-4 border-t border-border">
+          <div className='flex justify-between border-t border-border pt-4'>
             <Button
-              variant="outline"
+              variant='outline'
               onClick={handlePrevious}
               disabled={currentStep === 0}
             >
               Previous
             </Button>
-            
+
             {currentStep < 2 ? (
-              <Button
-                onClick={handleNext}
-                disabled={!canProceed()}
-              >
+              <Button onClick={handleNext} disabled={!canProceed()}>
                 Next
               </Button>
             ) : (

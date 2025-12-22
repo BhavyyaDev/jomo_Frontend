@@ -15,15 +15,15 @@ const mockProfile: BusinessProfile = {
   colorPalette: {
     primary: '#FF0000',
     secondary: '#00FF00',
-    accent: '#0000FF'
+    accent: '#0000FF',
   },
   typography: {
     primary: 'Arial',
-    secondary: 'Helvetica'
+    secondary: 'Helvetica',
   },
   products: ['Product 1', 'Product 2'],
   createdAt: new Date(),
-  updatedAt: new Date()
+  updatedAt: new Date(),
 };
 
 const TestWrapper: React.FC<{ children: React.ReactNode }> = ({ children }) => (
@@ -62,7 +62,9 @@ describe('EmbeddedGenerationFlow', () => {
       </TestWrapper>
     );
 
-    expect(screen.getByText('Select Your Business Profile')).toBeInTheDocument();
+    expect(
+      screen.getByText('Select Your Business Profile')
+    ).toBeInTheDocument();
     expect(screen.getByText('Test Business')).toBeInTheDocument();
   });
 

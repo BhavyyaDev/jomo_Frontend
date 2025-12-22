@@ -11,18 +11,16 @@ const mockUseAuth = useAuth as vi.MockedFunction<typeof useAuth>;
 
 // Mock PageLoader
 vi.mock('../PageLoader', () => ({
-  PageLoader: () => <div data-testid="page-loader">Loading...</div>,
+  PageLoader: () => <div data-testid='page-loader'>Loading...</div>,
 }));
 
 // Test component
-const TestComponent = () => <div data-testid="test-component">Admin Content</div>;
+const TestComponent = () => (
+  <div data-testid='test-component'>Admin Content</div>
+);
 
 const renderWithRouter = (component: React.ReactElement) => {
-  return render(
-    <BrowserRouter>
-      {component}
-    </BrowserRouter>
-  );
+  return render(<BrowserRouter>{component}</BrowserRouter>);
 };
 
 describe('AdminGuard', () => {
@@ -42,7 +40,7 @@ describe('AdminGuard', () => {
     });
 
     renderWithRouter(<AdminGuard component={TestComponent} />);
-    
+
     expect(screen.getByTestId('page-loader')).toBeInTheDocument();
   });
 
@@ -58,7 +56,7 @@ describe('AdminGuard', () => {
     });
 
     renderWithRouter(<AdminGuard component={TestComponent} />);
-    
+
     // Should redirect to login (Navigate component doesn't render content)
     expect(screen.queryByTestId('test-component')).not.toBeInTheDocument();
   });
@@ -82,7 +80,7 @@ describe('AdminGuard', () => {
     });
 
     renderWithRouter(<AdminGuard component={TestComponent} />);
-    
+
     // Should redirect to dashboard (Navigate component doesn't render content)
     expect(screen.queryByTestId('test-component')).not.toBeInTheDocument();
   });
@@ -106,7 +104,7 @@ describe('AdminGuard', () => {
     });
 
     renderWithRouter(<AdminGuard component={TestComponent} />);
-    
+
     expect(screen.getByTestId('test-component')).toBeInTheDocument();
   });
 });
@@ -129,10 +127,10 @@ describe('RequireAdmin', () => {
 
     render(
       <RequireAdmin>
-        <div data-testid="admin-content">Admin Only</div>
+        <div data-testid='admin-content'>Admin Only</div>
       </RequireAdmin>
     );
-    
+
     expect(screen.queryByTestId('admin-content')).not.toBeInTheDocument();
   });
 
@@ -155,11 +153,11 @@ describe('RequireAdmin', () => {
     });
 
     render(
-      <RequireAdmin fallback={<div data-testid="fallback">Not Admin</div>}>
-        <div data-testid="admin-content">Admin Only</div>
+      <RequireAdmin fallback={<div data-testid='fallback'>Not Admin</div>}>
+        <div data-testid='admin-content'>Admin Only</div>
       </RequireAdmin>
     );
-    
+
     expect(screen.getByTestId('fallback')).toBeInTheDocument();
     expect(screen.queryByTestId('admin-content')).not.toBeInTheDocument();
   });
@@ -184,10 +182,10 @@ describe('RequireAdmin', () => {
 
     render(
       <RequireAdmin>
-        <div data-testid="admin-content">Admin Only</div>
+        <div data-testid='admin-content'>Admin Only</div>
       </RequireAdmin>
     );
-    
+
     expect(screen.getByTestId('admin-content')).toBeInTheDocument();
   });
 });

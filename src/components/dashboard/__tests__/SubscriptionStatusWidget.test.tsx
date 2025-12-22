@@ -5,12 +5,12 @@ import { vi, describe, it, expect, beforeEach } from 'vitest';
 import { SubscriptionStatusWidget } from '../SubscriptionStatusWidget';
 import { subscriptionState } from '../../../state/atoms';
 
-const MockRecoilRoot: React.FC<{ children: React.ReactNode; initialState?: any }> = ({ 
-  children, 
-  initialState = {} 
-}) => (
+const MockRecoilRoot: React.FC<{
+  children: React.ReactNode;
+  initialState?: any;
+}> = ({ children, initialState = {} }) => (
   <RecoilRoot
-    initializeState={(snapshot) => {
+    initializeState={snapshot => {
       Object.entries(initialState).forEach(([key, value]) => {
         snapshot.set(key, value);
       });
@@ -113,7 +113,9 @@ describe('SubscriptionStatusWidget', () => {
     );
 
     expect(screen.getByText('Subscription Cancelled')).toBeInTheDocument();
-    expect(screen.getByText(/Your subscription will end on/)).toBeInTheDocument();
+    expect(
+      screen.getByText(/Your subscription will end on/)
+    ).toBeInTheDocument();
   });
 
   it('calls onUpgrade when Upgrade Plan button is clicked', () => {

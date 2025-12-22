@@ -5,12 +5,12 @@ import { vi, describe, it, expect, beforeEach } from 'vitest';
 import { CreditBalanceWidget } from '../CreditBalanceWidget';
 import { creditBalanceState, subscriptionState } from '../../../state/atoms';
 
-const MockRecoilRoot: React.FC<{ children: React.ReactNode; initialState?: any }> = ({ 
-  children, 
-  initialState = {} 
-}) => (
+const MockRecoilRoot: React.FC<{
+  children: React.ReactNode;
+  initialState?: any;
+}> = ({ children, initialState = {} }) => (
   <RecoilRoot
-    initializeState={(snapshot) => {
+    initializeState={snapshot => {
       Object.entries(initialState).forEach(([key, value]) => {
         snapshot.set(key, value);
       });
@@ -48,7 +48,10 @@ describe('CreditBalanceWidget', () => {
 
     render(
       <MockRecoilRoot initialState={initialState}>
-        <CreditBalanceWidget onUpgrade={mockOnUpgrade} onViewUsage={mockOnViewUsage} />
+        <CreditBalanceWidget
+          onUpgrade={mockOnUpgrade}
+          onViewUsage={mockOnViewUsage}
+        />
       </MockRecoilRoot>
     );
 
@@ -66,7 +69,10 @@ describe('CreditBalanceWidget', () => {
 
     render(
       <MockRecoilRoot initialState={initialState}>
-        <CreditBalanceWidget onUpgrade={mockOnUpgrade} onViewUsage={mockOnViewUsage} />
+        <CreditBalanceWidget
+          onUpgrade={mockOnUpgrade}
+          onViewUsage={mockOnViewUsage}
+        />
       </MockRecoilRoot>
     );
 
@@ -82,13 +88,16 @@ describe('CreditBalanceWidget', () => {
 
     render(
       <MockRecoilRoot initialState={initialState}>
-        <CreditBalanceWidget onUpgrade={mockOnUpgrade} onViewUsage={mockOnViewUsage} />
+        <CreditBalanceWidget
+          onUpgrade={mockOnUpgrade}
+          onViewUsage={mockOnViewUsage}
+        />
       </MockRecoilRoot>
     );
 
     const upgradeButton = screen.getByText('Upgrade Plan');
     expect(upgradeButton).toBeInTheDocument();
-    
+
     fireEvent.click(upgradeButton);
     expect(mockOnUpgrade).toHaveBeenCalledTimes(1);
   });
@@ -101,7 +110,10 @@ describe('CreditBalanceWidget', () => {
 
     render(
       <MockRecoilRoot initialState={initialState}>
-        <CreditBalanceWidget onUpgrade={mockOnUpgrade} onViewUsage={mockOnViewUsage} />
+        <CreditBalanceWidget
+          onUpgrade={mockOnUpgrade}
+          onViewUsage={mockOnViewUsage}
+        />
       </MockRecoilRoot>
     );
 
@@ -130,7 +142,10 @@ describe('CreditBalanceWidget', () => {
 
     render(
       <MockRecoilRoot initialState={initialState}>
-        <CreditBalanceWidget onUpgrade={mockOnUpgrade} onViewUsage={mockOnViewUsage} />
+        <CreditBalanceWidget
+          onUpgrade={mockOnUpgrade}
+          onViewUsage={mockOnViewUsage}
+        />
       </MockRecoilRoot>
     );
 

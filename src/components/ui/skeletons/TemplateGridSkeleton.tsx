@@ -21,30 +21,38 @@ const TemplateGridSkeleton: React.FC<TemplateGridSkeletonProps> = ({
   };
 
   return (
-    <div className={`space-y-6 ${className}`} data-testid="template-grid-skeleton">
+    <div
+      className={`space-y-6 ${className}`}
+      data-testid='template-grid-skeleton'
+    >
       {/* Filter Bar */}
-      <div className="flex flex-col sm:flex-row gap-4">
+      <div className='flex flex-col gap-4 sm:flex-row'>
         <Skeleton height={40} width={200} />
         <Skeleton height={40} width={150} />
         <Skeleton height={40} width={120} />
-        <div className="flex-1" />
+        <div className='flex-1' />
         <Skeleton height={40} width={100} />
       </div>
 
       {/* Template Grid */}
       <div className={`grid ${gridCols[columns]} gap-6`}>
         {Array.from({ length: itemCount }).map((_, index) => (
-          <Card key={index} className="overflow-hidden">
-            <div className="aspect-square">
-              <Skeleton height="100%" className="rounded-none" />
+          <Card key={index} className='overflow-hidden'>
+            <div className='aspect-square'>
+              <Skeleton height='100%' className='rounded-none' />
             </div>
-            <CardContent className="p-4 space-y-2">
-              <Skeleton height={16} width="80%" />
-              <Skeleton height={12} width="60%" />
-              <div className="flex items-center justify-between pt-2">
-                <div className="flex space-x-1">
+            <CardContent className='space-y-2 p-4'>
+              <Skeleton height={16} width='80%' />
+              <Skeleton height={12} width='60%' />
+              <div className='flex items-center justify-between pt-2'>
+                <div className='flex space-x-1'>
                   {Array.from({ length: 3 }).map((_, tagIndex) => (
-                    <Skeleton key={tagIndex} height={20} width={50} className="rounded-full" />
+                    <Skeleton
+                      key={tagIndex}
+                      height={20}
+                      width={50}
+                      className='rounded-full'
+                    />
                   ))}
                 </div>
                 <Skeleton height={16} width={40} />
@@ -55,8 +63,8 @@ const TemplateGridSkeleton: React.FC<TemplateGridSkeletonProps> = ({
       </div>
 
       {/* Load More Button */}
-      <div className="flex justify-center pt-6">
-        <Skeleton height={40} width={120} className="rounded-lg" />
+      <div className='flex justify-center pt-6'>
+        <Skeleton height={40} width={120} className='rounded-lg' />
       </div>
     </div>
   );

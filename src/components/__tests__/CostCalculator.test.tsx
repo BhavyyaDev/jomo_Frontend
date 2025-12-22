@@ -12,8 +12,12 @@ import type { Template } from '../../types/template';
 jest.mock('../../services/generationService');
 jest.mock('../../services/templateService');
 
-const mockGenerationService = generationService as jest.Mocked<typeof generationService>;
-const mockTemplateService = templateService as jest.Mocked<typeof templateService>;
+const mockGenerationService = generationService as jest.Mocked<
+  typeof generationService
+>;
+const mockTemplateService = templateService as jest.Mocked<
+  typeof templateService
+>;
 
 const mockProfile: BusinessProfile = {
   id: 'profile-1',
@@ -24,15 +28,15 @@ const mockProfile: BusinessProfile = {
   colorPalette: {
     primary: '#FF0000',
     secondary: '#00FF00',
-    accent: '#0000FF'
+    accent: '#0000FF',
   },
   typography: {
     primary: 'Arial',
-    secondary: 'Helvetica'
+    secondary: 'Helvetica',
   },
   products: ['Product 1', 'Product 2'],
   createdAt: new Date(),
-  updatedAt: new Date()
+  updatedAt: new Date(),
 };
 
 const mockTemplate: Template = {
@@ -47,7 +51,7 @@ const mockTemplate: Template = {
   complexity: 'medium',
   popularity: 85,
   createdAt: new Date(),
-  updatedAt: new Date()
+  updatedAt: new Date(),
 };
 
 const TestWrapper: React.FC<{ children: React.ReactNode }> = ({ children }) => (
@@ -63,7 +67,7 @@ const TestWrapper: React.FC<{ children: React.ReactNode }> = ({ children }) => (
 describe('CostCalculator', () => {
   beforeEach(() => {
     jest.clearAllMocks();
-    
+
     mockTemplateService.getTemplate.mockResolvedValue(mockTemplate);
     mockGenerationService.calculateCost.mockResolvedValue({
       baseCredits: 5,
@@ -73,8 +77,8 @@ describe('CostCalculator', () => {
       breakdown: [
         { label: 'Base generation', credits: 5 },
         { label: 'Medium template', credits: 3 },
-        { label: 'Customizations', credits: 2 }
-      ]
+        { label: 'Customizations', credits: 2 },
+      ],
     });
   });
 
@@ -82,8 +86,8 @@ describe('CostCalculator', () => {
     render(
       <TestWrapper>
         <CostCalculator
-          profileId="profile-1"
-          templateId="template-1"
+          profileId='profile-1'
+          templateId='template-1'
           availableCredits={50}
           onGenerate={jest.fn()}
           isGenerating={false}
@@ -98,8 +102,8 @@ describe('CostCalculator', () => {
     render(
       <TestWrapper>
         <CostCalculator
-          profileId="profile-1"
-          templateId="template-1"
+          profileId='profile-1'
+          templateId='template-1'
           availableCredits={50}
           onGenerate={jest.fn()}
           isGenerating={false}
@@ -111,7 +115,7 @@ describe('CostCalculator', () => {
       expect(screen.getByText('Selected Profile')).toBeInTheDocument();
       expect(screen.getByText('Test Business')).toBeInTheDocument();
       expect(screen.getByText('Test Tagline')).toBeInTheDocument();
-      
+
       expect(screen.getByText('Selected Template')).toBeInTheDocument();
       expect(screen.getByText('Test Template')).toBeInTheDocument();
       expect(screen.getByText('Test Category • 1:1')).toBeInTheDocument();
@@ -122,8 +126,8 @@ describe('CostCalculator', () => {
     render(
       <TestWrapper>
         <CostCalculator
-          profileId="profile-1"
-          templateId="template-1"
+          profileId='profile-1'
+          templateId='template-1'
           availableCredits={50}
           onGenerate={jest.fn()}
           isGenerating={false}
@@ -148,8 +152,8 @@ describe('CostCalculator', () => {
     render(
       <TestWrapper>
         <CostCalculator
-          profileId="profile-1"
-          templateId="template-1"
+          profileId='profile-1'
+          templateId='template-1'
           availableCredits={50}
           onGenerate={jest.fn()}
           isGenerating={false}
@@ -165,12 +169,12 @@ describe('CostCalculator', () => {
 
   it('shows generate button when credits are sufficient', async () => {
     const onGenerate = jest.fn();
-    
+
     render(
       <TestWrapper>
         <CostCalculator
-          profileId="profile-1"
-          templateId="template-1"
+          profileId='profile-1'
+          templateId='template-1'
           availableCredits={50}
           onGenerate={onGenerate}
           isGenerating={false}
@@ -188,8 +192,8 @@ describe('CostCalculator', () => {
     render(
       <TestWrapper>
         <CostCalculator
-          profileId="profile-1"
-          templateId="template-1"
+          profileId='profile-1'
+          templateId='template-1'
           availableCredits={5} // Less than required 10 credits
           onGenerate={jest.fn()}
           isGenerating={false}
@@ -199,7 +203,9 @@ describe('CostCalculator', () => {
 
     await waitFor(() => {
       expect(screen.getByText('Insufficient Credits')).toBeInTheDocument();
-      expect(screen.getByText('You need 5 more credits to generate this poster.')).toBeInTheDocument();
+      expect(
+        screen.getByText('You need 5 more credits to generate this poster.')
+      ).toBeInTheDocument();
       expect(screen.getByText('Buy Credits')).toBeInTheDocument();
       expect(screen.getByText('Insufficient Credits')).toBeDisabled();
     });
@@ -209,8 +215,8 @@ describe('CostCalculator', () => {
     render(
       <TestWrapper>
         <CostCalculator
-          profileId="profile-1"
-          templateId="template-1"
+          profileId='profile-1'
+          templateId='template-1'
           availableCredits={50}
           onGenerate={jest.fn()}
           isGenerating={true}
@@ -230,8 +236,8 @@ describe('CostCalculator', () => {
     render(
       <TestWrapper>
         <CostCalculator
-          profileId="profile-1"
-          templateId="template-1"
+          profileId='profile-1'
+          templateId='template-1'
           availableCredits={50}
           onGenerate={jest.fn()}
           isGenerating={false}
@@ -255,8 +261,8 @@ describe('CostCalculator', () => {
           }}
         >
           <CostCalculator
-            profileId="profile-1"
-            templateId="template-1"
+            profileId='profile-1'
+            templateId='template-1'
             availableCredits={50}
             onGenerate={jest.fn()}
             isGenerating={false}
@@ -272,13 +278,15 @@ describe('CostCalculator', () => {
   });
 
   it('handles cost calculation error', async () => {
-    mockGenerationService.calculateCost.mockRejectedValue(new Error('Cost calculation failed'));
+    mockGenerationService.calculateCost.mockRejectedValue(
+      new Error('Cost calculation failed')
+    );
 
     render(
       <TestWrapper>
         <CostCalculator
-          profileId="profile-1"
-          templateId="template-1"
+          profileId='profile-1'
+          templateId='template-1'
           availableCredits={50}
           onGenerate={jest.fn()}
           isGenerating={false}
@@ -296,14 +304,14 @@ describe('CostCalculator', () => {
     const customizations = {
       text: 'Custom text',
       colors: ['#FF0000', '#00FF00'],
-      fonts: ['Arial']
+      fonts: ['Arial'],
     };
 
     render(
       <TestWrapper>
         <CostCalculator
-          profileId="profile-1"
-          templateId="template-1"
+          profileId='profile-1'
+          templateId='template-1'
           customizations={customizations}
           availableCredits={50}
           onGenerate={jest.fn()}
@@ -324,8 +332,8 @@ describe('CostCalculator', () => {
     render(
       <TestWrapper>
         <CostCalculator
-          profileId="profile-1"
-          templateId="template-1"
+          profileId='profile-1'
+          templateId='template-1'
           availableCredits={50}
           onGenerate={jest.fn()}
           isGenerating={false}
@@ -334,7 +342,9 @@ describe('CostCalculator', () => {
     );
 
     await waitFor(() => {
-      const colorElements = document.querySelectorAll('[style*="background-color"]');
+      const colorElements = document.querySelectorAll(
+        '[style*="background-color"]'
+      );
       expect(colorElements.length).toBeGreaterThan(0);
     });
   });
@@ -343,8 +353,8 @@ describe('CostCalculator', () => {
     render(
       <TestWrapper>
         <CostCalculator
-          profileId="profile-1"
-          templateId="template-1"
+          profileId='profile-1'
+          templateId='template-1'
           availableCredits={50}
           onGenerate={jest.fn()}
           isGenerating={false}

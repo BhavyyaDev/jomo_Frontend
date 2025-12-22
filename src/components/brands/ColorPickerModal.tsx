@@ -41,7 +41,7 @@ const ColorPickerModal: React.FC<ColorPickerModalProps> = ({
 
   const handleHexInputChange = (value: string) => {
     setHexInput(value);
-    
+
     if (validateHexColor(value)) {
       setLocalColor(value);
       setError('');
@@ -71,15 +71,15 @@ const ColorPickerModal: React.FC<ColorPickerModalProps> = ({
       isOpen={isOpen}
       onClose={handleCancel}
       title={`Choose ${label}`}
-      size="md"
+      size='md'
       closeOnOverlayClick={false}
     >
-      <div className="space-y-4">
+      <div className='space-y-4'>
         {/* Color Picker */}
-        <div className="flex justify-center">
+        <div className='flex justify-center'>
           <HexColorPicker
             color={localColor}
-            onChange={(newColor) => {
+            onChange={newColor => {
               setLocalColor(newColor);
               setHexInput(newColor);
               setError('');
@@ -91,37 +91,34 @@ const ColorPickerModal: React.FC<ColorPickerModalProps> = ({
         {/* Hex Input */}
         <div>
           <Input
-            label="Hex Color Code"
+            label='Hex Color Code'
             value={hexInput}
-            onChange={(e) => handleHexInputChange(e.target.value)}
-            placeholder="#000000"
+            onChange={e => handleHexInputChange(e.target.value)}
+            placeholder='#000000'
             error={error}
             fullWidth
           />
         </div>
 
         {/* Preview */}
-        <div className="flex items-center gap-4 p-4 bg-muted/30 rounded-lg">
+        <div className='flex items-center gap-4 rounded-lg bg-muted/30 p-4'>
           <div
-            className="w-16 h-16 rounded-lg border-2 border-border flex-shrink-0"
+            className='h-16 w-16 flex-shrink-0 rounded-lg border-2 border-border'
             style={{ backgroundColor: localColor }}
             aria-label={`Preview of ${localColor}`}
           />
-          <div className="flex-1">
-            <p className="text-sm font-medium mb-1">Preview</p>
-            <p
-              className="text-lg font-bold"
-              style={{ color: localColor }}
-            >
+          <div className='flex-1'>
+            <p className='mb-1 text-sm font-medium'>Preview</p>
+            <p className='text-lg font-bold' style={{ color: localColor }}>
               {previewText}
             </p>
-            <p className="text-xs text-muted-foreground mt-1">{localColor}</p>
+            <p className='mt-1 text-xs text-muted-foreground'>{localColor}</p>
           </div>
         </div>
 
         {/* Action Buttons */}
-        <div className="flex justify-end gap-3 pt-2">
-          <Button variant="outline" onClick={handleCancel}>
+        <div className='flex justify-end gap-3 pt-2'>
+          <Button variant='outline' onClick={handleCancel}>
             Cancel
           </Button>
           <Button onClick={handleApply} disabled={!!error}>

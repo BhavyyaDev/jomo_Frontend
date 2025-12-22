@@ -7,31 +7,31 @@ interface BrandGridSkeletonProps {
   showActiveCard?: boolean;
 }
 
-export const BrandGridSkeleton: React.FC<BrandGridSkeletonProps> = ({ 
+export const BrandGridSkeleton: React.FC<BrandGridSkeletonProps> = ({
   count = 6,
-  showActiveCard = false 
+  showActiveCard = false,
 }) => {
   return (
-    <div className="max-w-7xl mx-auto px-4 py-8 lg:px-8">
+    <div className='mx-auto max-w-7xl px-4 py-8 lg:px-8'>
       {/* Header Skeleton */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
+      <div className='mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between'>
         <div>
-          <Skeleton className="h-9 w-48 mb-2" />
-          <Skeleton className="h-5 w-64" />
+          <Skeleton className='mb-2 h-9 w-48' />
+          <Skeleton className='h-5 w-64' />
         </div>
-        <Skeleton className="h-11 w-48" />
+        <Skeleton className='h-11 w-48' />
       </div>
 
       {/* Active Brand Card Skeleton */}
       {showActiveCard && (
-        <Card className="mb-6 border-2 border-border">
-          <CardContent className="py-4">
-            <div className="flex items-center gap-4">
-              <Skeleton className="w-16 h-16 rounded-lg" />
-              <div className="flex-1">
-                <Skeleton className="h-4 w-32 mb-2" />
-                <Skeleton className="h-6 w-48 mb-1" />
-                <Skeleton className="h-4 w-64" />
+        <Card className='mb-6 border-2 border-border'>
+          <CardContent className='py-4'>
+            <div className='flex items-center gap-4'>
+              <Skeleton className='h-16 w-16 rounded-lg' />
+              <div className='flex-1'>
+                <Skeleton className='mb-2 h-4 w-32' />
+                <Skeleton className='mb-1 h-6 w-48' />
+                <Skeleton className='h-4 w-64' />
               </div>
             </div>
           </CardContent>
@@ -39,33 +39,33 @@ export const BrandGridSkeleton: React.FC<BrandGridSkeletonProps> = ({
       )}
 
       {/* Brand Grid Skeleton */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div className='grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3'>
         {Array.from({ length: count }).map((_, index) => (
-          <Card key={index} className="relative">
-            <CardContent className="pt-6">
+          <Card key={index} className='relative'>
+            <CardContent className='pt-6'>
               {/* Logo Skeleton */}
-              <div className="flex items-center justify-center mb-4">
-                <Skeleton className="w-20 h-20 rounded-lg" />
+              <div className='mb-4 flex items-center justify-center'>
+                <Skeleton className='h-20 w-20 rounded-lg' />
               </div>
 
               {/* Brand Info Skeleton */}
-              <div className="text-center mb-4">
-                <Skeleton className="h-6 w-32 mx-auto mb-2" />
-                <Skeleton className="h-4 w-48 mx-auto" />
+              <div className='mb-4 text-center'>
+                <Skeleton className='mx-auto mb-2 h-6 w-32' />
+                <Skeleton className='mx-auto h-4 w-48' />
               </div>
 
               {/* Color Palette Skeleton */}
-              <div className="flex gap-2 mb-4">
-                <Skeleton className="flex-1 h-8 rounded" />
-                <Skeleton className="flex-1 h-8 rounded" />
-                <Skeleton className="flex-1 h-8 rounded" />
+              <div className='mb-4 flex gap-2'>
+                <Skeleton className='h-8 flex-1 rounded' />
+                <Skeleton className='h-8 flex-1 rounded' />
+                <Skeleton className='h-8 flex-1 rounded' />
               </div>
 
               {/* Action Buttons Skeleton */}
-              <div className="flex gap-2">
-                <Skeleton className="flex-1 h-9 rounded" />
-                <Skeleton className="h-9 w-20 rounded" />
-                <Skeleton className="h-9 w-20 rounded" />
+              <div className='flex gap-2'>
+                <Skeleton className='h-9 flex-1 rounded' />
+                <Skeleton className='h-9 w-20 rounded' />
+                <Skeleton className='h-9 w-20 rounded' />
               </div>
             </CardContent>
           </Card>

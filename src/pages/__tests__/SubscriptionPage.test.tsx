@@ -17,17 +17,15 @@ jest.mock('../../services', () => ({
   },
 }));
 
-const mockSubscriptionService = subscriptionService as jest.Mocked<typeof subscriptionService>;
+const mockSubscriptionService = subscriptionService as jest.Mocked<
+  typeof subscriptionService
+>;
 
 // Mock window.confirm
 global.confirm = jest.fn();
 
 const renderWithRecoil = (component: React.ReactElement) => {
-  return render(
-    <RecoilRoot>
-      {component}
-    </RecoilRoot>
-  );
+  return render(<RecoilRoot>{component}</RecoilRoot>);
 };
 
 describe('SubscriptionPage', () => {
@@ -84,9 +82,7 @@ describe('SubscriptionPage', () => {
     topTemplateCategories: [
       { category: 'business', count: 10, creditsUsed: 20 },
     ],
-    dailyUsage: [
-      { date: '2024-01-01', creditsUsed: 5, generationsCount: 2 },
-    ],
+    dailyUsage: [{ date: '2024-01-01', creditsUsed: 5, generationsCount: 2 }],
   };
 
   beforeEach(() => {
@@ -95,7 +91,9 @@ describe('SubscriptionPage', () => {
   });
 
   it('should render subscription page with active subscription', async () => {
-    mockSubscriptionService.getCurrentSubscription.mockResolvedValue(mockSubscription);
+    mockSubscriptionService.getCurrentSubscription.mockResolvedValue(
+      mockSubscription
+    );
     mockSubscriptionService.getCreditBalance.mockResolvedValue(70);
     mockSubscriptionService.getUsageAnalytics.mockResolvedValue(mockAnalytics);
     mockSubscriptionService.getAvailablePlans.mockResolvedValue(mockPlans);
@@ -124,7 +122,11 @@ describe('SubscriptionPage', () => {
       expect(screen.getByText('Free Plan')).toBeInTheDocument();
     });
 
-    expect(screen.getByText("You're currently on the free plan with limited features")).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        "You're currently on the free plan with limited features"
+      )
+    ).toBeInTheDocument();
     expect(screen.getByText('Upgrade to Pro')).toBeInTheDocument();
   });
 
@@ -146,14 +148,18 @@ describe('SubscriptionPage', () => {
     renderWithRecoil(<SubscriptionPage />);
 
     await waitFor(() => {
-      expect(screen.getByText('Failed to load subscription data')).toBeInTheDocument();
+      expect(
+        screen.getByText('Failed to load subscription data')
+      ).toBeInTheDocument();
     });
 
     expect(screen.getByText('Try Again')).toBeInTheDocument();
   });
 
   it('should display credit balance', async () => {
-    mockSubscriptionService.getCurrentSubscription.mockResolvedValue(mockSubscription);
+    mockSubscriptionService.getCurrentSubscription.mockResolvedValue(
+      mockSubscription
+    );
     mockSubscriptionService.getCreditBalance.mockResolvedValue(75);
     mockSubscriptionService.getUsageAnalytics.mockResolvedValue(mockAnalytics);
     mockSubscriptionService.getAvailablePlans.mockResolvedValue(mockPlans);
@@ -168,7 +174,9 @@ describe('SubscriptionPage', () => {
   });
 
   it('should show subscription features', async () => {
-    mockSubscriptionService.getCurrentSubscription.mockResolvedValue(mockSubscription);
+    mockSubscriptionService.getCurrentSubscription.mockResolvedValue(
+      mockSubscription
+    );
     mockSubscriptionService.getCreditBalance.mockResolvedValue(70);
     mockSubscriptionService.getUsageAnalytics.mockResolvedValue(mockAnalytics);
     mockSubscriptionService.getAvailablePlans.mockResolvedValue(mockPlans);
@@ -183,7 +191,9 @@ describe('SubscriptionPage', () => {
   });
 
   it('should handle subscription cancellation', async () => {
-    mockSubscriptionService.getCurrentSubscription.mockResolvedValue(mockSubscription);
+    mockSubscriptionService.getCurrentSubscription.mockResolvedValue(
+      mockSubscription
+    );
     mockSubscriptionService.getCreditBalance.mockResolvedValue(70);
     mockSubscriptionService.getUsageAnalytics.mockResolvedValue(mockAnalytics);
     mockSubscriptionService.getAvailablePlans.mockResolvedValue(mockPlans);
@@ -209,8 +219,10 @@ describe('SubscriptionPage', () => {
 
   it('should not cancel subscription if user declines confirmation', async () => {
     (global.confirm as jest.Mock).mockReturnValue(false);
-    
-    mockSubscriptionService.getCurrentSubscription.mockResolvedValue(mockSubscription);
+
+    mockSubscriptionService.getCurrentSubscription.mockResolvedValue(
+      mockSubscription
+    );
     mockSubscriptionService.getCreditBalance.mockResolvedValue(70);
     mockSubscriptionService.getUsageAnalytics.mockResolvedValue(mockAnalytics);
     mockSubscriptionService.getAvailablePlans.mockResolvedValue(mockPlans);
@@ -234,11 +246,15 @@ describe('SubscriptionPage', () => {
       cancelAtPeriodEnd: true,
     };
 
-    mockSubscriptionService.getCurrentSubscription.mockResolvedValue(cancelledSubscription);
+    mockSubscriptionService.getCurrentSubscription.mockResolvedValue(
+      cancelledSubscription
+    );
     mockSubscriptionService.getCreditBalance.mockResolvedValue(70);
     mockSubscriptionService.getUsageAnalytics.mockResolvedValue(mockAnalytics);
     mockSubscriptionService.getAvailablePlans.mockResolvedValue(mockPlans);
-    mockSubscriptionService.reactivateSubscription.mockResolvedValue(mockSubscription);
+    mockSubscriptionService.reactivateSubscription.mockResolvedValue(
+      mockSubscription
+    );
 
     renderWithRecoil(<SubscriptionPage />);
 
@@ -256,7 +272,9 @@ describe('SubscriptionPage', () => {
   });
 
   it('should switch between tabs', async () => {
-    mockSubscriptionService.getCurrentSubscription.mockResolvedValue(mockSubscription);
+    mockSubscriptionService.getCurrentSubscription.mockResolvedValue(
+      mockSubscription
+    );
     mockSubscriptionService.getCreditBalance.mockResolvedValue(70);
     mockSubscriptionService.getUsageAnalytics.mockResolvedValue(mockAnalytics);
     mockSubscriptionService.getAvailablePlans.mockResolvedValue(mockPlans);
@@ -299,7 +317,9 @@ describe('SubscriptionPage', () => {
   });
 
   it('should open billing modal', async () => {
-    mockSubscriptionService.getCurrentSubscription.mockResolvedValue(mockSubscription);
+    mockSubscriptionService.getCurrentSubscription.mockResolvedValue(
+      mockSubscription
+    );
     mockSubscriptionService.getCreditBalance.mockResolvedValue(70);
     mockSubscriptionService.getUsageAnalytics.mockResolvedValue(mockAnalytics);
     mockSubscriptionService.getAvailablePlans.mockResolvedValue(mockPlans);
@@ -319,7 +339,9 @@ describe('SubscriptionPage', () => {
   });
 
   it('should open payment methods modal', async () => {
-    mockSubscriptionService.getCurrentSubscription.mockResolvedValue(mockSubscription);
+    mockSubscriptionService.getCurrentSubscription.mockResolvedValue(
+      mockSubscription
+    );
     mockSubscriptionService.getCreditBalance.mockResolvedValue(70);
     mockSubscriptionService.getUsageAnalytics.mockResolvedValue(mockAnalytics);
     mockSubscriptionService.getAvailablePlans.mockResolvedValue(mockPlans);
@@ -339,7 +361,9 @@ describe('SubscriptionPage', () => {
   });
 
   it('should display subscription period information', async () => {
-    mockSubscriptionService.getCurrentSubscription.mockResolvedValue(mockSubscription);
+    mockSubscriptionService.getCurrentSubscription.mockResolvedValue(
+      mockSubscription
+    );
     mockSubscriptionService.getCreditBalance.mockResolvedValue(70);
     mockSubscriptionService.getUsageAnalytics.mockResolvedValue(mockAnalytics);
     mockSubscriptionService.getAvailablePlans.mockResolvedValue(mockPlans);
@@ -354,7 +378,9 @@ describe('SubscriptionPage', () => {
   });
 
   it('should show usage analytics in overview', async () => {
-    mockSubscriptionService.getCurrentSubscription.mockResolvedValue(mockSubscription);
+    mockSubscriptionService.getCurrentSubscription.mockResolvedValue(
+      mockSubscription
+    );
     mockSubscriptionService.getCreditBalance.mockResolvedValue(70);
     mockSubscriptionService.getUsageAnalytics.mockResolvedValue(mockAnalytics);
     mockSubscriptionService.getAvailablePlans.mockResolvedValue(mockPlans);
@@ -368,7 +394,9 @@ describe('SubscriptionPage', () => {
   });
 
   it('should handle cancellation error', async () => {
-    mockSubscriptionService.getCurrentSubscription.mockResolvedValue(mockSubscription);
+    mockSubscriptionService.getCurrentSubscription.mockResolvedValue(
+      mockSubscription
+    );
     mockSubscriptionService.getCreditBalance.mockResolvedValue(70);
     mockSubscriptionService.getUsageAnalytics.mockResolvedValue(mockAnalytics);
     mockSubscriptionService.getAvailablePlans.mockResolvedValue(mockPlans);
@@ -386,7 +414,9 @@ describe('SubscriptionPage', () => {
     fireEvent.click(cancelButton);
 
     await waitFor(() => {
-      expect(screen.getByText('Failed to cancel subscription')).toBeInTheDocument();
+      expect(
+        screen.getByText('Failed to cancel subscription')
+      ).toBeInTheDocument();
     });
   });
 
@@ -396,7 +426,9 @@ describe('SubscriptionPage', () => {
       cancelAtPeriodEnd: true,
     };
 
-    mockSubscriptionService.getCurrentSubscription.mockResolvedValue(cancelledSubscription);
+    mockSubscriptionService.getCurrentSubscription.mockResolvedValue(
+      cancelledSubscription
+    );
     mockSubscriptionService.getCreditBalance.mockResolvedValue(70);
     mockSubscriptionService.getUsageAnalytics.mockResolvedValue(mockAnalytics);
     mockSubscriptionService.getAvailablePlans.mockResolvedValue(mockPlans);
@@ -414,7 +446,9 @@ describe('SubscriptionPage', () => {
     fireEvent.click(reactivateButton);
 
     await waitFor(() => {
-      expect(screen.getByText('Failed to reactivate subscription')).toBeInTheDocument();
+      expect(
+        screen.getByText('Failed to reactivate subscription')
+      ).toBeInTheDocument();
     });
   });
 

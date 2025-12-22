@@ -59,18 +59,14 @@ describe('Profile Management Integration', () => {
   });
 
   const renderWithRecoil = (component: React.ReactElement) => {
-    return render(
-      <RecoilRoot>
-        {component}
-      </RecoilRoot>
-    );
+    return render(<RecoilRoot>{component}</RecoilRoot>);
   };
 
   describe('Profile Creation Flow', () => {
     it('creates a new profile successfully', async () => {
       const user = userEvent.setup();
       const mockOnSubmit = vi.fn();
-      
+
       mockProfileService.createProfile.mockResolvedValue({
         ...mockProfiles[0],
         id: '2',
@@ -79,23 +75,23 @@ describe('Profile Management Integration', () => {
         description: 'New description',
       });
 
-      renderWithRecoil(
-        <ProfileForm
-          onSubmit={mockOnSubmit}
-        />
-      );
+      renderWithRecoil(<ProfileForm onSubmit={mockOnSubmit} />);
 
       // Fill out the form
       await user.type(screen.getByLabelText(/business name/i), 'New Business');
       await user.type(screen.getByLabelText(/tagline/i), 'New tagline');
       await user.type(screen.getByLabelText(/description/i), 'New description');
-      
+
       // Add a product
-      const productInput = screen.getByPlaceholderText(/enter product or service/i);
+      const productInput = screen.getByPlaceholderText(
+        /enter product or service/i
+      );
       await user.type(productInput, 'Web Development');
 
       // Submit the form
-      const submitButton = screen.getByRole('button', { name: /create profile/i });
+      const submitButton = screen.getByRole('button', {
+        name: /create profile/i,
+      });
       await user.click(submitButton);
 
       await waitFor(() => {
@@ -114,20 +110,22 @@ describe('Profile Management Integration', () => {
       const user = userEvent.setup();
       const mockOnSubmit = vi.fn();
 
-      renderWithRecoil(
-        <ProfileForm
-          onSubmit={mockOnSubmit}
-        />
-      );
+      renderWithRecoil(<ProfileForm onSubmit={mockOnSubmit} />);
 
       // Try to submit without filling required fields
-      const submitButton = screen.getByRole('button', { name: /create profile/i });
+      const submitButton = screen.getByRole('button', {
+        name: /create profile/i,
+      });
       await user.click(submitButton);
 
       await waitFor(() => {
-        expect(screen.getByText(/business name is required/i)).toBeInTheDocument();
+        expect(
+          screen.getByText(/business name is required/i)
+        ).toBeInTheDocument();
         expect(screen.getByText(/tagline is required/i)).toBeInTheDocument();
-        expect(screen.getByText(/description is required/i)).toBeInTheDocument();
+        expect(
+          screen.getByText(/description is required/i)
+        ).toBeInTheDocument();
       });
 
       expect(mockOnSubmit).not.toHaveBeenCalled();
@@ -166,7 +164,9 @@ describe('Profile Management Integration', () => {
       expect(screen.getByText('Innovation at its finest')).toBeInTheDocument();
 
       // Test create profile action
-      const createButton = screen.getByRole('button', { name: /create profile/i });
+      const createButton = screen.getByRole('button', {
+        name: /create profile/i,
+      });
       await user.click(createButton);
       expect(mockOnCreateProfile).toHaveBeenCalled();
 
@@ -244,7 +244,9 @@ describe('Profile Management Integration', () => {
         expect(screen.getByText('Delete Profile')).toBeInTheDocument();
       });
 
-      const confirmButton = screen.getByRole('button', { name: /delete profile/i });
+      const confirmButton = screen.getByRole('button', {
+        name: /delete profile/i,
+      });
       await user.click(confirmButton);
 
       expect(mockOnDeleteProfile).toHaveBeenCalledWith('1');
@@ -263,15 +265,14 @@ describe('Profile Management Integration', () => {
       });
 
       renderWithRecoil(
-        <ProfileForm
-          initialData={mockProfiles[0]}
-          onSubmit={mockOnSubmit}
-        />
+        <ProfileForm initialData={mockProfiles[0]} onSubmit={mockOnSubmit} />
       );
 
       // Verify initial data is loaded
       expect(screen.getByDisplayValue('Acme Corp')).toBeInTheDocument();
-      expect(screen.getByDisplayValue('Innovation at its finest')).toBeInTheDocument();
+      expect(
+        screen.getByDisplayValue('Innovation at its finest')
+      ).toBeInTheDocument();
 
       // Update the name
       const nameInput = screen.getByLabelText(/business name/i);
@@ -284,7 +285,9 @@ describe('Profile Management Integration', () => {
       await user.type(taglineInput, 'Updated tagline');
 
       // Submit the form
-      const submitButton = screen.getByRole('button', { name: /update profile/i });
+      const submitButton = screen.getByRole('button', {
+        name: /update profile/i,
+      });
       await user.click(submitButton);
 
       await waitFor(() => {
@@ -304,10 +307,7 @@ describe('Profile Management Integration', () => {
       const mockOnSubmit = vi.fn();
 
       renderWithRecoil(
-        <ProfileForm
-          initialData={mockProfiles[0]}
-          onSubmit={mockOnSubmit}
-        />
+        <ProfileForm initialData={mockProfiles[0]} onSubmit={mockOnSubmit} />
       );
 
       // Find and interact with color inputs
@@ -316,7 +316,9 @@ describe('Profile Management Integration', () => {
       await user.type(primaryColorInput, '#FF0000');
 
       // Submit the form
-      const submitButton = screen.getByRole('button', { name: /update profile/i });
+      const submitButton = screen.getByRole('button', {
+        name: /update profile/i,
+      });
       await user.click(submitButton);
 
       await waitFor(() => {
@@ -337,24 +339,27 @@ describe('Profile Management Integration', () => {
       const mockOnSubmit = vi.fn();
 
       renderWithRecoil(
-        <ProfileForm
-          initialData={mockProfiles[0]}
-          onSubmit={mockOnSubmit}
-        />
+        <ProfileForm initialData={mockProfiles[0]} onSubmit={mockOnSubmit} />
       );
 
       // Add a new product
-      const addButton = screen.getByRole('button', { name: /add product\/service/i });
+      const addButton = screen.getByRole('button', {
+        name: /add product\/service/i,
+      });
       await user.click(addButton);
 
-      const productInputs = screen.getAllByPlaceholderText(/enter product or service/i);
+      const productInputs = screen.getAllByPlaceholderText(
+        /enter product or service/i
+      );
       expect(productInputs).toHaveLength(3); // 2 existing + 1 new
 
       // Fill in the new product
       await user.type(productInputs[2], 'New Service');
 
       // Submit the form
-      const submitButton = screen.getByRole('button', { name: /update profile/i });
+      const submitButton = screen.getByRole('button', {
+        name: /update profile/i,
+      });
       await user.click(submitButton);
 
       await waitFor(() => {

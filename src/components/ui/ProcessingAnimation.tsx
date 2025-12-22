@@ -3,14 +3,19 @@ import { Mascot } from './Mascot';
 
 export const ProcessingAnimation: React.FC = () => {
   return (
-    <div className="relative h-full w-full overflow-hidden">
+    <div className='relative h-full w-full overflow-hidden'>
       {/* Radial Gradient Background */}
-      <div className="absolute inset-0 animate-pulse-radial bg-radial-processing" />
-      
+      <div className='animate-pulse-radial bg-radial-processing absolute inset-0' />
+
       {/* Floating Particles (Multiple sizes) */}
-      <div className="absolute inset-0">
-        {[1, 2, 3, 4, 5, 6].map((i) => {
-          const sizeClass = i % 3 === 0 ? 'particle-large' : i % 2 === 0 ? 'particle-medium' : 'particle-small';
+      <div className='absolute inset-0'>
+        {[1, 2, 3, 4, 5, 6].map(i => {
+          const sizeClass =
+            i % 3 === 0
+              ? 'particle-large'
+              : i % 2 === 0
+                ? 'particle-medium'
+                : 'particle-small';
           return (
             <div
               key={i}
@@ -23,27 +28,30 @@ export const ProcessingAnimation: React.FC = () => {
           );
         })}
       </div>
-      
+
       {/* Center Content */}
-      <div className="absolute inset-0 flex flex-col items-center justify-center">
+      <div className='absolute inset-0 flex flex-col items-center justify-center'>
         {/* Mascot with Glow */}
-        <div className="relative animate-pulse-mascot">
+        <div className='animate-pulse-mascot relative'>
           {/* Glowing ring */}
-          <div className="absolute inset-0 -m-5 rounded-full animate-glow-pulse"
-               style={{
-                 background: 'radial-gradient(circle, rgba(20, 184, 166, 0.4) 0%, rgba(6, 182, 212, 0.2) 50%, transparent 100%)'
-               }} />
-          
+          <div
+            className='animate-glow-pulse absolute inset-0 -m-5 rounded-full'
+            style={{
+              background:
+                'radial-gradient(circle, rgba(20, 184, 166, 0.4) 0%, rgba(6, 182, 212, 0.2) 50%, transparent 100%)',
+            }}
+          />
+
           {/* Mascot */}
-          <div className="relative z-10">
-            <Mascot size="xl" animate={true} />
+          <div className='relative z-10'>
+            <Mascot size='xl' animate={true} />
           </div>
-          
+
           {/* Sparkles */}
-          {[1, 2, 3, 4].map((i) => (
+          {[1, 2, 3, 4].map(i => (
             <div
               key={i}
-              className="absolute h-1 w-1 rounded-full bg-white animate-sparkle-twinkle"
+              className='animate-sparkle-twinkle absolute h-1 w-1 rounded-full bg-white'
               style={{
                 top: i === 1 ? '0' : i === 3 ? 'auto' : '25%',
                 bottom: i === 3 ? '0' : 'auto',
@@ -54,16 +62,16 @@ export const ProcessingAnimation: React.FC = () => {
             />
           ))}
         </div>
-        
+
         {/* Text */}
-        <p className="text-white text-lg font-semibold mt-6 text-center px-4">
+        <p className='mt-6 px-4 text-center text-lg font-semibold text-white'>
           Hold tight, magic in progress!
         </p>
-        <p className="text-white/80 text-sm mt-2 text-center px-4">
+        <p className='mt-2 px-4 text-center text-sm text-white/80'>
           Creating something amazing...
         </p>
       </div>
-      
+
       <style>{`
         .bg-radial-processing {
           background: radial-gradient(

@@ -49,9 +49,9 @@ export const FILTER_CATEGORIES: FilterCategory[] = [
       { id: 'karva-chauth', name: 'Karva Chauth', color: '#DA70D6' },
       { id: 'raksha-bandhan', name: 'Raksha Bandhan', color: '#FFB6C1' },
       { id: 'navratri', name: 'Navratri', color: '#FF1493' },
-      { id: 'durga-puja', name: 'Durga Puja', color: '#FF69B4' }
+      { id: 'durga-puja', name: 'Durga Puja', color: '#FF69B4' },
     ],
-    icon: '🎉'
+    icon: '🎉',
   },
   {
     id: 'business',
@@ -66,9 +66,9 @@ export const FILTER_CATEGORIES: FilterCategory[] = [
       { id: 'fashion', name: 'Fashion', color: '#FFB6C1' },
       { id: 'beauty', name: 'Beauty', color: '#F8BBD9' },
       { id: 'fitness', name: 'Fitness', color: '#A8E6CF' },
-      { id: 'travel', name: 'Travel', color: '#87CEEB' }
+      { id: 'travel', name: 'Travel', color: '#87CEEB' },
     ],
-    icon: '🏢'
+    icon: '🏢',
   },
   {
     id: 'colors',
@@ -84,8 +84,8 @@ export const FILTER_CATEGORIES: FilterCategory[] = [
       { id: 'black', name: 'Black', color: '#000000' },
       { id: 'white', name: 'White', color: '#FFFFFF' },
       { id: 'gold', name: 'Gold', color: '#FFD700' },
-      { id: 'silver', name: 'Silver', color: '#C0C0C0' }
+      { id: 'silver', name: 'Silver', color: '#C0C0C0' },
     ],
-    icon: '🎨'
-  }
+    icon: '🎨',
+  },
 ];

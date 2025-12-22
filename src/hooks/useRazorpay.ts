@@ -19,9 +19,11 @@ export function useRazorpay(): UseRazorpayReturn {
   useEffect(() => {
     // Check if Razorpay key is configured
     const razorpayKeyId = import.meta.env.VITE_RAZORPAY_KEY_ID;
-    
+
     if (!razorpayKeyId || razorpayKeyId === 'rzp_test_xxxxxxxxxx') {
-      console.warn('Razorpay Key ID not configured. Razorpay SDK will not be loaded.');
+      console.warn(
+        'Razorpay Key ID not configured. Razorpay SDK will not be loaded.'
+      );
       setLoaded(false);
       setRazorpay(null);
       return;
@@ -63,7 +65,9 @@ export function useRazorpay(): UseRazorpayReturn {
         setLoaded(true);
         setRazorpay(() => window.Razorpay);
       } else {
-        console.error('Razorpay SDK loaded but Razorpay object not found on window');
+        console.error(
+          'Razorpay SDK loaded but Razorpay object not found on window'
+        );
         setLoaded(false);
       }
     };
@@ -85,7 +89,7 @@ export function useRazorpay(): UseRazorpayReturn {
     return () => {
       script.removeEventListener('load', handleLoad);
       script.removeEventListener('error', handleError);
-      
+
       // Remove script from DOM if it exists
       const scriptElement = document.getElementById(RAZORPAY_SCRIPT_ID);
       if (scriptElement && scriptElement.parentNode) {

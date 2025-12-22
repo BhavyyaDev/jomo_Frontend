@@ -2,7 +2,7 @@
 
 /**
  * Bundle Analysis Script
- * 
+ *
  * Analyzes the production build to check bundle sizes and provide optimization recommendations.
  * Run after building: npm run build && node scripts/analyze-bundle.js
  */
@@ -39,45 +39,49 @@ function analyzeBundle() {
   }
 
   const files = fs.readdirSync(DIST_DIR);
-  
+
   const jsFiles = files.filter(f => f.endsWith('.js'));
   const cssFiles = files.filter(f => f.endsWith('.css'));
-  
+
   let totalJsSize = 0;
   let totalCssSize = 0;
-  let warnings = [];
+  const warnings = [];
 
   console.log('\n📄 JavaScript Files:');
   console.log('-'.repeat(60));
-  
+
   jsFiles.forEach(file => {
     const filePath = path.join(DIST_DIR, file);
     const stats = fs.statSync(filePath);
     const size = stats.size;
     totalJsSize += size;
-    
+
     const status = size > SIZE_LIMITS.js ? '⚠️ ' : '✅';
     console.log(`${status} ${file.padEnd(40)} ${formatBytes(size)}`);
-    
+
     if (size > SIZE_LIMITS.js) {
-      warnings.push(`${file} exceeds recommended size (${formatBytes(size)} > ${formatBytes(SIZE_LIMITS.js)})`);
+      warnings.push(
+        `${file} exceeds recommended size (${formatBytes(size)} > ${formatBytes(SIZE_LIMITS.js)})`
+      );
     }
   });
 
   console.log('\n🎨 CSS Files:');
   console.log('-'.repeat(60));
-  
+
   cssFiles.forEach(file => {
     const filePath = path.join(DIST_DIR, file);
     const stats = fs.statSync(filePath);
     const size = stats.size;
     totalCssSize += size;
-    
+
     const status = size > SIZE_LIMITS.css ? '⚠️ ' : '✅';
     console.log(`${status} ${file.padEnd(40)} ${formatBytes(size)}`);
-    
+
     if (size > SIZE_LIMITS.css) {
-      warnings.push(`${file} exceeds recommended size (${formatBytes(size)} > ${formatBytes(SIZE_LIMITS.css)})`);
+      warnings.push(
+        `${file} exceeds recommended size (${formatBytes(size)} > ${formatBytes(SIZE_LIMITS.css)})`
+      );
     }
   });
 
@@ -85,12 +89,18 @@ function analyzeBundle() {
 
   console.log('\n📊 Summary:');
   console.log('-'.repeat(60));
-  console.log(`JavaScript:  ${formatBytes(totalJsSize)} (${jsFiles.length} files)`);
-  console.log(`CSS:         ${formatBytes(totalCssSize)} (${cssFiles.length} files)`);
+  console.log(
+    `JavaScript:  ${formatBytes(totalJsSize)} (${jsFiles.length} files)`
+  );
+  console.log(
+    `CSS:         ${formatBytes(totalCssSize)} (${cssFiles.length} files)`
+  );
   console.log(`Total:       ${formatBytes(totalSize)}`);
-  
+
   const totalStatus = totalSize > SIZE_LIMITS.total ? '⚠️ ' : '✅';
-  console.log(`\n${totalStatus} Initial Load: ${formatBytes(totalSize)} / ${formatBytes(SIZE_LIMITS.total)}`);
+  console.log(
+    `\n${totalStatus} Initial Load: ${formatBytes(totalSize)} / ${formatBytes(SIZE_LIMITS.total)}`
+  );
 
   if (warnings.length > 0) {
     console.log('\n⚠️  Warnings:');
@@ -100,7 +110,7 @@ function analyzeBundle() {
 
   console.log('\n💡 Recommendations:');
   console.log('-'.repeat(60));
-  
+
   if (totalSize > SIZE_LIMITS.total) {
     console.log('  • Consider further code splitting');
     console.log('  • Review and remove unused dependencies');
@@ -109,8 +119,16 @@ function analyzeBundle() {
     console.log('  ✅ Bundle size is within recommended limits!');
   }
 
-  if (jsFiles.some(f => f.includes('vendor') && fs.statSync(path.join(DIST_DIR, f)).size > 300 * 1024)) {
-    console.log('  • Large vendor bundle detected - consider splitting further');
+  if (
+    jsFiles.some(
+      f =>
+        f.includes('vendor') &&
+        fs.statSync(path.join(DIST_DIR, f)).size > 300 * 1024
+    )
+  ) {
+    console.log(
+      '  • Large vendor bundle detected - consider splitting further'
+    );
   }
 
   console.log('\n' + '='.repeat(60) + '\n');

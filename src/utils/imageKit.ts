@@ -40,7 +40,7 @@ const authenticator = async (callApi: Function) => {
     console.log('ImageKit Authentication response:', response);
     if (!response.success) {
       return null;
-      
+
       // If the server response is not successful, extract the error text for debugging.
       // const errorText = await response.text();
       // throw new Error(
@@ -49,7 +49,8 @@ const authenticator = async (callApi: Function) => {
     }
 
     // Parse and destructure the response JSON for upload credentials.
-    const { signature, expire, token, publicKey } = response.authenticationParams;
+    const { signature, expire, token, publicKey } =
+      response.authenticationParams;
     return { signature, expire, token, publicKey };
   } catch (error) {
     console.error('ImageKit Authentication error:', error);

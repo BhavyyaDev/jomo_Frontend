@@ -26,9 +26,9 @@ describe('TemplateSearch', () => {
   it('renders search input correctly', () => {
     render(
       <TemplateSearch
-        value=""
+        value=''
         onChange={mockOnChange}
-        placeholder="Search templates..."
+        placeholder='Search templates...'
       />
     );
 
@@ -37,12 +37,7 @@ describe('TemplateSearch', () => {
   });
 
   it('calls onChange when input value changes', async () => {
-    render(
-      <TemplateSearch
-        value=""
-        onChange={mockOnChange}
-      />
-    );
+    render(<TemplateSearch value='' onChange={mockOnChange} />);
 
     const input = screen.getByRole('textbox');
     fireEvent.change(input, { target: { value: 'test' } });
@@ -55,28 +50,20 @@ describe('TemplateSearch', () => {
       { id: '1', text: 'Business Template', type: 'template' as const },
       { id: '2', text: 'Business', type: 'category' as const },
     ];
-    
+
     mockTemplateService.getSearchSuggestions.mockResolvedValue(mockSuggestions);
 
-    render(
-      <TemplateSearch
-        value="bu"
-        onChange={mockOnChange}
-      />
-    );
+    render(<TemplateSearch value='bu' onChange={mockOnChange} />);
 
     await waitFor(() => {
-      expect(mockTemplateService.getSearchSuggestions).toHaveBeenCalledWith('bu');
+      expect(mockTemplateService.getSearchSuggestions).toHaveBeenCalledWith(
+        'bu'
+      );
     });
   });
 
   it('does not fetch suggestions when input length is < 2', () => {
-    render(
-      <TemplateSearch
-        value="b"
-        onChange={mockOnChange}
-      />
-    );
+    render(<TemplateSearch value='b' onChange={mockOnChange} />);
 
     expect(mockTemplateService.getSearchSuggestions).not.toHaveBeenCalled();
   });
@@ -86,15 +73,10 @@ describe('TemplateSearch', () => {
       { id: '1', text: 'Business Template', type: 'template' as const },
       { id: '2', text: 'Business', type: 'category' as const },
     ];
-    
+
     mockTemplateService.getSearchSuggestions.mockResolvedValue(mockSuggestions);
 
-    render(
-      <TemplateSearch
-        value="business"
-        onChange={mockOnChange}
-      />
-    );
+    render(<TemplateSearch value='business' onChange={mockOnChange} />);
 
     await waitFor(() => {
       expect(screen.getByText('Business Template')).toBeInTheDocument();
@@ -106,12 +88,12 @@ describe('TemplateSearch', () => {
     const mockSuggestions = [
       { id: '1', text: 'Business Template', type: 'template' as const },
     ];
-    
+
     mockTemplateService.getSearchSuggestions.mockResolvedValue(mockSuggestions);
 
     render(
       <TemplateSearch
-        value="business"
+        value='business'
         onChange={mockOnChange}
         onSuggestionSelect={mockOnSuggestionSelect}
       />

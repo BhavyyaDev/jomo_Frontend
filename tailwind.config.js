@@ -21,6 +21,7 @@ const config: Config = {
     },
     extend: {
       colors: {
+        dark: "hsl(var(--dark))",
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",
         ring: "hsl(var(--ring))",
@@ -67,6 +68,12 @@ const config: Config = {
           800: "#115e59",
           900: "#134e4a",
         },
+        // Modal UI colors
+        primaryDark: '#0a0a0a',
+        primaryLight: '#1a1a1a',
+        accent: '#00dfd8',
+        accentHover: '#33fff9',
+        textDim: '#a0a0a0',
       },
       fontFamily: {
         sans: ['Inter', 'system-ui', 'sans-serif'],
@@ -106,6 +113,50 @@ const config: Config = {
           '0%': { transform: 'scale(0.95)', opacity: '0' },
           '100%': { transform: 'scale(1)', opacity: '1' },
         },
+        shimmer: {
+          '0%': { transform: 'translateX(-100%)' },
+          '100%': { transform: 'translateX(100%)' },
+        },
+        first: {
+          "0%, 100%": {
+            transform: "translate(0, 0)",
+          },
+          "50%": {
+            transform: "translate(100px, -100px)",
+          },
+        },
+        second: {
+          "0%, 100%": {
+            transform: "translate(0, 0)",
+          },
+          "50%": {
+            transform: "translate(-100px, 100px)",
+          },
+        },
+        third: {
+          "0%, 100%": {
+            transform: "translate(0, 0)",
+          },
+          "50%": {
+            transform: "translate(100px, 100px)",
+          },
+        },
+        fourth: {
+          "0%, 100%": {
+            transform: "translate(0, 0)",
+          },
+          "50%": {
+            transform: "translate(-100px, -100px)",
+          },
+        },
+        fifth: {
+          "0%, 100%": {
+            transform: "translate(0, 0)",
+          },
+          "50%": {
+            transform: "translate(-200px, 200px)",
+          },
+        },
       },
       animation: {
         "accordion-down": "accordion-down 0.2s ease-out",
@@ -114,6 +165,12 @@ const config: Config = {
         'slide-up': 'slideUp 0.3s ease-out',
         'slide-down': 'slideDown 0.3s ease-out',
         'scale-in': 'scaleIn 0.2s ease-out',
+        'shimmer': 'shimmer 2s infinite',
+        first: "first 20s ease-in-out infinite",
+        second: "second 20s ease-in-out infinite",
+        third: "third 20s ease-in-out infinite",
+        fourth: "fourth 20s ease-in-out infinite",
+        fifth: "fifth 20s ease-in-out infinite",
       },
     },
     screens: {

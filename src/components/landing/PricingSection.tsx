@@ -1,9 +1,9 @@
 /**
  * PricingSection - Pricing plans display
- * 
+ *
  * Displays pricing tiers with features and CTA buttons.
  * Includes optional billing toggle and visual emphasis for popular plans.
- * 
+ *
  * @component
  * @example
  * ```tsx
@@ -26,18 +26,22 @@
  *   billingToggle={false}
  * />
  * ```
- * 
+ *
  * Dependencies:
  * - lucide-react (icons)
  * - Tailwind CSS (styling)
- * 
+ *
  * Reusability: Can be extracted and used in any React project
  */
 
 import React, { useState } from 'react';
 import { Check, Sparkles } from 'lucide-react';
 import type { PricingSectionProps, PricingPlan } from './types';
-import { PRICING_PLANS, PRICING_SECTION_HEADING, PRICING_SECTION_SUBHEADING } from './constants';
+import {
+  PRICING_PLANS,
+  PRICING_SECTION_HEADING,
+  PRICING_SECTION_SUBHEADING,
+} from './constants';
 import { useStaggeredAnimation } from './hooks/useScrollAnimation';
 
 const PricingSection: React.FC<PricingSectionProps> = ({
@@ -46,19 +50,23 @@ const PricingSection: React.FC<PricingSectionProps> = ({
   plans: propPlans,
   billingToggle = false,
 }) => {
-  const [billingInterval, setBillingInterval] = useState<'monthly' | 'yearly'>('monthly');
+  const [billingInterval, setBillingInterval] = useState<'monthly' | 'yearly'>(
+    'monthly'
+  );
 
   // Use provided plans or default plans with CTA handlers
-  const plans: PricingPlan[] = propPlans || PRICING_PLANS.map(plan => ({
-    ...plan,
-    cta: {
-      text: plan.id === 'free' ? 'Get Started Free' : 'Get Started',
-      onClick: () => {
-        // Default handler - navigate to signup
-        window.location.href = '/signup';
+  const plans: PricingPlan[] =
+    propPlans ||
+    PRICING_PLANS.map(plan => ({
+      ...plan,
+      cta: {
+        text: plan.id === 'free' ? 'Get Started Free' : 'Get Started',
+        onClick: () => {
+          // Default handler - navigate to signup
+          window.location.href = '/signup';
+        },
       },
-    },
-  }));
+    }));
 
   // Staggered animation for pricing cards
   const { ref: plansRef, getItemProps } = useStaggeredAnimation({
@@ -75,22 +83,28 @@ const PricingSection: React.FC<PricingSectionProps> = ({
   };
 
   return (
-    <section id="pricing" className="py-12 md:py-20 bg-gray-50 dark:bg-gray-900">
-      <div className="container mx-auto px-4 md:px-6 lg:px-8">
+    <section
+      id='pricing'
+      className='bg-gray-50 py-12 dark:bg-gray-900 md:py-20'
+    >
+      <div className='container mx-auto px-4 md:px-6 lg:px-8'>
         {/* Section Header */}
-        <div className="text-center max-w-3xl mx-auto mb-12 md:mb-16">
-          <h2 id="pricing-heading" className="text-3xl sm:text-4xl md:text-5xl font-bold text-gray-900 dark:text-white mb-4">
+        <div className='mx-auto mb-12 max-w-3xl text-center md:mb-16'>
+          <h2
+            id='pricing-heading'
+            className='mb-4 text-3xl font-bold text-gray-900 dark:text-white sm:text-4xl md:text-5xl'
+          >
             {heading}
           </h2>
           {subheading && (
-            <p className="text-lg md:text-xl text-gray-600 dark:text-gray-400">
+            <p className='text-lg text-gray-600 dark:text-gray-400 md:text-xl'>
               {subheading}
             </p>
           )}
 
           {/* Billing Toggle (if enabled) */}
           {billingToggle && (
-            <div className="flex items-center justify-center gap-4 mt-8">
+            <div className='mt-8 flex items-center justify-center gap-4'>
               <span
                 className={`text-base font-medium transition-colors ${
                   billingInterval === 'monthly'
@@ -101,23 +115,16 @@ const PricingSection: React.FC<PricingSectionProps> = ({
                 Monthly
               </span>
               <button
-                onClick={() => setBillingInterval(billingInterval === 'monthly' ? 'yearly' : 'monthly')}
-                className="
-                  relative w-14 h-7 rounded-full
-                  bg-gray-300 dark:bg-gray-700
-                  transition-colors duration-300
-                  focus:outline-none focus:ring-2 focus:ring-teal-500 focus:ring-offset-2
-                  dark:focus:ring-offset-gray-900
-                "
-                aria-label="Toggle billing interval"
+                onClick={() =>
+                  setBillingInterval(
+                    billingInterval === 'monthly' ? 'yearly' : 'monthly'
+                  )
+                }
+                className='relative h-7 w-14 rounded-full bg-gray-300 transition-colors duration-300 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:ring-offset-2 dark:bg-gray-700 dark:focus:ring-offset-gray-900'
+                aria-label='Toggle billing interval'
               >
                 <span
-                  className={`
-                    absolute top-1 left-1 w-5 h-5 rounded-full
-                    bg-white dark:bg-gray-300
-                    transition-transform duration-300
-                    ${billingInterval === 'yearly' ? 'translate-x-7' : 'translate-x-0'}
-                  `}
+                  className={`absolute left-1 top-1 h-5 w-5 rounded-full bg-white transition-transform duration-300 dark:bg-gray-300 ${billingInterval === 'yearly' ? 'translate-x-7' : 'translate-x-0'} `}
                 />
               </button>
               <span
@@ -128,7 +135,7 @@ const PricingSection: React.FC<PricingSectionProps> = ({
                 }`}
               >
                 Yearly
-                <span className="ml-2 text-sm text-teal-600 dark:text-teal-400 font-semibold">
+                <span className='ml-2 text-sm font-semibold text-teal-600 dark:text-teal-400'>
                   Save 20%
                 </span>
               </span>
@@ -139,7 +146,7 @@ const PricingSection: React.FC<PricingSectionProps> = ({
         {/* Pricing Cards Grid */}
         <div
           ref={plansRef}
-          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8 max-w-7xl mx-auto"
+          className='mx-auto grid max-w-7xl grid-cols-1 gap-6 md:grid-cols-2 md:gap-8 lg:grid-cols-3'
         >
           {plans.map((plan, index) => {
             const itemProps = getItemProps(index);
@@ -149,89 +156,68 @@ const PricingSection: React.FC<PricingSectionProps> = ({
               <article
                 key={plan.id}
                 {...itemProps}
-                className={`
-                  relative p-8 md:p-10
-                  bg-white dark:bg-black
-                  rounded-2xl
-                  transition-all duration-500 ease-out
-                  ${itemProps.className}
-                  ${
-                    isPopular
-                      ? 'border-2 border-teal-500 shadow-2xl shadow-teal-500/20 scale-105 md:scale-110'
-                      : 'border border-gray-200 dark:border-gray-800 shadow-lg hover:shadow-xl'
-                  }
-                `}
+                className={`relative rounded-2xl bg-white p-8 transition-all duration-500 ease-out dark:bg-black md:p-10 ${itemProps.className} ${
+                  isPopular
+                    ? 'scale-105 border-2 border-teal-500 shadow-2xl shadow-teal-500/20 md:scale-110'
+                    : 'border border-gray-200 shadow-lg hover:shadow-xl dark:border-gray-800'
+                } `}
                 style={itemProps.style}
                 aria-label={`${plan.name} plan - ${formatPrice(plan.price)} per ${plan.interval === 'monthly' ? 'month' : 'year'}`}
               >
                 {/* Popular Badge */}
                 {isPopular && (
-                  <div className="absolute -top-4 left-1/2 -translate-x-1/2">
+                  <div className='absolute -top-4 left-1/2 -translate-x-1/2'>
                     <div
-                      className="
-                        flex items-center gap-1.5 px-4 py-1.5
-                        bg-gradient-to-r from-teal-500 to-teal-600
-                        text-white text-sm font-semibold
-                        rounded-full shadow-lg
-                      "
-                      aria-label="Most popular plan"
+                      className='flex items-center gap-1.5 rounded-full bg-gradient-to-r from-teal-500 to-teal-600 px-4 py-1.5 text-sm font-semibold text-white shadow-lg'
+                      aria-label='Most popular plan'
                     >
-                      <Sparkles className="w-4 h-4" aria-hidden="true" />
+                      <Sparkles className='h-4 w-4' aria-hidden='true' />
                       Most Popular
                     </div>
                   </div>
                 )}
 
                 {/* Plan Name */}
-                <h3 className="text-2xl md:text-3xl font-bold text-gray-900 dark:text-white mb-2">
+                <h3 className='mb-2 text-2xl font-bold text-gray-900 dark:text-white md:text-3xl'>
                   {plan.name}
                 </h3>
 
                 {/* Price */}
-                <div className="mb-6">
-                  <div className="flex items-baseline gap-1">
-                    <span className="text-4xl md:text-5xl font-bold text-gray-900 dark:text-white">
+                <div className='mb-6'>
+                  <div className='flex items-baseline gap-1'>
+                    <span className='text-4xl font-bold text-gray-900 dark:text-white md:text-5xl'>
                       {formatPrice(plan.price)}
                     </span>
-                    <span className="text-lg text-gray-600 dark:text-gray-400">
+                    <span className='text-lg text-gray-600 dark:text-gray-400'>
                       /{plan.interval === 'monthly' ? 'mo' : 'yr'}
                     </span>
                   </div>
-                  <p className="text-sm text-gray-600 dark:text-gray-400 mt-2">
-                    {plan.credits} credits per {plan.interval === 'monthly' ? 'month' : 'year'}
+                  <p className='mt-2 text-sm text-gray-600 dark:text-gray-400'>
+                    {plan.credits} credits per{' '}
+                    {plan.interval === 'monthly' ? 'month' : 'year'}
                   </p>
                 </div>
 
                 {/* CTA Button */}
                 <button
                   onClick={plan.cta.onClick}
-                  className={`
-                    w-full py-3 px-6 rounded-lg
-                    font-semibold text-base
-                    transition-all duration-300
-                    focus:outline-none focus:ring-2 focus:ring-offset-2
-                    dark:focus:ring-offset-black
-                    ${
-                      isPopular
-                        ? 'bg-teal-600 hover:bg-teal-700 text-white focus:ring-teal-500 shadow-lg hover:shadow-xl hover:scale-105'
-                        : 'bg-white dark:bg-gray-900 border-2 border-gray-300 dark:border-gray-700 text-gray-900 dark:text-white hover:border-teal-500 dark:hover:border-teal-500 focus:ring-teal-500'
-                    }
-                  `}
+                  className={`w-full rounded-lg px-6 py-3 text-base font-semibold transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-offset-2 dark:focus:ring-offset-black ${
+                    isPopular
+                      ? 'bg-teal-600 text-white shadow-lg hover:scale-105 hover:bg-teal-700 hover:shadow-xl focus:ring-teal-500'
+                      : 'border-2 border-gray-300 bg-white text-gray-900 hover:border-teal-500 focus:ring-teal-500 dark:border-gray-700 dark:bg-gray-900 dark:text-white dark:hover:border-teal-500'
+                  } `}
                 >
                   {plan.cta.text}
                 </button>
 
                 {/* Features List */}
-                <ul className="mt-8 space-y-4">
+                <ul className='mt-8 space-y-4'>
                   {plan.features.map((feature, featureIndex) => (
-                    <li key={featureIndex} className="flex items-start gap-3">
+                    <li key={featureIndex} className='flex items-start gap-3'>
                       <Check
-                        className={`
-                          w-5 h-5 flex-shrink-0 mt-0.5
-                          ${isPopular ? 'text-teal-600 dark:text-teal-400' : 'text-gray-600 dark:text-gray-400'}
-                        `}
+                        className={`mt-0.5 h-5 w-5 flex-shrink-0 ${isPopular ? 'text-teal-600 dark:text-teal-400' : 'text-gray-600 dark:text-gray-400'} `}
                       />
-                      <span className="text-base text-gray-700 dark:text-gray-300">
+                      <span className='text-base text-gray-700 dark:text-gray-300'>
                         {feature}
                       </span>
                     </li>
@@ -241,12 +227,8 @@ const PricingSection: React.FC<PricingSectionProps> = ({
                 {/* Popular plan glow effect */}
                 {isPopular && (
                   <div
-                    className="
-                      absolute inset-0 rounded-2xl
-                      bg-gradient-to-br from-teal-500/10 via-transparent to-teal-500/5
-                      pointer-events-none
-                    "
-                    aria-hidden="true"
+                    className='pointer-events-none absolute inset-0 rounded-2xl bg-gradient-to-br from-teal-500/10 via-transparent to-teal-500/5'
+                    aria-hidden='true'
                   />
                 )}
               </article>
@@ -255,15 +237,16 @@ const PricingSection: React.FC<PricingSectionProps> = ({
         </div>
 
         {/* Additional Info */}
-        <div className="text-center mt-12">
-          <p className="text-sm text-gray-600 dark:text-gray-400">
-            All plans include access to 500+ festival templates and high-resolution downloads.
+        <div className='mt-12 text-center'>
+          <p className='text-sm text-gray-600 dark:text-gray-400'>
+            All plans include access to 500+ festival templates and
+            high-resolution downloads.
           </p>
-          <p className="text-sm text-gray-600 dark:text-gray-400 mt-2">
+          <p className='mt-2 text-sm text-gray-600 dark:text-gray-400'>
             Need a custom plan?{' '}
             <a
-              href="/contact"
-              className="text-teal-600 dark:text-teal-400 hover:underline font-medium"
+              href='/contact'
+              className='font-medium text-teal-600 hover:underline dark:text-teal-400'
             >
               Contact us
             </a>

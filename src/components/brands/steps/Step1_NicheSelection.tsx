@@ -1,16 +1,16 @@
 import React from 'react';
-import { 
-  Laptop, 
-  Coffee, 
-  Shirt, 
-  Heart, 
-  GraduationCap, 
-  DollarSign, 
-  Home, 
-  Palette, 
-  ShoppingBag, 
+import {
+  Laptop,
+  Coffee,
+  Shirt,
+  Heart,
+  GraduationCap,
+  DollarSign,
+  Home,
+  Palette,
+  ShoppingBag,
   MoreHorizontal,
-  type LucideIcon
+  type LucideIcon,
 } from 'lucide-react';
 import { Card, CardContent } from '../../ui/Card';
 
@@ -53,8 +53,8 @@ const Step1_NicheSelection: React.FC<Step1_NicheSelectionProps> = ({
   };
 
   return (
-    <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 lg:gap-4">
-      {niches.map((niche) => {
+    <div className='grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 lg:gap-4'>
+      {niches.map(niche => {
         const Icon = niche.icon;
         const isSelected = value === niche.id;
 
@@ -62,11 +62,11 @@ const Step1_NicheSelection: React.FC<Step1_NicheSelectionProps> = ({
           <Card
             key={niche.id}
             isSelected={isSelected}
-            className="cursor-pointer hover:shadow-lg transition-all active:scale-95"
+            className='cursor-pointer transition-all hover:shadow-lg active:scale-95'
             onClick={() => handleSelect(niche.id)}
-            role="button"
+            role='button'
             tabIndex={0}
-            onKeyDown={(e) => {
+            onKeyDown={e => {
               if (e.key === 'Enter' || e.key === ' ') {
                 e.preventDefault();
                 handleSelect(niche.id);
@@ -74,9 +74,9 @@ const Step1_NicheSelection: React.FC<Step1_NicheSelectionProps> = ({
             }}
             aria-pressed={isSelected}
           >
-            <CardContent className="pt-6 pb-6 text-center min-h-[120px] flex flex-col items-center justify-center">
-              <Icon className="w-10 h-10 sm:w-12 sm:h-12 mx-auto mb-3 text-primary" />
-              <p className="font-medium text-sm sm:text-base">{niche.label}</p>
+            <CardContent className='flex min-h-[120px] flex-col items-center justify-center pb-6 pt-6 text-center'>
+              <Icon className='mx-auto mb-3 h-10 w-10 text-primary sm:h-12 sm:w-12' />
+              <p className='text-sm font-medium sm:text-base'>{niche.label}</p>
             </CardContent>
           </Card>
         );

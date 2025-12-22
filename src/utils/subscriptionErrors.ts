@@ -1,12 +1,12 @@
 /**
  * Subscription Error Handling Utility
  * Provides centralized error handling for subscription operations
- * 
+ *
  * This module provides a comprehensive error handling system for subscription-related
  * operations. It handles different HTTP status codes, provides user-friendly error
  * messages, manages navigation for specific error scenarios, and supports notification
  * integration.
- * 
+ *
  * @example
  * // Basic usage in a service
  * try {
@@ -21,17 +21,17 @@
  * } catch (error) {
  *   throw handleSubscriptionError(error);
  * }
- * 
+ *
  * @example
  * // Usage with the subscription service
  * subscriptionService.setErrorHandlers({
  *   onNavigate: (path) => navigate(path),
  *   onNotify: (message, type) => toast[type](message)
  * });
- * 
+ *
  * // Now all service methods will automatically handle errors
  * await subscriptionService.getCurrentSubscription(token);
- * 
+ *
  * Status Code Handling:
  * - 401: Session expired → Redirects to /login
  * - 404: No subscription → Redirects to /subscription (for NO_ACTIVE_SUBSCRIPTION)
@@ -51,13 +51,16 @@ export interface SubscriptionError extends Error {
 
 export interface ErrorHandlerOptions {
   onNavigate?: (path: string) => void;
-  onNotify?: (message: string, type: 'error' | 'warning' | 'info' | 'success') => void;
+  onNotify?: (
+    message: string,
+    type: 'error' | 'warning' | 'info' | 'success'
+  ) => void;
   suppressNotification?: boolean;
 }
 
 /**
  * Handle subscription-related errors with status code specific logic
- * 
+ *
  * @param error - The error object from API call
  * @param options - Optional handlers for navigation and notifications
  * @returns The processed error (for re-throwing if needed)
@@ -70,7 +73,12 @@ export function handleSubscriptionError(
 
   // If it's already a processed error with status code
   if (error.status) {
-    return handleStatusCodeError(error, onNavigate, onNotify, suppressNotification);
+    return handleStatusCodeError(
+      error,
+      onNavigate,
+      onNotify,
+      suppressNotification
+    );
   }
 
   // Handle network errors
@@ -108,7 +116,10 @@ export function handleSubscriptionError(
 function handleStatusCodeError(
   error: SubscriptionError,
   onNavigate?: (path: string) => void,
-  onNotify?: (message: string, type: 'error' | 'warning' | 'info' | 'success') => void,
+  onNotify?: (
+    message: string,
+    type: 'error' | 'warning' | 'info' | 'success'
+  ) => void,
   suppressNotification: boolean = false
 ): SubscriptionError {
   const status = error.status;
@@ -139,7 +150,10 @@ function handleStatusCodeError(
         error.notificationType = 'info';
 
         if (!suppressNotification && onNotify) {
-          onNotify('No active subscription found. Please subscribe to a plan.', 'info');
+          onNotify(
+            'No active subscription found. Please subscribe to a plan.',
+            'info'
+          );
         }
 
         if (onNavigate) {
@@ -158,7 +172,8 @@ function handleStatusCodeError(
 
     case 409:
       // Conflict - already has subscription or conflicting state
-      error.message = error.data?.message || 'You already have an active subscription';
+      error.message =
+        error.data?.message || 'You already have an active subscription';
       error.shouldRedirect = '/subscription';
       error.shouldNotify = true;
       error.notificationType = 'warning';
@@ -174,7 +189,8 @@ function handleStatusCodeError(
 
     case 400:
       // Bad request - validation error
-      error.message = error.data?.message || 'Invalid request. Please check your input.';
+      error.message =
+        error.data?.message || 'Invalid request. Please check your input.';
       error.shouldNotify = true;
       error.notificationType = 'error';
 
@@ -185,7 +201,8 @@ function handleStatusCodeError(
 
     case 500:
       // Server error
-      error.message = 'Something went wrong on our end. Please try again later.';
+      error.message =
+        'Something went wrong on our end. Please try again later.';
       error.shouldNotify = true;
       error.notificationType = 'error';
 
@@ -212,7 +229,9 @@ function handleStatusCodeError(
  * Create a subscription error from a Response object
  * This is useful for processing fetch responses
  */
-export async function createSubscriptionError(response: Response): Promise<SubscriptionError> {
+export async function createSubscriptionError(
+  response: Response
+): Promise<SubscriptionError> {
   let errorMessage = 'An error occurred';
   let errorData: any = null;
 
@@ -235,7 +254,10 @@ export async function createSubscriptionError(response: Response): Promise<Subsc
  * Simple notification function that can be used as a fallback
  * Uses toast notifications for user feedback
  */
-export function defaultNotify(message: string, type: 'error' | 'warning' | 'info' | 'success') {
+export function defaultNotify(
+  message: string,
+  type: 'error' | 'warning' | 'info' | 'success'
+) {
   // Import toast dynamically to avoid circular dependencies
   import('./toast').then(({ showToast }) => {
     showToast[type](message);

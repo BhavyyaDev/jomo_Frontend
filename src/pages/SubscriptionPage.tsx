@@ -11,12 +11,16 @@ import { useSubscriptionService } from '../hooks/useSubscriptionService';
 import { showToast } from '../utils/toast';
 import { ManageSubscriptionSkeleton } from '../components/ui/skeletons/ManageSubscriptionSkeleton';
 import { Mascot } from '../components/ui/Mascot';
-import type { CurrentSubscriptionResponse, SubscriptionPlan } from '../types/subscription';
+import type {
+  CurrentSubscriptionResponse,
+  SubscriptionPlan,
+} from '../types/subscription';
 
 export const SubscriptionPage: React.FC = () => {
   const [searchParams] = useSearchParams();
   const [subscription, setSubscription] = useRecoilState(subscriptionState);
-  const [currentSubscription, setCurrentSubscription] = useState<CurrentSubscriptionResponse | null>(null);
+  const [currentSubscription, setCurrentSubscription] =
+    useState<CurrentSubscriptionResponse | null>(null);
   const [availablePlans, setAvailablePlans] = useState<SubscriptionPlan[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -81,13 +85,25 @@ export const SubscriptionPage: React.FC = () => {
         setSubscription({
           id: subscriptionData.subscription._id,
           userId: subscriptionData.subscription.userId,
-          plan: subscriptionData.plan.tier as 'free' | 'basic' | 'pro' | 'enterprise',
-          status: subscriptionData.subscription.status as 'active' | 'cancelled' | 'expired' | 'past_due',
+          plan: subscriptionData.plan.tier as
+            | 'free'
+            | 'basic'
+            | 'pro'
+            | 'enterprise',
+          status: subscriptionData.subscription.status as
+            | 'active'
+            | 'cancelled'
+            | 'expired'
+            | 'past_due',
           creditsPerMonth: subscriptionData.plan.features.credits.monthly,
           maxProfiles: subscriptionData.plan.features.businessProfiles.limit,
           features: [], // Can be populated from plan features if needed
-          currentPeriodStart: new Date(subscriptionData.subscription.currentPeriodStart),
-          currentPeriodEnd: new Date(subscriptionData.subscription.currentPeriodEnd),
+          currentPeriodStart: new Date(
+            subscriptionData.subscription.currentPeriodStart
+          ),
+          currentPeriodEnd: new Date(
+            subscriptionData.subscription.currentPeriodEnd
+          ),
           razorpaySubscriptionId: subscriptionData.subscription._id,
           cancelAtPeriodEnd: subscriptionData.subscription.cancelAtPeriodEnd,
           createdAt: new Date(subscriptionData.subscription.createdAt),
@@ -99,7 +115,8 @@ export const SubscriptionPage: React.FC = () => {
       }
     } catch (err) {
       console.error('Failed to fetch subscription data:', err);
-      const errorMsg = err instanceof Error ? err.message : 'Failed to load subscription data';
+      const errorMsg =
+        err instanceof Error ? err.message : 'Failed to load subscription data';
       setError(errorMsg);
       showToast.error(errorMsg);
     } finally {
@@ -187,16 +204,16 @@ export const SubscriptionPage: React.FC = () => {
   if (loading) {
     return (
       <Layout>
-        <div className="max-w-7xl mx-auto">
+        <div className='mx-auto max-w-7xl'>
           {/* Tabs skeleton */}
-          <div className="mb-1">
-            <div className="flex gap-4 border-b border-gray-200 dark:border-white/10">
-              <div className="h-12 w-24 bg-muted-foreground/20 rounded animate-pulse" />
-              <div className="h-12 w-40 bg-muted-foreground/20 rounded animate-pulse" />
+          <div className='mb-1'>
+            <div className='flex gap-4 border-b border-gray-200 dark:border-white/10'>
+              <div className='h-12 w-24 animate-pulse rounded bg-muted-foreground/20' />
+              <div className='h-12 w-40 animate-pulse rounded bg-muted-foreground/20' />
             </div>
           </div>
-          
-          <div className="py-8">
+
+          <div className='py-8'>
             <ManageSubscriptionSkeleton />
           </div>
         </div>
@@ -208,20 +225,32 @@ export const SubscriptionPage: React.FC = () => {
   if (error) {
     return (
       <Layout>
-        <div className="flex items-center justify-center min-h-[60vh]" role="alert" aria-live="assertive">
-          <div className="text-center max-w-md">
-            <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-6">
-              <div className="flex justify-center mb-4">
-                <Mascot size="lg" animate={false} />
+        <div
+          className='flex min-h-[60vh] items-center justify-center'
+          role='alert'
+          aria-live='assertive'
+        >
+          <div className='max-w-md text-center'>
+            <div className='rounded-lg border border-red-200 bg-red-50 p-6 dark:border-red-800 dark:bg-red-900/20'>
+              <div className='mb-4 flex justify-center'>
+                <Mascot size='lg' animate={false} />
               </div>
-              <h3 className="text-lg font-semibold text-red-800 dark:text-red-500 mb-2" id="error-title">
+              <h3
+                className='mb-2 text-lg font-semibold text-red-800 dark:text-red-500'
+                id='error-title'
+              >
                 Failed to Load Subscription
               </h3>
-              <p className="text-sm text-red-700 dark:text-red-400 mb-4" id="error-message">{error}</p>
+              <p
+                className='mb-4 text-sm text-red-700 dark:text-red-400'
+                id='error-message'
+              >
+                {error}
+              </p>
               <button
                 onClick={fetchSubscriptionData}
-                className="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg transition-colors min-h-[44px]"
-                aria-label="Retry loading subscription data"
+                className='min-h-[44px] rounded-lg bg-red-600 px-4 py-2 text-white transition-colors hover:bg-red-700'
+                aria-label='Retry loading subscription data'
               >
                 Try Again
               </button>
@@ -234,33 +263,35 @@ export const SubscriptionPage: React.FC = () => {
 
   return (
     <Layout>
-      <div className="max-w-7xl mx-auto ">
+      <div className='mx-auto max-w-7xl'>
         {/* Tabs Navigation */}
         {currentSubscription && (
-          <div className="mb-1">
-            <div className="flex gap-4 border-b border-gray-200 dark:border-white/10">
+          <div className='mb-1'>
+            <div className='flex gap-4 border-b border-gray-200 dark:border-white/10'>
               <button
                 onClick={() => setActiveTab('plans')}
-                className={`px-6 py-3 font-medium transition-all duration-300 relative ${activeTab === 'plans'
-                  ? 'text-teal-600 dark:text-teal-400'
-                  : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'
-                  }`}
+                className={`relative px-6 py-3 font-medium transition-all duration-300 ${
+                  activeTab === 'plans'
+                    ? 'text-teal-600 dark:text-teal-400'
+                    : 'text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white'
+                }`}
               >
                 All Plans
                 {activeTab === 'plans' && (
-                  <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-gradient-to-r from-teal-600 to-cyan-600"></div>
+                  <div className='absolute bottom-0 left-0 right-0 h-0.5 bg-gradient-to-r from-teal-600 to-cyan-600'></div>
                 )}
               </button>
               <button
                 onClick={() => setActiveTab('manage')}
-                className={`px-6 py-3 font-medium transition-all duration-300 relative ${activeTab === 'manage'
-                  ? 'text-teal-600 dark:text-teal-400'
-                  : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'
-                  }`}
+                className={`relative px-6 py-3 font-medium transition-all duration-300 ${
+                  activeTab === 'manage'
+                    ? 'text-teal-600 dark:text-teal-400'
+                    : 'text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white'
+                }`}
               >
                 Manage Subscription
                 {activeTab === 'manage' && (
-                  <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-gradient-to-r from-teal-600 to-cyan-600"></div>
+                  <div className='absolute bottom-0 left-0 right-0 h-0.5 bg-gradient-to-r from-teal-600 to-cyan-600'></div>
                 )}
               </button>
             </div>
@@ -270,7 +301,9 @@ export const SubscriptionPage: React.FC = () => {
         {/* Content based on active tab */}
         {activeTab === 'plans' ? (
           <PricingPlans
-            currentPlanId={currentSubscription?.plan.planId || subscription?.plan || 'free'}
+            currentPlanId={
+              currentSubscription?.plan.planId || subscription?.plan || 'free'
+            }
             showCloseButton={false}
             onPlanSelect={currentSubscription ? handlePlanChange : undefined}
           />

@@ -10,7 +10,10 @@ import { Card, CardHeader, CardTitle, CardContent } from './ui/Card';
 import { ImageUpload } from './ui/ImageUpload';
 import { ColorPaletteSelector } from './ui/ColorPicker';
 import { businessProfileSchema } from '../types/profile';
-import type { BusinessProfileFormData, ImageUploadResult } from '../types/profile';
+import type {
+  BusinessProfileFormData,
+  ImageUploadResult,
+} from '../types/profile';
 import type { BusinessProfile } from '../state/atoms';
 import handleImageKitUpload from '../utils/imageKit';
 import { useApiService } from '../services/apiService';
@@ -52,8 +55,12 @@ export const ProfileForm: React.FC<ProfileFormProps> = ({
   isLoading = false,
 }) => {
   const { callApi } = useApiService();
-  const [products, setProducts] = useState<string[]>(initialData?.products || ['']);
-  const [includeAddress, setIncludeAddress] = useState(Boolean(initialData?.address));
+  const [products, setProducts] = useState<string[]>(
+    initialData?.products || ['']
+  );
+  const [includeAddress, setIncludeAddress] = useState(
+    Boolean(initialData?.address)
+  );
   const [logo, setLogo] = useState<File | null>(null);
 
   const {
@@ -112,7 +119,7 @@ export const ProfileForm: React.FC<ProfileFormProps> = ({
     setValue('products', newProducts);
   };
 
-  const handleLogoUpload = async() => {
+  const handleLogoUpload = async () => {
     if (!logo) {
       setValue('logo', 'IMAGEKIT_LOGO_URL');
       return 'IMAGEKIT_LOGO_URL';
@@ -120,13 +127,13 @@ export const ProfileForm: React.FC<ProfileFormProps> = ({
 
     const logoUrl = await handleImageKitUpload(logo, callApi);
     if (!logoUrl) {
-      console.log("Logo upload failed");
+      console.log('Logo upload failed');
       setValue('logo', 'IMAGEKIT_LOGO_URL');
       return 'IMAGEKIT_LOGO_URL';
     }
     setValue('logo', logoUrl);
     return logoUrl;
-  }
+  };
 
   const onFormSubmit = async (data: BusinessProfileFormData) => {
     // Handle logo upload to ImageKit
@@ -143,21 +150,21 @@ export const ProfileForm: React.FC<ProfileFormProps> = ({
   };
 
   return (
-    <form onSubmit={handleSubmit(onFormSubmit)} className="space-y-6">
+    <form onSubmit={handleSubmit(onFormSubmit)} className='space-y-6'>
       {/* Basic Information */}
       <Card>
         <CardHeader>
           <CardTitle>Basic Information</CardTitle>
         </CardHeader>
-        <CardContent className="space-y-4">
+        <CardContent className='space-y-4'>
           <Controller
-            name="name"
+            name='name'
             control={control}
             render={({ field }) => (
               <Input
                 {...field}
-                label="Business Name"
-                placeholder="Enter your business name"
+                label='Business Name'
+                placeholder='Enter your business name'
                 error={errors.name?.message}
                 fullWidth
                 disabled={isLoading}
@@ -166,13 +173,13 @@ export const ProfileForm: React.FC<ProfileFormProps> = ({
           />
 
           <Controller
-            name="tagline"
+            name='tagline'
             control={control}
             render={({ field }) => (
               <Input
                 {...field}
-                label="Tagline"
-                placeholder="A short, catchy tagline"
+                label='Tagline'
+                placeholder='A short, catchy tagline'
                 error={errors.tagline?.message}
                 fullWidth
                 disabled={isLoading}
@@ -181,13 +188,13 @@ export const ProfileForm: React.FC<ProfileFormProps> = ({
           />
 
           <Controller
-            name="description"
+            name='description'
             control={control}
             render={({ field }) => (
               <Textarea
                 {...field}
-                label="Description"
-                placeholder="Describe your business, products, and services"
+                label='Description'
+                placeholder='Describe your business, products, and services'
                 error={errors.description?.message}
                 rows={4}
                 fullWidth
@@ -205,14 +212,14 @@ export const ProfileForm: React.FC<ProfileFormProps> = ({
         </CardHeader>
         <CardContent>
           <Controller
-            name="logo"
+            name='logo'
             control={control}
             render={({ field }) => (
               <ImageUpload
                 value={field.value}
                 onChange={handleImageUpload}
-                label="Business Logo"
-                helperText="Upload your business logo. Recommended size: 300x300px"
+                label='Business Logo'
+                helperText='Upload your business logo. Recommended size: 300x300px'
                 disabled={isLoading}
                 options={{
                   maxSize: 2 * 1024 * 1024, // 2MB
@@ -227,9 +234,9 @@ export const ProfileForm: React.FC<ProfileFormProps> = ({
 
       {/* Color Palette */}
       <Card>
-        <CardContent className="pt-6">
+        <CardContent className='pt-6'>
           <Controller
-            name="colorPalette"
+            name='colorPalette'
             control={control}
             render={({ field }) => (
               <ColorPaletteSelector
@@ -252,15 +259,15 @@ export const ProfileForm: React.FC<ProfileFormProps> = ({
         <CardHeader>
           <CardTitle>Typography</CardTitle>
         </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="grid gap-4 md:grid-cols-2">
+        <CardContent className='space-y-4'>
+          <div className='grid gap-4 md:grid-cols-2'>
             <Controller
-              name="typography.primary"
+              name='typography.primary'
               control={control}
               render={({ field }) => (
                 <Select
                   {...field}
-                  label="Primary Font"
+                  label='Primary Font'
                   options={fontOptions}
                   error={errors.typography?.primary?.message}
                   fullWidth
@@ -270,12 +277,12 @@ export const ProfileForm: React.FC<ProfileFormProps> = ({
             />
 
             <Controller
-              name="typography.secondary"
+              name='typography.secondary'
               control={control}
               render={({ field }) => (
                 <Select
                   {...field}
-                  label="Secondary Font"
+                  label='Secondary Font'
                   options={fontOptions}
                   error={errors.typography?.secondary?.message}
                   fullWidth
@@ -292,42 +299,44 @@ export const ProfileForm: React.FC<ProfileFormProps> = ({
         <CardHeader>
           <CardTitle>Products & Services</CardTitle>
         </CardHeader>
-        <CardContent className="space-y-4">
+        <CardContent className='space-y-4'>
           {products.map((product, index) => (
-            <div key={index} className="flex gap-2">
+            <div key={index} className='flex gap-2'>
               <Input
                 value={product}
-                onChange={(e) => handleProductChange(index, e.target.value)}
-                placeholder="Enter product or service"
+                onChange={e => handleProductChange(index, e.target.value)}
+                placeholder='Enter product or service'
                 fullWidth
                 disabled={isLoading}
               />
               {products.length > 1 && (
                 <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
+                  type='button'
+                  variant='outline'
+                  size='sm'
                   onClick={() => handleRemoveProduct(index)}
                   disabled={isLoading}
                 >
-                  <X className="w-4 h-4" />
+                  <X className='h-4 w-4' />
                 </Button>
               )}
             </div>
           ))}
-          
+
           <Button
-            type="button"
-            variant="outline"
+            type='button'
+            variant='outline'
             onClick={handleAddProduct}
             disabled={isLoading}
-            icon={<Plus className="w-4 h-4" />}
+            icon={<Plus className='h-4 w-4' />}
           >
             Add Product/Service
           </Button>
 
           {errors.products && (
-            <p className="text-sm text-destructive">{errors.products.message}</p>
+            <p className='text-sm text-destructive'>
+              {errors.products.message}
+            </p>
           )}
         </CardContent>
       </Card>
@@ -337,31 +346,34 @@ export const ProfileForm: React.FC<ProfileFormProps> = ({
         <CardHeader>
           <CardTitle>Address (Optional)</CardTitle>
         </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="flex items-center space-x-2">
+        <CardContent className='space-y-4'>
+          <div className='flex items-center space-x-2'>
             <input
-              type="checkbox"
-              id="includeAddress"
+              type='checkbox'
+              id='includeAddress'
               checked={includeAddress}
-              onChange={(e) => setIncludeAddress(e.target.checked)}
+              onChange={e => setIncludeAddress(e.target.checked)}
               disabled={isLoading}
-              className="rounded border-border"
+              className='rounded border-border'
             />
-            <label htmlFor="includeAddress" className="text-sm font-medium text-foreground">
+            <label
+              htmlFor='includeAddress'
+              className='text-sm font-medium text-foreground'
+            >
               Include business address
             </label>
           </div>
 
           {includeAddress && (
-            <div className="space-y-4">
+            <div className='space-y-4'>
               <Controller
-                name="address.street"
+                name='address.street'
                 control={control}
                 render={({ field }) => (
                   <Input
                     {...field}
-                    label="Street Address"
-                    placeholder="123 Main Street"
+                    label='Street Address'
+                    placeholder='123 Main Street'
                     error={errors.address?.street?.message}
                     fullWidth
                     disabled={isLoading}
@@ -369,15 +381,15 @@ export const ProfileForm: React.FC<ProfileFormProps> = ({
                 )}
               />
 
-              <div className="grid gap-4 md:grid-cols-2">
+              <div className='grid gap-4 md:grid-cols-2'>
                 <Controller
-                  name="address.city"
+                  name='address.city'
                   control={control}
                   render={({ field }) => (
                     <Input
                       {...field}
-                      label="City"
-                      placeholder="San Francisco"
+                      label='City'
+                      placeholder='San Francisco'
                       error={errors.address?.city?.message}
                       fullWidth
                       disabled={isLoading}
@@ -386,13 +398,13 @@ export const ProfileForm: React.FC<ProfileFormProps> = ({
                 />
 
                 <Controller
-                  name="address.state"
+                  name='address.state'
                   control={control}
                   render={({ field }) => (
                     <Input
                       {...field}
-                      label="State/Province"
-                      placeholder="CA"
+                      label='State/Province'
+                      placeholder='CA'
                       error={errors.address?.state?.message}
                       fullWidth
                       disabled={isLoading}
@@ -401,14 +413,14 @@ export const ProfileForm: React.FC<ProfileFormProps> = ({
                 />
               </div>
 
-              <div className="grid gap-4 md:grid-cols-2">
+              <div className='grid gap-4 md:grid-cols-2'>
                 <Controller
-                  name="address.country"
+                  name='address.country'
                   control={control}
                   render={({ field }) => (
                     <Select
                       {...field}
-                      label="Country"
+                      label='Country'
                       options={countryOptions}
                       error={errors.address?.country?.message}
                       fullWidth
@@ -418,13 +430,13 @@ export const ProfileForm: React.FC<ProfileFormProps> = ({
                 />
 
                 <Controller
-                  name="address.zipCode"
+                  name='address.zipCode'
                   control={control}
                   render={({ field }) => (
                     <Input
                       {...field}
-                      label="ZIP/Postal Code"
-                      placeholder="94105"
+                      label='ZIP/Postal Code'
+                      placeholder='94105'
                       error={errors.address?.zipCode?.message}
                       fullWidth
                       disabled={isLoading}
@@ -438,22 +450,18 @@ export const ProfileForm: React.FC<ProfileFormProps> = ({
       </Card>
 
       {/* Form Actions */}
-      <div className="flex justify-end gap-3">
+      <div className='flex justify-end gap-3'>
         {onCancel && (
           <Button
-            type="button"
-            variant="outline"
+            type='button'
+            variant='outline'
             onClick={onCancel}
             disabled={isLoading}
           >
             Cancel
           </Button>
         )}
-        <Button
-          type="submit"
-          loading={isLoading}
-          disabled={isLoading}
-        >
+        <Button type='submit' loading={isLoading} disabled={isLoading}>
           {initialData ? 'Update Profile' : 'Create Profile'}
         </Button>
       </div>

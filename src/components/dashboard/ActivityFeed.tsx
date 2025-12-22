@@ -1,13 +1,13 @@
 import React from 'react';
 import { Card, CardHeader, CardTitle, CardContent } from '../ui/Card';
-import { 
-  Image, 
-  User, 
-  CreditCard, 
-  CheckCircle, 
-  AlertCircle, 
+import {
+  Image,
+  User,
+  CreditCard,
+  CheckCircle,
+  AlertCircle,
   Clock,
-  Zap
+  Zap,
 } from 'lucide-react';
 
 interface Activity {
@@ -25,36 +25,36 @@ interface ActivityFeedProps {
   maxItems?: number;
 }
 
-export const ActivityFeed: React.FC<ActivityFeedProps> = ({ 
-  activities, 
+export const ActivityFeed: React.FC<ActivityFeedProps> = ({
+  activities,
   title = 'Recent Activity',
-  maxItems = 5
+  maxItems = 5,
 }) => {
   const getActivityIcon = (type: Activity['type']) => {
     switch (type) {
       case 'generation':
-        return <Image className="w-4 h-4" />;
+        return <Image className='h-4 w-4' />;
       case 'profile':
-        return <User className="w-4 h-4" />;
+        return <User className='h-4 w-4' />;
       case 'subscription':
-        return <CreditCard className="w-4 h-4" />;
+        return <CreditCard className='h-4 w-4' />;
       case 'credit':
-        return <Zap className="w-4 h-4" />;
+        return <Zap className='h-4 w-4' />;
       default:
-        return <Clock className="w-4 h-4" />;
+        return <Clock className='h-4 w-4' />;
     }
   };
 
   const getStatusIcon = (status?: Activity['status']) => {
     switch (status) {
       case 'success':
-        return <CheckCircle className="w-3 h-3 text-green-600" />;
+        return <CheckCircle className='h-3 w-3 text-green-600' />;
       case 'warning':
-        return <AlertCircle className="w-3 h-3 text-yellow-600" />;
+        return <AlertCircle className='h-3 w-3 text-yellow-600' />;
       case 'error':
-        return <AlertCircle className="w-3 h-3 text-red-600" />;
+        return <AlertCircle className='h-3 w-3 text-red-600' />;
       case 'pending':
-        return <Clock className="w-3 h-3 text-blue-600" />;
+        return <Clock className='h-3 w-3 text-blue-600' />;
       default:
         return null;
     }
@@ -77,14 +77,16 @@ export const ActivityFeed: React.FC<ActivityFeedProps> = ({
 
   const formatTimeAgo = (date: Date) => {
     const now = new Date();
-    const diffInMinutes = Math.floor((now.getTime() - date.getTime()) / (1000 * 60));
-    
+    const diffInMinutes = Math.floor(
+      (now.getTime() - date.getTime()) / (1000 * 60)
+    );
+
     if (diffInMinutes < 1) return 'Just now';
     if (diffInMinutes < 60) return `${diffInMinutes}m ago`;
-    
+
     const diffInHours = Math.floor(diffInMinutes / 60);
     if (diffInHours < 24) return `${diffInHours}h ago`;
-    
+
     const diffInDays = Math.floor(diffInHours / 24);
     return `${diffInDays}d ago`;
   };
@@ -92,62 +94,62 @@ export const ActivityFeed: React.FC<ActivityFeedProps> = ({
   const displayedActivities = activities.slice(0, maxItems);
 
   return (
-    <Card className="bg-card/50 backdrop-blur-sm border-border/50">
-      <CardHeader className="pb-4">
-        <CardTitle className="text-lg font-semibold flex items-center justify-between">
+    <Card className='border-border/50 bg-card/50 backdrop-blur-sm'>
+      <CardHeader className='pb-4'>
+        <CardTitle className='flex items-center justify-between text-lg font-semibold'>
           {title}
-          <span className="text-sm font-normal text-muted-foreground">
+          <span className='text-sm font-normal text-muted-foreground'>
             {activities.length} total
           </span>
         </CardTitle>
       </CardHeader>
       <CardContent>
-        <div className="space-y-3">
+        <div className='space-y-3'>
           {displayedActivities.length > 0 ? (
-            displayedActivities.map((activity) => (
+            displayedActivities.map(activity => (
               <div
                 key={activity.id}
-                className={`flex items-start space-x-3 p-3 rounded-lg border ${getStatusColor(activity.status)} transition-colors hover:bg-opacity-80`}
+                className={`flex items-start space-x-3 rounded-lg border p-3 ${getStatusColor(activity.status)} transition-colors hover:bg-opacity-80`}
               >
-                <div className="flex-shrink-0 w-8 h-8 bg-primary/10 rounded-lg flex items-center justify-center text-primary">
+                <div className='flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary'>
                   {getActivityIcon(activity.type)}
                 </div>
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center justify-between">
-                    <p className="text-sm font-medium text-foreground truncate">
+                <div className='min-w-0 flex-1'>
+                  <div className='flex items-center justify-between'>
+                    <p className='truncate text-sm font-medium text-foreground'>
                       {activity.title}
                     </p>
-                    <div className="flex items-center space-x-2">
+                    <div className='flex items-center space-x-2'>
                       {getStatusIcon(activity.status)}
-                      <span className="text-xs text-muted-foreground whitespace-nowrap">
+                      <span className='whitespace-nowrap text-xs text-muted-foreground'>
                         {formatTimeAgo(activity.timestamp)}
                       </span>
                     </div>
                   </div>
-                  <p className="text-sm text-muted-foreground mt-1">
+                  <p className='mt-1 text-sm text-muted-foreground'>
                     {activity.description}
                   </p>
                 </div>
               </div>
             ))
           ) : (
-            <div className="text-center py-8">
-              <div className="w-12 h-12 bg-muted rounded-full flex items-center justify-center mx-auto mb-3">
-                <Clock className="w-6 h-6 text-muted-foreground" />
+            <div className='py-8 text-center'>
+              <div className='mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-muted'>
+                <Clock className='h-6 w-6 text-muted-foreground' />
               </div>
-              <p className="text-sm font-medium text-muted-foreground mb-1">
+              <p className='mb-1 text-sm font-medium text-muted-foreground'>
                 No recent activity
               </p>
-              <p className="text-xs text-muted-foreground">
+              <p className='text-xs text-muted-foreground'>
                 Your activity will appear here
               </p>
             </div>
           )}
         </div>
-        
+
         {activities.length > maxItems && (
-          <div className="mt-4 pt-4 border-t border-border">
-            <button className="w-full text-sm text-primary hover:text-primary/80 font-medium transition-colors">
+          <div className='mt-4 border-t border-border pt-4'>
+            <button className='w-full text-sm font-medium text-primary transition-colors hover:text-primary/80'>
               View all activity ({activities.length})
             </button>
           </div>

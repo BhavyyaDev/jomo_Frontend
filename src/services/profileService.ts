@@ -154,7 +154,7 @@ class ProfileService {
       }
 
       // Convert API profiles to internal format
-      let profiles = data.profiles.map((profile: ApiProfile) =>
+      const profiles = data.profiles.map((profile: ApiProfile) =>
         this.convertApiProfile(profile)
       );
 
@@ -207,7 +207,7 @@ class ProfileService {
       }
 
       // Convert API profiles to internal format
-      let profiles = data.profiles.map((profile: ApiProfile) =>
+      const profiles = data.profiles.map((profile: ApiProfile) =>
         this.convertApiProfile(profile)
       );
 
@@ -384,11 +384,9 @@ class ProfileService {
         canvas.toBlob(
           blob => {
             if (blob) {
-              const imageFile = new File(
-                [blob],
-                file.name,
-                {type: blob.type}
-              );
+              const imageFile = new File([blob], file.name, {
+                type: blob.type,
+              });
               const url = URL.createObjectURL(blob);
               resolve({
                 url,

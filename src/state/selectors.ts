@@ -1,7 +1,7 @@
 import { selector } from 'recoil';
-import { 
-  creditBalanceState, 
-  generationJobsState, 
+import {
+  creditBalanceState,
+  generationJobsState,
   subscriptionState,
   authState,
   businessProfilesState,
@@ -9,7 +9,7 @@ import {
   templateResultsCountState,
   masonryLayoutState,
   stickyHeaderState,
-  userProfileDataState
+  userProfileDataState,
 } from './atoms';
 
 // Available credits selector (balance minus reserved credits for active jobs)
@@ -18,22 +18,23 @@ export const availableCreditsSelector = selector({
   get: ({ get }) => {
     // Try to get from userProfileDataState first (more reliable)
     const userProfileData = get(userProfileDataState);
-    const balance = userProfileData?.credits?.availableCredits ?? get(creditBalanceState);
-    
+    const balance =
+      userProfileData?.credits?.availableCredits ?? get(creditBalanceState);
+
     const activeJobs = get(generationJobsState).filter(job =>
       ['pending', 'processing'].includes(job.status)
     );
     const reserved = activeJobs.reduce((sum, job) => sum + job.creditsUsed, 0);
-    
+
     console.log('[SELECTOR] availableCreditsSelector:', {
       userProfileData: !!userProfileData,
       availableCredits: userProfileData?.credits?.availableCredits,
       creditBalanceState: get(creditBalanceState),
       balance,
       reserved,
-      final: Math.max(0, balance - reserved)
+      final: Math.max(0, balance - reserved),
     });
-    
+
     return Math.max(0, balance - reserved);
   },
 });
@@ -62,12 +63,12 @@ export const canCreateProfileSelector = selector({
   get: ({ get }) => {
     const subscription = get(subscriptionState);
     const profileCount = get(profileCountSelector);
-    
+
     if (!subscription) {
       // Free plan - typically 1 profile
       return profileCount < 1;
     }
-    
+
     return profileCount < subscription.maxProfiles;
   },
 });
@@ -133,12 +134,12 @@ export const daysUntilRenewalSelector = selector({
   get: ({ get }) => {
     const subscription = get(subscriptionState);
     if (!subscription) return null;
-    
+
     const now = new Date();
     const endDate = new Date(subscription.currentPeriodEnd);
     const diffTime = endDate.getTime() - now.getTime();
     const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-    
+
     return diffDays;
   },
 });
@@ -149,12 +150,12 @@ export const activeFilterTagsSelector = selector({
   get: ({ get }) => {
     const filters = get(enhancedTemplateFiltersState);
     const activeTags: string[] = [];
-    
+
     if (filters.festivals) activeTags.push(...filters.festivals);
     if (filters.businessTypes) activeTags.push(...filters.businessTypes);
     if (filters.colors) activeTags.push(...filters.colors);
     if (filters.selectedTags) activeTags.push(...filters.selectedTags);
-    
+
     return activeTags;
   },
 });
@@ -164,7 +165,7 @@ export const hasActiveFiltersSelector = selector({
   get: ({ get }) => {
     const filters = get(enhancedTemplateFiltersState);
     const activeTags = get(activeFilterTagsSelector);
-    
+
     return !!(
       filters.search ||
       filters.category ||

@@ -37,14 +37,14 @@ const Modal: React.FC<ModalProps> = ({
   useEffect(() => {
     if (isOpen) {
       previousActiveElement.current = document.activeElement as HTMLElement;
-      
+
       // Focus the modal after a brief delay to ensure it's rendered
       const timer = setTimeout(() => {
         if (modalRef.current) {
           const focusableElement = modalRef.current.querySelector(
             'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
           ) as HTMLElement;
-          
+
           if (focusableElement) {
             focusableElement.focus();
           } else {
@@ -60,7 +60,7 @@ const Modal: React.FC<ModalProps> = ({
         previousActiveElement.current.focus();
       }
     }
-    
+
     return undefined;
   }, [isOpen]);
 
@@ -88,9 +88,11 @@ const Modal: React.FC<ModalProps> = ({
       const focusableElements = modalRef.current.querySelectorAll(
         'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
       );
-      
+
       const firstElement = focusableElements[0] as HTMLElement;
-      const lastElement = focusableElements[focusableElements.length - 1] as HTMLElement;
+      const lastElement = focusableElements[
+        focusableElements.length - 1
+      ] as HTMLElement;
 
       if (event.shiftKey) {
         if (document.activeElement === firstElement) {
@@ -132,59 +134,57 @@ const Modal: React.FC<ModalProps> = ({
 
   const modalContent = (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4"
-      role="dialog"
-      aria-modal="true"
+      className='fixed inset-0 z-50 flex items-center justify-center p-4'
+      role='dialog'
+      aria-modal='true'
       aria-labelledby={title ? 'modal-title' : undefined}
     >
       {/* Overlay */}
       <div
-        className="fixed inset-0 bg-black/50 backdrop-blur-sm animate-fade-in"
+        className='fixed inset-0 animate-fade-in bg-black/50 backdrop-blur-sm'
         onClick={handleOverlayClick}
-        aria-hidden="true"
+        aria-hidden='true'
       />
-      
+
       {/* Modal */}
       <div
         ref={modalRef}
-        className={`
-          relative w-full ${sizeClasses[size]} max-h-[90vh] 
-          bg-background rounded-lg shadow-xl border border-border
-          animate-scale-in overflow-hidden
-          ${className}
-        `}
+        className={`relative w-full ${sizeClasses[size]} max-h-[90vh] animate-scale-in overflow-hidden rounded-lg border border-border bg-background shadow-xl ${className} `}
         tabIndex={-1}
       >
         {/* Header */}
         {title && (
-          <div className="flex items-center justify-between p-6 border-b border-border">
-            <h2 id="modal-title" className="text-lg font-semibold text-foreground">
+          <div className='flex items-center justify-between border-b border-border p-6'>
+            <h2
+              id='modal-title'
+              className='text-lg font-semibold text-foreground'
+            >
               {title}
             </h2>
             <button
               onClick={onClose}
-              className="p-1 rounded-md hover:bg-accent hover:text-accent-foreground transition-colors"
-              aria-label="Close modal"
+              className='hover:text-accent-foreground rounded-md p-1 transition-colors hover:bg-accent'
+              aria-label='Close modal'
             >
               <svg
-                className="w-5 h-5"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
+                className='h-5 w-5'
+                fill='none'
+                stroke='currentColor'
+                viewBox='0 0 24 24'
               >
                 <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
+                  strokeLinecap='round'
+                  strokeLinejoin='round'
                   strokeWidth={2}
-                  d="M6 18L18 6M6 6l12 12"
+                  d='M6 18L18 6M6 6l12 12'
                 />
               </svg>
             </button>
           </div>
         )}
-        
+
         {/* Content */}
-        <div className="p-6 overflow-y-auto max-h-[calc(90vh-8rem)]">
+        <div className='max-h-[calc(90vh-8rem)] overflow-y-auto p-6'>
           {children}
         </div>
       </div>

@@ -6,10 +6,12 @@ interface AuthenticationGuardProps {
   component: React.ComponentType<any>;
 }
 
-export const AuthenticationGuard: React.FC<AuthenticationGuardProps> = ({ component }) => {
+export const AuthenticationGuard: React.FC<AuthenticationGuardProps> = ({
+  component,
+}) => {
   const Component = withAuthenticationRequired(component, {
     onRedirecting: () => (
-      <div className="min-h-screen bg-gray-50">
+      <div className='min-h-screen bg-gray-50'>
         <PageLoader />
       </div>
     ),

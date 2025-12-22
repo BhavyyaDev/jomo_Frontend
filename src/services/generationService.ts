@@ -1,7 +1,7 @@
-import type { 
-  GenerationCostCalculation, 
-  GenerationProgress, 
-  GenerationResult 
+import type {
+  GenerationCostCalculation,
+  GenerationProgress,
+  GenerationResult,
 } from '../types/generation';
 import type { GenerationJob } from '../state/atoms';
 import type { Template } from '../types/template';
@@ -22,36 +22,46 @@ class GenerationService {
   }
 
   async calculateCost(
-    template: Template, 
+    template: Template,
     customizations?: CreateGenerationJobData['customizations']
   ): Promise<GenerationCostCalculation> {
     await this.delay(300);
 
     const baseCredits = 5; // Base cost for any generation
-    
+
     // Complexity multiplier
     const complexityMultipliers = {
       simple: 1,
       medium: 1.5,
-      complex: 2
+      complex: 2,
     };
     const complexityMultiplier = complexityMultipliers[template.complexity];
-    
+
     // Customization costs
     let customizationCredits = 0;
     if (customizations?.text) customizationCredits += 2;
-    if (customizations?.colors?.length) customizationCredits += customizations.colors.length;
-    if (customizations?.fonts?.length) customizationCredits += customizations.fonts.length;
+    if (customizations?.colors?.length)
+      customizationCredits += customizations.colors.length;
+    if (customizations?.fonts?.length)
+      customizationCredits += customizations.fonts.length;
 
-    const totalCredits = Math.ceil(baseCredits * complexityMultiplier + customizationCredits);
+    const totalCredits = Math.ceil(
+      baseCredits * complexityMultiplier + customizationCredits
+    );
 
     const breakdown = [
       { label: 'Base generation', credits: baseCredits },
-      { label: `${template.complexity} template`, credits: Math.ceil(baseCredits * (complexityMultiplier - 1)) },
+      {
+        label: `${template.complexity} template`,
+        credits: Math.ceil(baseCredits * (complexityMultiplier - 1)),
+      },
     ];
 
     if (customizationCredits > 0) {
-      breakdown.push({ label: 'Customizations', credits: customizationCredits });
+      breakdown.push({
+        label: 'Customizations',
+        credits: customizationCredits,
+      });
     }
 
     return {
@@ -59,11 +69,13 @@ class GenerationService {
       complexityMultiplier,
       customizationCredits,
       totalCredits,
-      breakdown
+      breakdown,
     };
   }
 
-  async createGenerationJob(data: CreateGenerationJobData): Promise<GenerationJob> {
+  async createGenerationJob(
+    data: CreateGenerationJobData
+  ): Promise<GenerationJob> {
     await this.delay(500);
 
     // Calculate cost
@@ -80,10 +92,13 @@ class GenerationService {
       complexity: 'medium',
       popularity: 0,
       createdAt: new Date(),
-      updatedAt: new Date()
+      updatedAt: new Date(),
     };
 
-    const costCalculation = await this.calculateCost(mockTemplate, data.customizations);
+    const costCalculation = await this.calculateCost(
+      mockTemplate,
+      data.customizations
+    );
 
     const job: GenerationJob = {
       id: `job_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
@@ -93,7 +108,7 @@ class GenerationService {
       status: 'pending',
       progress: 0,
       creditsUsed: costCalculation.totalCredits,
-      createdAt: new Date()
+      createdAt: new Date(),
     };
 
     return job;
@@ -109,7 +124,7 @@ class GenerationService {
       'Applying profile data',
       'Rendering design',
       'Optimizing output',
-      'Finalizing'
+      'Finalizing',
     ];
 
     const randomProgress = Math.floor(Math.random() * 100);
@@ -121,7 +136,10 @@ class GenerationService {
       status: randomProgress < 100 ? 'processing' : 'completed',
       progress: randomProgress,
       stage: currentStage,
-      estimatedTimeRemaining: randomProgress < 100 ? Math.max(1, Math.floor((100 - randomProgress) / 10)) : undefined
+      estimatedTimeRemaining:
+        randomProgress < 100
+          ? Math.max(1, Math.floor((100 - randomProgress) / 10))
+          : undefined,
     };
   }
 
@@ -139,14 +157,14 @@ class GenerationService {
         high: `${mockImageUrl}&quality=90`,
         medium: `${mockImageUrl}&quality=70`,
         low: `${mockImageUrl}&quality=50`,
-        thumbnail: `https://picsum.photos/200/200?random=${jobId}`
+        thumbnail: `https://picsum.photos/200/200?random=${jobId}`,
       },
       metadata: {
         dimensions: { width: 800, height: 800 },
         format: 'PNG',
         size: 1024000, // 1MB
-        createdAt: new Date()
-      }
+        createdAt: new Date(),
+      },
     };
   }
 
@@ -162,13 +180,16 @@ class GenerationService {
       status: 'pending',
       progress: 0,
       creditsUsed: 5,
-      createdAt: new Date()
+      createdAt: new Date(),
     };
 
     return job;
   }
 
-  async shareGeneration(jobId: string, platform: string): Promise<{ shareUrl: string }> {
+  async shareGeneration(
+    jobId: string,
+    platform: string
+  ): Promise<{ shareUrl: string }> {
     await this.delay(300);
 
     const shareUrls = {
@@ -176,15 +197,19 @@ class GenerationService {
       twitter: `https://twitter.com/intent/tweet?url=${encodeURIComponent(window.location.origin)}/poster/${jobId}&text=Check out my poster!`,
       linkedin: `https://linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(window.location.origin)}/poster/${jobId}`,
       whatsapp: `https://wa.me/?text=Check out my poster! ${encodeURIComponent(window.location.origin)}/poster/${jobId}`,
-      instagram: `${window.location.origin}/poster/${jobId}` // Instagram doesn't support direct sharing
+      instagram: `${window.location.origin}/poster/${jobId}`, // Instagram doesn't support direct sharing
     };
 
     return {
-      shareUrl: shareUrls[platform as keyof typeof shareUrls] || shareUrls.facebook
+      shareUrl:
+        shareUrls[platform as keyof typeof shareUrls] || shareUrls.facebook,
     };
   }
 
-  async downloadGeneration(jobId: string, quality: 'original' | 'high' | 'medium' | 'low' = 'original'): Promise<void> {
+  async downloadGeneration(
+    jobId: string,
+    quality: 'original' | 'high' | 'medium' | 'low' = 'original'
+  ): Promise<void> {
     const result = await this.getGenerationResult(jobId);
     const downloadUrl = result.downloadUrls[quality];
 

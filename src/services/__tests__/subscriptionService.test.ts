@@ -1,13 +1,13 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { subscriptionService } from '../subscriptionService';
-import { 
-  Subscription, 
-  SubscriptionPlan, 
-  CreditTransaction, 
+import {
+  Subscription,
+  SubscriptionPlan,
+  CreditTransaction,
   BillingHistory,
   PaymentMethod,
   UsageAnalytics,
-  RazorpayResponse 
+  RazorpayResponse,
 } from '../../types';
 
 // Mock fetch
@@ -76,7 +76,7 @@ describe('SubscriptionService', () => {
         'http://localhost:3001/api/subscription',
         expect.objectContaining({
           headers: expect.objectContaining({
-            'Authorization': 'Bearer mock-token',
+            Authorization: 'Bearer mock-token',
           }),
         })
       );
@@ -102,7 +102,9 @@ describe('SubscriptionService', () => {
         json: async () => ({ message: 'Server error' }),
       } as Response);
 
-      await expect(subscriptionService.getCurrentSubscription()).rejects.toThrow('Server error');
+      await expect(
+        subscriptionService.getCurrentSubscription()
+      ).rejects.toThrow('Server error');
     });
   });
 
@@ -120,7 +122,7 @@ describe('SubscriptionService', () => {
         'http://localhost:3001/api/subscription/plans',
         expect.objectContaining({
           headers: expect.objectContaining({
-            'Authorization': 'Bearer mock-token',
+            Authorization: 'Bearer mock-token',
           }),
         })
       );
@@ -145,7 +147,7 @@ describe('SubscriptionService', () => {
           body: JSON.stringify(createData),
           headers: expect.objectContaining({
             'Content-Type': 'application/json',
-            'Authorization': 'Bearer mock-token',
+            Authorization: 'Bearer mock-token',
           }),
         })
       );
@@ -156,8 +158,11 @@ describe('SubscriptionService', () => {
   describe('updateSubscription', () => {
     it('should update subscription successfully', async () => {
       const updateData = { planId: 'plan-2' };
-      const updatedSubscription = { ...mockSubscription, plan: 'enterprise' as const };
-      
+      const updatedSubscription = {
+        ...mockSubscription,
+        plan: 'enterprise' as const,
+      };
+
       mockFetch.mockResolvedValueOnce({
         ok: true,
         json: async () => updatedSubscription,
@@ -306,7 +311,9 @@ describe('SubscriptionService', () => {
 
   describe('downloadInvoice', () => {
     it('should download invoice successfully', async () => {
-      const mockBlob = new Blob(['invoice content'], { type: 'application/pdf' });
+      const mockBlob = new Blob(['invoice content'], {
+        type: 'application/pdf',
+      });
       mockFetch.mockResolvedValueOnce({
         ok: true,
         blob: async () => mockBlob,
@@ -318,7 +325,7 @@ describe('SubscriptionService', () => {
         'http://localhost:3001/api/billing/invoice/bill-1',
         expect.objectContaining({
           headers: expect.objectContaining({
-            'Authorization': 'Bearer mock-token',
+            Authorization: 'Bearer mock-token',
           }),
         })
       );
@@ -394,7 +401,8 @@ describe('SubscriptionService', () => {
         json: async () => mockVerification,
       } as Response);
 
-      const result = await subscriptionService.verifyRazorpayPayment(mockResponse);
+      const result =
+        await subscriptionService.verifyRazorpayPayment(mockResponse);
 
       expect(mockFetch).toHaveBeenCalledWith(
         'http://localhost:3001/api/payment/razorpay/verify',
@@ -413,12 +421,14 @@ describe('SubscriptionService', () => {
         onload: null as (() => void) | null,
         onerror: null as (() => void) | null,
       };
-      
+
       vi.spyOn(document, 'createElement').mockReturnValue(mockScript as any);
-      vi.spyOn(document.body, 'appendChild').mockImplementation(() => mockScript as any);
+      vi.spyOn(document.body, 'appendChild').mockImplementation(
+        () => mockScript as any
+      );
 
       const loadPromise = subscriptionService.loadRazorpayScript();
-      
+
       // Simulate script load success
       if (mockScript.onload) {
         mockScript.onload();
@@ -427,7 +437,9 @@ describe('SubscriptionService', () => {
       const result = await loadPromise;
 
       expect(document.createElement).toHaveBeenCalledWith('script');
-      expect(mockScript.src).toBe('https://checkout.razorpay.com/v1/checkout.js');
+      expect(mockScript.src).toBe(
+        'https://checkout.razorpay.com/v1/checkout.js'
+      );
       expect(result).toBe(true);
     });
 
@@ -437,12 +449,14 @@ describe('SubscriptionService', () => {
         onload: null as (() => void) | null,
         onerror: null as (() => void) | null,
       };
-      
+
       vi.spyOn(document, 'createElement').mockReturnValue(mockScript as any);
-      vi.spyOn(document.body, 'appendChild').mockImplementation(() => mockScript as any);
+      vi.spyOn(document.body, 'appendChild').mockImplementation(
+        () => mockScript as any
+      );
 
       const loadPromise = subscriptionService.loadRazorpayScript();
-      
+
       // Simulate script load failure
       if (mockScript.onerror) {
         mockScript.onerror();
@@ -458,7 +472,9 @@ describe('SubscriptionService', () => {
     it('should handle network errors', async () => {
       mockFetch.mockRejectedValueOnce(new Error('Network error'));
 
-      await expect(subscriptionService.getCurrentSubscription()).rejects.toThrow('Network error');
+      await expect(
+        subscriptionService.getCurrentSubscription()
+      ).rejects.toThrow('Network error');
     });
 
     it('should handle JSON parsing errors', async () => {
@@ -469,7 +485,9 @@ describe('SubscriptionService', () => {
         },
       } as Response);
 
-      await expect(subscriptionService.getCurrentSubscription()).rejects.toThrow('HTTP 404');
+      await expect(
+        subscriptionService.getCurrentSubscription()
+      ).rejects.toThrow('HTTP 404');
     });
   });
 });

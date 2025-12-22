@@ -12,7 +12,9 @@ jest.mock('../../services', () => ({
   },
 }));
 
-const mockSubscriptionService = subscriptionService as jest.Mocked<typeof subscriptionService>;
+const mockSubscriptionService = subscriptionService as jest.Mocked<
+  typeof subscriptionService
+>;
 
 // Mock URL.createObjectURL and revokeObjectURL
 global.URL.createObjectURL = jest.fn(() => 'mock-url');
@@ -25,8 +27,12 @@ const mockLink = {
   click: jest.fn(),
 };
 jest.spyOn(document, 'createElement').mockReturnValue(mockLink as any);
-jest.spyOn(document.body, 'appendChild').mockImplementation(() => mockLink as any);
-jest.spyOn(document.body, 'removeChild').mockImplementation(() => mockLink as any);
+jest
+  .spyOn(document.body, 'appendChild')
+  .mockImplementation(() => mockLink as any);
+jest
+  .spyOn(document.body, 'removeChild')
+  .mockImplementation(() => mockLink as any);
 
 describe('BillingHistory', () => {
   const mockBillingHistory: BillingHistoryType[] = [
@@ -72,7 +78,9 @@ describe('BillingHistory', () => {
   });
 
   it('should render billing history successfully', async () => {
-    mockSubscriptionService.getBillingHistory.mockResolvedValue(mockBillingHistory);
+    mockSubscriptionService.getBillingHistory.mockResolvedValue(
+      mockBillingHistory
+    );
 
     render(<BillingHistory />);
 
@@ -95,7 +103,9 @@ describe('BillingHistory', () => {
   });
 
   it('should display different payment statuses with correct colors', async () => {
-    mockSubscriptionService.getBillingHistory.mockResolvedValue(mockBillingHistory);
+    mockSubscriptionService.getBillingHistory.mockResolvedValue(
+      mockBillingHistory
+    );
 
     render(<BillingHistory />);
 
@@ -116,7 +126,9 @@ describe('BillingHistory', () => {
   });
 
   it('should show invoice download button for paid invoices', async () => {
-    mockSubscriptionService.getBillingHistory.mockResolvedValue(mockBillingHistory);
+    mockSubscriptionService.getBillingHistory.mockResolvedValue(
+      mockBillingHistory
+    );
 
     render(<BillingHistory />);
 
@@ -131,7 +143,9 @@ describe('BillingHistory', () => {
 
   it('should handle invoice download successfully', async () => {
     const mockBlob = new Blob(['invoice content'], { type: 'application/pdf' });
-    mockSubscriptionService.getBillingHistory.mockResolvedValue(mockBillingHistory);
+    mockSubscriptionService.getBillingHistory.mockResolvedValue(
+      mockBillingHistory
+    );
     mockSubscriptionService.downloadInvoice.mockResolvedValue(mockBlob);
 
     render(<BillingHistory />);
@@ -144,7 +158,9 @@ describe('BillingHistory', () => {
     fireEvent.click(invoiceButton);
 
     await waitFor(() => {
-      expect(mockSubscriptionService.downloadInvoice).toHaveBeenCalledWith('bill-1');
+      expect(mockSubscriptionService.downloadInvoice).toHaveBeenCalledWith(
+        'bill-1'
+      );
     });
 
     expect(global.URL.createObjectURL).toHaveBeenCalledWith(mockBlob);
@@ -154,7 +170,9 @@ describe('BillingHistory', () => {
   });
 
   it('should show loading state during invoice download', async () => {
-    mockSubscriptionService.getBillingHistory.mockResolvedValue(mockBillingHistory);
+    mockSubscriptionService.getBillingHistory.mockResolvedValue(
+      mockBillingHistory
+    );
     mockSubscriptionService.downloadInvoice.mockImplementation(
       () => new Promise(resolve => setTimeout(resolve, 1000))
     );
@@ -175,7 +193,9 @@ describe('BillingHistory', () => {
   });
 
   it('should handle invoice download error', async () => {
-    mockSubscriptionService.getBillingHistory.mockResolvedValue(mockBillingHistory);
+    mockSubscriptionService.getBillingHistory.mockResolvedValue(
+      mockBillingHistory
+    );
     mockSubscriptionService.downloadInvoice.mockRejectedValue(
       new Error('Download failed')
     );
@@ -203,7 +223,11 @@ describe('BillingHistory', () => {
       expect(screen.getByText('No billing history')).toBeInTheDocument();
     });
 
-    expect(screen.getByText('Your billing history will appear here once you make your first payment.')).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        'Your billing history will appear here once you make your first payment.'
+      )
+    ).toBeInTheDocument();
   });
 
   it('should handle loading error', async () => {
@@ -214,7 +238,9 @@ describe('BillingHistory', () => {
     render(<BillingHistory />);
 
     await waitFor(() => {
-      expect(screen.getByText('Failed to load billing history')).toBeInTheDocument();
+      expect(
+        screen.getByText('Failed to load billing history')
+      ).toBeInTheDocument();
     });
 
     expect(screen.getByText('Try Again')).toBeInTheDocument();
@@ -242,7 +268,9 @@ describe('BillingHistory', () => {
   });
 
   it('should format dates correctly', async () => {
-    mockSubscriptionService.getBillingHistory.mockResolvedValue(mockBillingHistory);
+    mockSubscriptionService.getBillingHistory.mockResolvedValue(
+      mockBillingHistory
+    );
 
     render(<BillingHistory />);
 
@@ -267,7 +295,9 @@ describe('BillingHistory', () => {
   });
 
   it('should display payment ID correctly', async () => {
-    mockSubscriptionService.getBillingHistory.mockResolvedValue(mockBillingHistory);
+    mockSubscriptionService.getBillingHistory.mockResolvedValue(
+      mockBillingHistory
+    );
 
     render(<BillingHistory />);
 

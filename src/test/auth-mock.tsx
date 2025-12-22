@@ -49,20 +49,24 @@ export const mockUseAuth0 = {
 };
 
 // Mock Auth0Provider component
-export const MockAuth0Provider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  return <div data-testid="mock-auth0-provider">{children}</div>;
+export const MockAuth0Provider: React.FC<{ children: React.ReactNode }> = ({
+  children,
+}) => {
+  return <div data-testid='mock-auth0-provider'>{children}</div>;
 };
 
 // Helper to create auth context with custom values
-export const createMockAuthContext = (overrides: Partial<AuthContextType> = {}): AuthContextType => ({
+export const createMockAuthContext = (
+  overrides: Partial<AuthContextType> = {}
+): AuthContextType => ({
   ...mockAuthContext,
   ...overrides,
 });
 
 // AuthMock component that provides mock Auth0 context
-export const AuthMock: React.FC<{ 
+export const AuthMock: React.FC<{
   children: React.ReactNode;
   user?: any;
 }> = ({ children, user = mockAuth0User }) => {
-  return <div data-testid="auth-mock">{children}</div>;
+  return <div data-testid='auth-mock'>{children}</div>;
 };

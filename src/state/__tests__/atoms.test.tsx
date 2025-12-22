@@ -25,10 +25,9 @@ const TestWrapper = ({ children }: { children: React.ReactNode }) => (
 describe('State Atoms', () => {
   describe('authState', () => {
     it('should initialize with default auth state', () => {
-      const { result } = renderHook(
-        () => useRecoilValue(authState),
-        { wrapper: TestWrapper }
-      );
+      const { result } = renderHook(() => useRecoilValue(authState), {
+        wrapper: TestWrapper,
+      });
 
       expect(result.current).toEqual({
         user: null,
@@ -39,10 +38,9 @@ describe('State Atoms', () => {
     });
 
     it('should update auth state correctly', () => {
-      const { result } = renderHook(
-        () => useRecoilState(authState),
-        { wrapper: TestWrapper }
-      );
+      const { result } = renderHook(() => useRecoilState(authState), {
+        wrapper: TestWrapper,
+      });
 
       const newAuthState: AuthState = {
         user: {
@@ -156,19 +154,17 @@ describe('State Atoms', () => {
 
   describe('creditBalanceState', () => {
     it('should initialize with 0 credits', () => {
-      const { result } = renderHook(
-        () => useRecoilValue(creditBalanceState),
-        { wrapper: TestWrapper }
-      );
+      const { result } = renderHook(() => useRecoilValue(creditBalanceState), {
+        wrapper: TestWrapper,
+      });
 
       expect(result.current).toBe(0);
     });
 
     it('should update credit balance correctly', () => {
-      const { result } = renderHook(
-        () => useRecoilState(creditBalanceState),
-        { wrapper: TestWrapper }
-      );
+      const { result } = renderHook(() => useRecoilState(creditBalanceState), {
+        wrapper: TestWrapper,
+      });
 
       act(() => {
         result.current[1](100);
@@ -213,19 +209,17 @@ describe('State Atoms', () => {
 
   describe('subscriptionState', () => {
     it('should initialize with null', () => {
-      const { result } = renderHook(
-        () => useRecoilValue(subscriptionState),
-        { wrapper: TestWrapper }
-      );
+      const { result } = renderHook(() => useRecoilValue(subscriptionState), {
+        wrapper: TestWrapper,
+      });
 
       expect(result.current).toBeNull();
     });
 
     it('should store subscription correctly', () => {
-      const { result } = renderHook(
-        () => useRecoilState(subscriptionState),
-        { wrapper: TestWrapper }
-      );
+      const { result } = renderHook(() => useRecoilState(subscriptionState), {
+        wrapper: TestWrapper,
+      });
 
       const mockSubscription: Subscription = {
         id: '1',
@@ -249,19 +243,17 @@ describe('State Atoms', () => {
 
   describe('generationJobsState', () => {
     it('should initialize with empty array', () => {
-      const { result } = renderHook(
-        () => useRecoilValue(generationJobsState),
-        { wrapper: TestWrapper }
-      );
+      const { result } = renderHook(() => useRecoilValue(generationJobsState), {
+        wrapper: TestWrapper,
+      });
 
       expect(result.current).toEqual([]);
     });
 
     it('should store generation jobs correctly', () => {
-      const { result } = renderHook(
-        () => useRecoilState(generationJobsState),
-        { wrapper: TestWrapper }
-      );
+      const { result } = renderHook(() => useRecoilState(generationJobsState), {
+        wrapper: TestWrapper,
+      });
 
       const mockJob: GenerationJob = {
         id: '1',
@@ -274,8 +266,8 @@ describe('State Atoms', () => {
         result: {
           imageUrl: 'https://example.com/image.jpg',
           downloadUrls: {
-            'high': 'https://example.com/high.jpg',
-            'medium': 'https://example.com/medium.jpg',
+            high: 'https://example.com/high.jpg',
+            medium: 'https://example.com/medium.jpg',
           },
         },
         createdAt: new Date(),

@@ -11,7 +11,9 @@ vi.mock('../../contexts/AuthProvider', () => ({
   useAuth: () => mockUseAuth(),
 }));
 
-const TestComponent = () => <div data-testid="protected-content">Protected Content</div>;
+const TestComponent = () => (
+  <div data-testid='protected-content'>Protected Content</div>
+);
 
 const renderWithRouter = (
   component: React.ReactElement,
@@ -20,9 +22,12 @@ const renderWithRouter = (
   return render(
     <MemoryRouter initialEntries={[initialPath]}>
       <Routes>
-        <Route path="/login" element={<div data-testid="login-page">Login Page</div>} />
-        <Route path="/protected" element={component} />
-        <Route path="/admin" element={component} />
+        <Route
+          path='/login'
+          element={<div data-testid='login-page'>Login Page</div>}
+        />
+        <Route path='/protected' element={component} />
+        <Route path='/admin' element={component} />
       </Routes>
     </MemoryRouter>
   );
@@ -134,7 +139,7 @@ describe('ProtectedRoute', () => {
     mockUseAuth.mockReturnValue(mockAuth);
 
     renderWithRouter(
-      <ProtectedRoute requiredRole="admin">
+      <ProtectedRoute requiredRole='admin'>
         <TestComponent />
       </ProtectedRoute>
     );
@@ -158,13 +163,15 @@ describe('ProtectedRoute', () => {
     mockUseAuth.mockReturnValue(mockAuth);
 
     renderWithRouter(
-      <ProtectedRoute requiredRole="admin">
+      <ProtectedRoute requiredRole='admin'>
         <TestComponent />
       </ProtectedRoute>
     );
 
     expect(screen.getByText('Access Denied')).toBeInTheDocument();
-    expect(screen.getByText("You don't have permission to access this page.")).toBeInTheDocument();
+    expect(
+      screen.getByText("You don't have permission to access this page.")
+    ).toBeInTheDocument();
     expect(screen.queryByTestId('protected-content')).not.toBeInTheDocument();
   });
 
@@ -184,7 +191,7 @@ describe('ProtectedRoute', () => {
     mockUseAuth.mockReturnValue(mockAuth);
 
     renderWithRouter(
-      <ProtectedRoute requiredRole="user">
+      <ProtectedRoute requiredRole='user'>
         <TestComponent />
       </ProtectedRoute>
     );

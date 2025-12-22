@@ -6,7 +6,8 @@ export interface SelectOption {
   disabled?: boolean;
 }
 
-export interface SelectProps extends React.SelectHTMLAttributes<HTMLSelectElement> {
+export interface SelectProps
+  extends React.SelectHTMLAttributes<HTMLSelectElement> {
   label?: string;
   error?: string;
   helperText?: string;
@@ -60,28 +61,32 @@ const Select = forwardRef<HTMLSelectElement, SelectProps>(
         {label && (
           <label
             htmlFor={selectId}
-            className="block text-sm font-medium text-foreground mb-2"
+            className='mb-2 block text-sm font-medium text-foreground'
           >
             {label}
           </label>
         )}
-        <div className="relative">
+        <div className='relative'>
           <select
             ref={ref}
             id={selectId}
             className={selectClasses}
             aria-invalid={hasError}
             aria-describedby={
-              error ? `${selectId}-error` : helperText ? `${selectId}-helper` : undefined
+              error
+                ? `${selectId}-error`
+                : helperText
+                  ? `${selectId}-helper`
+                  : undefined
             }
             {...props}
           >
             {placeholder && (
-              <option value="" disabled>
+              <option value='' disabled>
                 {placeholder}
               </option>
             )}
-            {options.map((option) => (
+            {options.map(option => (
               <option
                 key={option.value}
                 value={option.value}
@@ -92,18 +97,18 @@ const Select = forwardRef<HTMLSelectElement, SelectProps>(
             ))}
           </select>
           {/* Custom dropdown arrow */}
-          <div className="absolute right-3 top-1/2 transform -translate-y-1/2 pointer-events-none">
+          <div className='pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 transform'>
             <svg
-              className="w-4 h-4 text-muted-foreground"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
+              className='h-4 w-4 text-muted-foreground'
+              fill='none'
+              stroke='currentColor'
+              viewBox='0 0 24 24'
             >
               <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
+                strokeLinecap='round'
+                strokeLinejoin='round'
                 strokeWidth={2}
-                d="M19 9l-7 7-7-7"
+                d='M19 9l-7 7-7-7'
               />
             </svg>
           </div>
@@ -111,8 +116,8 @@ const Select = forwardRef<HTMLSelectElement, SelectProps>(
         {error && (
           <p
             id={`${selectId}-error`}
-            className="mt-1 text-sm text-destructive"
-            role="alert"
+            className='mt-1 text-sm text-destructive'
+            role='alert'
           >
             {error}
           </p>
@@ -120,7 +125,7 @@ const Select = forwardRef<HTMLSelectElement, SelectProps>(
         {helperText && !error && (
           <p
             id={`${selectId}-helper`}
-            className="mt-1 text-sm text-muted-foreground"
+            className='mt-1 text-sm text-muted-foreground'
           >
             {helperText}
           </p>

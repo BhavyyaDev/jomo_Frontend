@@ -4,27 +4,53 @@ import { Routes, Route, Navigate } from 'react-router-dom';
 import { PageLoader } from './components/PageLoader';
 import { AuthenticationGuard } from './components/AuthenticationGuard';
 import './utils/devTools'; // Enable dev tools in console
-import {
-  LoginPage,
-  CallbackPage,
-  HomePage,
-} from './pages';
+import { LoginPage, CallbackPage, HomePage } from './pages';
 import { AdminGuard } from './components/AdminGuard';
 import { Toaster } from 'sonner';
 
 // Lazy load heavy components for code splitting
-const LandingPagePublic = lazy(() => import('./pages/LandingPagePublic').then(m => ({ default: m.LandingPagePublic || m.default })));
-const DashboardPage = lazy(() => import('./pages/DashboardPage').then(m => ({ default: m.DashboardPage })));
-const ProfilesPage = lazy(() => import('./pages/ProfilesPage').then(m => ({ default: m.ProfilesPage })));
-const TemplatesPage = lazy(() => import('./pages/TemplatesPage').then(m => ({ default: m.TemplatesPage })));
-const GeneratePage = lazy(() => import('./pages/GeneratePage').then(m => ({ default: m.GeneratePage })));
-const GalleryPage = lazy(() => import('./pages/GalleryPage').then(m => ({ default: m.GalleryPage })));
-const SubscriptionPage = lazy(() => import('./pages/SubscriptionPage').then(m => ({ default: m.SubscriptionPage })));
-const AdminPage = lazy(() => import('./pages/AdminPage').then(m => ({ default: m.AdminPage })));
-const BrandsPage = lazy(() => import('./pages/BrandsPage').then(m => ({ default: m.BrandsPage })));
-const BrandFlowPage = lazy(() => import('./pages/BrandFlowPage').then(m => ({ default: m.BrandFlowPage })));
-const BrandViewPage = lazy(() => import('./pages/BrandViewPage').then(m => ({ default: m.BrandViewPage })));
-const LoadingStatesDemo = lazy(() => import('./components/examples/LoadingStatesDemo').then(m => ({ default: m.default })));
+const LandingPagePublic = lazy(() =>
+  import('./pages/LandingPagePublic').then(m => ({
+    default: m.LandingPagePublic || m.default,
+  }))
+);
+const DashboardPage = lazy(() =>
+  import('./pages/DashboardPage').then(m => ({ default: m.DashboardPage }))
+);
+const ProfilesPage = lazy(() =>
+  import('./pages/ProfilesPage').then(m => ({ default: m.ProfilesPage }))
+);
+const TemplatesPage = lazy(() =>
+  import('./pages/TemplatePage').then(m => ({ default: m.TemplatePage }))
+);
+const GeneratePage = lazy(() =>
+  import('./pages/GeneratePage').then(m => ({ default: m.GeneratePage }))
+);
+const GalleryPage = lazy(() =>
+  import('./pages/GalleryPage').then(m => ({ default: m.GalleryPage }))
+);
+const SubscriptionPage = lazy(() =>
+  import('./pages/SubscriptionPage').then(m => ({
+    default: m.SubscriptionPage,
+  }))
+);
+const AdminPage = lazy(() =>
+  import('./pages/AdminPage').then(m => ({ default: m.AdminPage }))
+);
+const BrandsPage = lazy(() =>
+  import('./pages/BrandsPage').then(m => ({ default: m.BrandsPage }))
+);
+const BrandFlowPage = lazy(() =>
+  import('./pages/BrandFlowPage').then(m => ({ default: m.BrandFlowPage }))
+);
+const BrandViewPage = lazy(() =>
+  import('./pages/BrandViewPage').then(m => ({ default: m.BrandViewPage }))
+);
+const LoadingStatesDemo = lazy(() =>
+  import('./components/examples/LoadingStatesDemo').then(m => ({
+    default: m.default,
+  }))
+);
 
 export const App: React.FC = () => {
   const { isLoading, isAuthenticated } = useAuth0();
@@ -53,84 +79,86 @@ export const App: React.FC = () => {
     <div className='bg-gradient-theme min-h-screen'>
       <Suspense fallback={<PageLoader />}>
         <Routes>
-        {/* Public routes */}
-        <Route 
-          path='/' 
-          element={
-            isAuthenticated ? <Navigate to='/home' replace /> : <LandingPagePublic />
-          } 
-        />
-        <Route path='/login' element={<LoginPage />} />
-        <Route path='/callback' element={<CallbackPage />} />
+          {/* Public routes */}
+          <Route
+            path='/'
+            element={
+              isAuthenticated ? (
+                <Navigate to='/home' replace />
+              ) : (
+                <LandingPagePublic />
+              )
+            }
+          />
+          <Route path='/login' element={<LoginPage />} />
+          <Route path='/callback' element={<CallbackPage />} />
 
-        {/* Protected routes */}
-        <Route
-          path='/home'
-          element={<AuthenticationGuard component={HomePage} />}
-        />
-        <Route
-          path='/dashboard'
-          element={<AuthenticationGuard component={DashboardPage} />}
-        />
-        <Route
-          path='/example'
-          element={<AuthenticationGuard component={LoadingStatesDemo} />}
-        />
-        <Route
-          path='/profiles'
-          element={<AuthenticationGuard component={ProfilesPage} />}
-        />
-        <Route
-          path='/templates'
-          element={<AuthenticationGuard component={TemplatesPage} />}
-        />
-        <Route
-          path='/generate'
-          element={<AuthenticationGuard component={GeneratePage} />}
-        />
-        <Route
-          path='/gallery'
-          element={<AuthenticationGuard component={GalleryPage} />}
-        />
-        <Route
-          path='/subscription'
-          element={<AuthenticationGuard component={SubscriptionPage} />}
-        />
-        <Route path='/admin' element={<AdminGuard component={AdminPage} />} />
+          {/* Protected routes */}
+          <Route
+            path='/home'
+            element={<AuthenticationGuard component={HomePage} />}
+          />
+          <Route
+            path='/dashboard'
+            element={<AuthenticationGuard component={DashboardPage} />}
+          />
+          <Route
+            path='/example'
+            element={<AuthenticationGuard component={LoadingStatesDemo} />}
+          />
+          <Route
+            path='/profiles'
+            element={<AuthenticationGuard component={ProfilesPage} />}
+          />
+          <Route
+            path='/templates'
+            element={<AuthenticationGuard component={TemplatesPage} />}
+          />
+          <Route
+            path='/generate'
+            element={<AuthenticationGuard component={GeneratePage} />}
+          />
+          <Route
+            path='/gallery'
+            element={<AuthenticationGuard component={GalleryPage} />}
+          />
+          <Route
+            path='/subscription'
+            element={<AuthenticationGuard component={SubscriptionPage} />}
+          />
+          <Route path='/admin' element={<AdminGuard component={AdminPage} />} />
 
-        {/* Brand routes */}
-        <Route
-          path='/brands'
-          element={<AuthenticationGuard component={BrandsPage} />}
-        />
-        <Route
-          path='/brands/new'
-          element={<AuthenticationGuard component={BrandFlowPage} />}
-        />
-        <Route
-          path='/brands/new/:step'
-          element={<AuthenticationGuard component={BrandFlowPage} />}
-        />
-        <Route
-          path='/brands/:id'
-          element={<AuthenticationGuard component={BrandViewPage} />}
-        />
-        <Route
-          path='/brands/:id/edit'
-          element={<AuthenticationGuard component={BrandFlowPage} />}
-        />
-        <Route
-          path='/brands/:id/edit/:step'
-          element={<AuthenticationGuard component={BrandFlowPage} />}
-        />
+          {/* Brand routes */}
+          <Route
+            path='/brands'
+            element={<AuthenticationGuard component={BrandsPage} />}
+          />
+          <Route
+            path='/brands/new'
+            element={<AuthenticationGuard component={BrandFlowPage} />}
+          />
+          <Route
+            path='/brands/new/:step'
+            element={<AuthenticationGuard component={BrandFlowPage} />}
+          />
+          <Route
+            path='/brands/:id'
+            element={<AuthenticationGuard component={BrandViewPage} />}
+          />
+          <Route
+            path='/brands/:id/edit'
+            element={<AuthenticationGuard component={BrandFlowPage} />}
+          />
+          <Route
+            path='/brands/:id/edit/:step'
+            element={<AuthenticationGuard component={BrandFlowPage} />}
+          />
 
-        {/* Catch all route - redirect to home if authenticated, otherwise to landing */}
-        <Route
-          path='*'
-          element={
-            <Navigate to={isAuthenticated ? '/home' : '/'} replace />
-          }
-        />
+          {/* Catch all route - redirect to home if authenticated, otherwise to landing */}
+          <Route
+            path='*'
+            element={<Navigate to={isAuthenticated ? '/home' : '/'} replace />}
+          />
         </Routes>
       </Suspense>
 

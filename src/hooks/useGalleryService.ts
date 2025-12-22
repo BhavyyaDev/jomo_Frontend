@@ -21,7 +21,7 @@ export interface GalleryItem {
       ratio: string;
     };
   };
-  status: 'pending' | 'processing' | 'completed' | 'failed';
+  status: 'queued' | 'pending' | 'processing' | 'completed' | 'failed';
   aiProvider: {
     llm: string;
     diffusion: string;
@@ -43,7 +43,7 @@ export interface GalleryItem {
     message: string;
     code: string;
     provider: string;
-    details: any;
+    details: Record<string, unknown>;
     occurredAt: string;
   };
   result?: {
@@ -123,166 +123,183 @@ export function useGalleryService() {
   const { callApi } = useApiService();
 
   // Get gallery items with filters and pagination - now includes status counts
-  const getGalleryItems = useCallback(async (
-    filters: GalleryFilters = {},
-    page: number = 1,
-    limit: number = 20
-  ): Promise<{
-    data: GalleryItem[];
-    total: number;
-    page: number;
-    limit: number;
-    hasMore: boolean;
-    statusCounts: StatusCounts;
-  }> => {
-    try {
-      // Build query parameters
-      const params = new URLSearchParams();
-      params.append('page', page.toString());
-      params.append('limit', limit.toString());
-      params.append('includeStatusCounts', 'true'); // Request status counts
+  const getGalleryItems = useCallback(
+    async (
+      filters: GalleryFilters = {},
+      page: number = 1,
+      limit: number = 20
+    ): Promise<{
+      data: GalleryItem[];
+      total: number;
+      page: number;
+      limit: number;
+      hasMore: boolean;
+      statusCounts: StatusCounts;
+    }> => {
+      try {
+        // Build query parameters
+        const params = new URLSearchParams();
+        params.append('page', page.toString());
+        params.append('limit', limit.toString());
+        params.append('includeStatusCounts', 'true'); // Request status counts
 
-      // Add filters to params
-      if (filters.status) {
-        params.append('status', filters.status);
-      }
-      
-      if (filters.templateId) {
-        params.append('templateId', filters.templateId);
-      }
+        // Add filters to params
+        if (filters.status) {
+          params.append('status', filters.status);
+        }
 
-      if (filters.profileId) {
-        params.append('profileId', filters.profileId);
-      }
+        if (filters.templateId) {
+          params.append('templateId', filters.templateId);
+        }
 
-      if (filters.dateFrom) {
-        params.append('dateFrom', filters.dateFrom);
-      }
+        if (filters.profileId) {
+          params.append('profileId', filters.profileId);
+        }
 
-      if (filters.dateTo) {
-        params.append('dateTo', filters.dateTo);
-      }
+        if (filters.dateFrom) {
+          params.append('dateFrom', filters.dateFrom);
+        }
 
-      // Add sorting
-      if (filters.sortBy) {
-        params.append('sortBy', filters.sortBy);
-      } else {
-        params.append('sortBy', 'createdAt'); // default
-      }
+        if (filters.dateTo) {
+          params.append('dateTo', filters.dateTo);
+        }
 
-      if (filters.sortOrder) {
-        params.append('sortOrder', filters.sortOrder);
-      } else {
-        params.append('sortOrder', 'desc'); // default
-      }
+        // Add sorting
+        if (filters.sortBy) {
+          params.append('sortBy', filters.sortBy);
+        } else {
+          params.append('sortBy', 'createdAt'); // default
+        }
 
-      const url = `${import.meta.env.VITE_API_BASE_URL}/api/posters/history?${params.toString()}`;
-      const response = await callApi<GalleryResponse & { statusCounts?: StatusCounts }>(url, {
-        method: 'GET',
-      });
+        if (filters.sortOrder) {
+          params.append('sortOrder', filters.sortOrder);
+        } else {
+          params.append('sortOrder', 'desc'); // default
+        }
 
-      if (!response.success) {
-        throw new Error('Failed to fetch gallery items');
-      }
+        const url = `${import.meta.env.VITE_API_BASE_URL}/api/posters/history?${params.toString()}`;
+        const response = await callApi<
+          GalleryResponse & { statusCounts?: StatusCounts }
+        >(url, {
+          method: 'GET',
+        });
 
-      // If API doesn't provide status counts, calculate them from all data
-      let statusCounts: StatusCounts;
-      if (response.statusCounts) {
-        statusCounts = response.statusCounts;
-      } else {
-        // Fallback: get all items to calculate counts (remove this once API supports it)
-        const allItemsResponse = await callApi<GalleryResponse>(
-          `${import.meta.env.VITE_API_BASE_URL}/api/posters/history?limit=1000`,
-          {
-            method: 'GET',
-          }
-        );
+        if (!response.success) {
+          throw new Error('Failed to fetch gallery items');
+        }
 
-        const allItems = allItemsResponse.success
-          ? allItemsResponse.history
-          : [];
+        // If API doesn't provide status counts, calculate them from all data
+        let statusCounts: StatusCounts;
+        if (response.statusCounts) {
+          statusCounts = response.statusCounts;
+        } else {
+          // Fallback: get all items to calculate counts (remove this once API supports it)
+          const allItemsResponse = await callApi<GalleryResponse>(
+            `${import.meta.env.VITE_API_BASE_URL}/api/posters/history?limit=1000`,
+            {
+              method: 'GET',
+            }
+          );
 
-        // 1. Define a "timeout" (e.g., 30 minutes ago), only those pending items created in the last 30 minutes will be counted
-        const thirtyMinutesAgo = new Date(Date.now() - 30 * 60 * 1000);
+          const allItems = allItemsResponse.success
+            ? allItemsResponse.history
+            : [];
 
-        statusCounts = {
-          // 2. Add a time check ONLY for pending items
-          pending: allItems.filter(
-            item =>
-              item.status === 'pending' &&
-              new Date(item.createdAt) >= thirtyMinutesAgo
-          ).length,
+          // 1. Define a "timeout" (e.g., 30 minutes ago), only those pending items created in the last 30 minutes will be counted
+          const thirtyMinutesAgo = new Date(Date.now() - 30 * 60 * 1000);
 
-          // (All other counts remain the same)
-          processing: allItems.filter(item => item.status === 'processing')
-            .length,
-          completed: allItems.filter(item => item.status === 'completed')
-            .length,
-          failed: allItems.filter(item => item.status === 'failed').length,
-          total: allItems.length,
+          statusCounts = {
+            // 2. Add a time check ONLY for pending items
+            pending: allItems.filter(
+              item =>
+                item.status === 'pending' &&
+                new Date(item.createdAt) >= thirtyMinutesAgo
+            ).length,
+
+            // (All other counts remain the same)
+            processing: allItems.filter(item => item.status === 'processing')
+              .length,
+            completed: allItems.filter(item => item.status === 'completed')
+              .length,
+            failed: allItems.filter(item => item.status === 'failed').length,
+            total: allItems.length,
+          };
+        }
+
+        return {
+          data: response.history,
+          total: response.pagination.total,
+          page: response.pagination.page,
+          limit: response.pagination.limit,
+          hasMore: response.pagination.hasNext,
+          statusCounts,
         };
+      } catch (error) {
+        console.error('Failed to fetch gallery items:', error);
+        throw error;
       }
-
-      return {
-        data: response.history,
-        total: response.pagination.total,
-        page: response.pagination.page,
-        limit: response.pagination.limit,
-        hasMore: response.pagination.hasNext,
-        statusCounts,
-      };
-    } catch (error) {
-      console.error('Failed to fetch gallery items:', error);
-      throw error;
-    }
-  }, [callApi]);
+    },
+    [callApi]
+  );
 
   // Get single gallery item
-  const getGalleryItem = useCallback(async (id: string): Promise<GalleryItem | null> => {
-    try {
-      const url = `${import.meta.env.VITE_API_BASE_URL}/api/posters/${id}`;
-      const response = await callApi<{ success: boolean; poster: GalleryItem }>(url, {
-        method: 'GET',
-      });
+  const getGalleryItem = useCallback(
+    async (id: string): Promise<GalleryItem | null> => {
+      try {
+        const url = `${import.meta.env.VITE_API_BASE_URL}/api/posters/${id}`;
+        const response = await callApi<{
+          success: boolean;
+          poster: GalleryItem;
+        }>(url, {
+          method: 'GET',
+        });
 
-      if (!response.success) {
+        if (!response.success) {
+          return null;
+        }
+
+        return response.poster;
+      } catch (error) {
+        console.error('Failed to fetch gallery item:', error);
         return null;
       }
-
-      return response.poster;
-    } catch (error) {
-      console.error('Failed to fetch gallery item:', error);
-      return null;
-    }
-  }, [callApi]);
+    },
+    [callApi]
+  );
 
   // Delete gallery item
-  const deleteGalleryItem = useCallback(async (id: string): Promise<boolean> => {
-    try {
-      const url = `${import.meta.env.VITE_API_BASE_URL}/api/posters/${id}`;
-      await callApi(url, {
-        method: 'DELETE',
-      });
-      return true;
-    } catch (error) {
-      console.error('Failed to delete gallery item:', error);
-      return false;
-    }
-  }, [callApi]);
+  const deleteGalleryItem = useCallback(
+    async (id: string): Promise<boolean> => {
+      try {
+        const url = `${import.meta.env.VITE_API_BASE_URL}/api/posters/${id}`;
+        await callApi(url, {
+          method: 'DELETE',
+        });
+        return true;
+      } catch (error) {
+        console.error('Failed to delete gallery item:', error);
+        return false;
+      }
+    },
+    [callApi]
+  );
 
   // Retry failed generation
-  const retryGeneration = useCallback(async (id: string): Promise<boolean> => {
-    try {
-      const url = `${import.meta.env.VITE_API_BASE_URL}/api/posters/${id}/retry`;
-      await callApi(url, {
-        method: 'POST',
-      });
-      return true;
-    } catch (error) {
-      console.error('Failed to retry generation:', error);
-      return false;
-    }
-  }, [callApi]);
+  const retryGeneration = useCallback(
+    async (id: string): Promise<boolean> => {
+      try {
+        const url = `${import.meta.env.VITE_API_BASE_URL}/api/posters/${id}/retry`;
+        await callApi(url, {
+          method: 'POST',
+        });
+        return true;
+      } catch (error) {
+        console.error('Failed to retry generation:', error);
+        return false;
+      }
+    },
+    [callApi]
+  );
 
   return {
     getGalleryItems,

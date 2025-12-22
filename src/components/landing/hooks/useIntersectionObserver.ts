@@ -1,16 +1,16 @@
 /**
  * useIntersectionObserver Hook
- * 
+ *
  * A flexible hook for detecting when elements enter or leave the viewport.
  * Useful for lazy loading, analytics tracking, and visibility-based features.
- * 
+ *
  * @example
  * ```tsx
  * const { ref, isIntersecting, entry } = useIntersectionObserver({
  *   threshold: 0.5,
  *   rootMargin: '100px',
  * });
- * 
+ *
  * return (
  *   <div ref={ref}>
  *     {isIntersecting && <p>Element is visible!</p>}
@@ -27,19 +27,19 @@ export interface UseIntersectionObserverOptions {
    * @default 0
    */
   threshold?: number | number[];
-  
+
   /**
    * Root margin for intersection observer
    * @default '0px'
    */
   rootMargin?: string;
-  
+
   /**
    * Root element for intersection observer
    * @default null (viewport)
    */
   root?: Element | null;
-  
+
   /**
    * Whether to freeze the observer after first intersection
    * @default false
@@ -52,12 +52,12 @@ export interface UseIntersectionObserverReturn {
    * Ref to attach to the element you want to observe
    */
   ref: RefObject<HTMLDivElement>;
-  
+
   /**
    * Whether the element is currently intersecting
    */
   isIntersecting: boolean;
-  
+
   /**
    * The full IntersectionObserverEntry object
    */
@@ -120,11 +120,11 @@ export const useIntersectionObserver = (
 /**
  * Hook for tracking multiple intersection thresholds
  * Useful for progress tracking or multi-stage animations
- * 
+ *
  * @example
  * ```tsx
  * const { ref, visibilityPercentage } = useIntersectionProgress();
- * 
+ *
  * return (
  *   <div ref={ref}>
  *     <p>Visible: {Math.round(visibilityPercentage * 100)}%</p>
@@ -137,12 +137,12 @@ export interface UseIntersectionProgressReturn {
    * Ref to attach to the element
    */
   ref: RefObject<HTMLDivElement>;
-  
+
   /**
    * Percentage of element visible (0-1)
    */
   visibilityPercentage: number;
-  
+
   /**
    * Whether any part of the element is visible
    */
@@ -154,7 +154,7 @@ export const useIntersectionProgress = (
 ): UseIntersectionProgressReturn => {
   // Create array of thresholds from 0 to 1 in 0.1 increments
   const thresholds = Array.from({ length: 11 }, (_, i) => i * 0.1);
-  
+
   const { ref, isIntersecting, entry } = useIntersectionObserver({
     ...options,
     threshold: thresholds,
@@ -171,11 +171,11 @@ export const useIntersectionProgress = (
 
 /**
  * Hook for lazy loading images or components
- * 
+ *
  * @example
  * ```tsx
  * const { ref, shouldLoad } = useLazyLoad({ rootMargin: '200px' });
- * 
+ *
  * return (
  *   <div ref={ref}>
  *     {shouldLoad ? (
@@ -192,7 +192,7 @@ export interface UseLazyLoadReturn {
    * Ref to attach to the element
    */
   ref: RefObject<HTMLDivElement>;
-  
+
   /**
    * Whether the content should be loaded
    */
@@ -216,11 +216,11 @@ export const useLazyLoad = (
 /**
  * Hook for counting up numbers when they become visible
  * Perfect for statistics and metrics displays
- * 
+ *
  * @example
  * ```tsx
  * const { ref, count } = useCountUp({ end: 10000, duration: 2000 });
- * 
+ *
  * return (
  *   <div ref={ref}>
  *     <h2>{count.toLocaleString()}</h2>
@@ -234,18 +234,18 @@ export interface UseCountUpOptions extends UseIntersectionObserverOptions {
    * @default 0
    */
   start?: number;
-  
+
   /**
    * Ending number
    */
   end: number;
-  
+
   /**
    * Duration of animation in milliseconds
    * @default 2000
    */
   duration?: number;
-  
+
   /**
    * Easing function
    * @default 'easeOutCubic'
@@ -258,12 +258,12 @@ export interface UseCountUpReturn {
    * Ref to attach to the element
    */
   ref: RefObject<HTMLDivElement>;
-  
+
   /**
    * Current count value
    */
   count: number;
-  
+
   /**
    * Whether counting is in progress
    */
@@ -277,9 +277,7 @@ const easingFunctions = {
     t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2,
 };
 
-export const useCountUp = (
-  options: UseCountUpOptions
-): UseCountUpReturn => {
+export const useCountUp = (options: UseCountUpOptions): UseCountUpReturn => {
   const {
     start = 0,
     end,
@@ -306,10 +304,10 @@ export const useCountUp = (
       const now = Date.now();
       const elapsed = now - startTime;
       const progress = Math.min(elapsed / duration, 1);
-      
+
       const easedProgress = easingFunctions[easing](progress);
       const currentCount = start + range * easedProgress;
-      
+
       setCount(Math.floor(currentCount));
 
       if (progress < 1) {
