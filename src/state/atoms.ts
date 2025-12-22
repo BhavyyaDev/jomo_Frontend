@@ -463,8 +463,9 @@ export const templatesState = atom<Template[]>({
 export const templateFiltersState = atom<TemplateFilters>({
   key: 'templateFiltersState',
   default: {
-    sortBy: 'popularity',
+    sortBy: 'newest',
     sortOrder: 'desc',
+    tags: ['christmas'],
   },
 });
 

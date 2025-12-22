@@ -21,11 +21,11 @@ const DECK_FEATURES = [
 
 // Sample images for the deck cards
 const SAMPLE_IMAGES = [
-  'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=400',
-  'https://images.unsplash.com/photo-1557672172-298e090bd0f1?w=400',
-  'https://images.unsplash.com/photo-1557672199-6ba8f7b1c7e7?w=400',
-  'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=400',
-  'https://images.unsplash.com/photo-1557672172-298e090bd0f1?w=400',
+  'https://dalovinium-templates-bucket.s3.amazonaws.com/6a6e986c-332b-5ef8-b7bf-c4a890fa1f89.png',
+  'https://dalovinium-templates-bucket.s3.amazonaws.com/fa5da639-8185-5005-bd95-7fd272c70ca4.png',
+  'https://dalovinium-templates-bucket.s3.amazonaws.com/8a7a7fc0-705f-5d44-ad41-40c72ae34b00.png',
+  'https://dalovinium-templates-bucket.s3.amazonaws.com/2f8ada29-00fe-5ebc-aeee-43cd12470f26.png',
+  'https://dalovinium-templates-bucket.s3.amazonaws.com/38a88be4-e489-5abb-a8e3-8500e4651091.png',
 ];
 
 // Ensure we always have 5 items for the stack logic
