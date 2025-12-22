@@ -140,7 +140,7 @@ export const GalleryPage: React.FC = () => {
     const oneHourAgo = Date.now() - 60 * 60 * 1000; // 1 hour in milliseconds
 
     return galleryItems.some(item => {
-      if (item.status !== 'queued' && item.status !== 'processing') {
+      if (item.status !== 'pending' && item.status !== 'processing') {
         return false;
       }
 
