@@ -4,7 +4,7 @@ import { Routes, Route, Navigate } from 'react-router-dom';
 import { PageLoader } from './components/PageLoader';
 import { AuthenticationGuard } from './components/AuthenticationGuard';
 import './utils/devTools'; // Enable dev tools in console
-import { LoginPage, CallbackPage, HomePage } from './pages';
+import { LoginPage, CallbackPage, HomePage, LeadsPage } from './pages';
 import { AdminGuard } from './components/AdminGuard';
 import { Toaster } from 'sonner';
 
@@ -90,6 +90,7 @@ export const App: React.FC = () => {
               )
             }
           />
+          <Route path='/leads' element={<LeadsPage />} />
           <Route path='/login' element={<LoginPage />} />
           <Route path='/callback' element={<CallbackPage />} />
 
