@@ -24,6 +24,7 @@
     "@hookform/resolvers": "^5.2.0",
     "@imagekit/react": "^5.0.1",
     "@react-three/fiber": "^8.15.12",
+    "@supabase/supabase-js": "^2.89.0",
     "@types/three": "^0.160.0",
     "clsx": "^2.1.1",
     "framer-motion": "^12.23.11",
