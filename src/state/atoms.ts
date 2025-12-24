@@ -79,7 +79,13 @@ export const userProfileDataState = atom<UserProfileData | null>({
 });
 
 // Active Profile/Brand ID with persistence
-export const activeProfileIdState = atom<string | null>({
+// Updated to store {id: string, name: string} object instead of just string
+export interface ActiveBrand {
+  id: string;
+  name: string;
+}
+
+export const activeProfileIdState = atom<ActiveBrand | null>({
   key: 'activeProfileIdState',
   default: null,
   effects: [
@@ -87,13 +93,33 @@ export const activeProfileIdState = atom<string | null>({
       // Initialize from localStorage
       const savedActiveId = localStorage.getItem('activeProfileID');
       if (savedActiveId) {
-        setSelf(savedActiveId);
+        try {
+          // Try to parse as object first (new format)
+          const parsed = JSON.parse(savedActiveId);
+          if (
+            parsed &&
+            typeof parsed === 'object' &&
+            parsed.id &&
+            parsed.name
+          ) {
+            setSelf(parsed as ActiveBrand);
+          } else {
+            // If it's not a valid object, treat it as legacy string format
+            // We'll need to fetch the brand name separately or set a placeholder
+            setSelf({ id: savedActiveId, name: '' });
+          }
+        } catch {
+          // If JSON parse fails, it's a legacy string ID
+          // Store as object with empty name for backward compatibility
+          setSelf({ id: savedActiveId, name: '' });
+        }
       }
 
       // Persist to localStorage on changes
-      onSet(newId => {
-        if (newId) {
-          localStorage.setItem('activeProfileID', newId);
+      onSet(newBrand => {
+        if (newBrand) {
+          // Store as JSON object
+          localStorage.setItem('activeProfileID', JSON.stringify(newBrand));
         } else {
           localStorage.removeItem('activeProfileID');
         }

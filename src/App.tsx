@@ -7,6 +7,7 @@ import './utils/devTools'; // Enable dev tools in console
 import { LoginPage, CallbackPage, HomePage, LeadsPage } from './pages';
 import { AdminGuard } from './components/AdminGuard';
 import { Toaster } from 'sonner';
+import { ErrorBoundary } from './components/ui/ErrorBoundary';
 
 // Lazy load heavy components for code splitting
 const LandingPagePublic = lazy(() =>
@@ -17,8 +18,8 @@ const LandingPagePublic = lazy(() =>
 const DashboardPage = lazy(() =>
   import('./pages/DashboardPage').then(m => ({ default: m.DashboardPage }))
 );
-const ProfilesPage = lazy(() =>
-  import('./pages/ProfilesPage').then(m => ({ default: m.ProfilesPage }))
+const BrandKit = lazy(() =>
+  import('./pages/BrandKit').then(m => ({ default: m.BrandKit }))
 );
 const TemplatesPage = lazy(() =>
   import('./pages/TemplatePage').then(m => ({ default: m.TemplatePage }))
@@ -109,7 +110,11 @@ export const App: React.FC = () => {
           />
           <Route
             path='/profiles'
-            element={<AuthenticationGuard component={ProfilesPage} />}
+            element={
+              <ErrorBoundary>
+                <AuthenticationGuard component={BrandKit} />
+              </ErrorBoundary>
+            }
           />
           <Route
             path='/templates'
@@ -163,10 +168,11 @@ export const App: React.FC = () => {
         </Routes>
       </Suspense>
 
-      {/* Toast notifications - white background, black text, top-right */}
+      {/* Toast notifications - top-center position with 3s auto-dismiss */}
       <Toaster
-        position='top-right'
+        position='top-center'
         toastOptions={{
+          duration: 3000,
           style: {
             background: 'white',
             color: 'black',
