@@ -216,7 +216,7 @@ export const EmbeddedGenerationFlow: React.FC<EmbeddedGenerationFlowProps> = ({
       userProfileData?.credits?.availableCredits
     );
 
-    if (userProfileData && userProfileData.credits.availableCredits === 0) {
+    if (userProfileData && userProfileData.credits.availableCredits < 1) {
       console.log(
         '[GENERATION] No credits available, redirecting to subscription'
       );

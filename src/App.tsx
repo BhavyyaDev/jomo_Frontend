@@ -7,6 +7,7 @@ import './utils/devTools'; // Enable dev tools in console
 import { LoginPage, CallbackPage, HomePage, LeadsPage } from './pages';
 import { AdminGuard } from './components/AdminGuard';
 import { Toaster } from 'sonner';
+import { ErrorBoundary } from './components/ui/ErrorBoundary';
 
 // Lazy load heavy components for code splitting
 const LandingPagePublic = lazy(() =>
@@ -17,8 +18,8 @@ const LandingPagePublic = lazy(() =>
 const DashboardPage = lazy(() =>
   import('./pages/DashboardPage').then(m => ({ default: m.DashboardPage }))
 );
-const ProfilesPage = lazy(() =>
-  import('./pages/ProfilesPage').then(m => ({ default: m.ProfilesPage }))
+const BrandKit = lazy(() =>
+  import('./pages/BrandKit').then(m => ({ default: m.BrandKit }))
 );
 const TemplatesPage = lazy(() =>
   import('./pages/TemplatePage').then(m => ({ default: m.TemplatePage }))
@@ -50,6 +51,9 @@ const LoadingStatesDemo = lazy(() =>
   import('./components/examples/LoadingStatesDemo').then(m => ({
     default: m.default,
   }))
+);
+const AuthRedirectPage = lazy(() =>
+  import('./pages/AuthRedirectPage').then(m => ({ default: m.AuthRedirectPage }))
 );
 
 export const App: React.FC = () => {
@@ -94,6 +98,12 @@ export const App: React.FC = () => {
           <Route path='/login' element={<LoginPage />} />
           <Route path='/callback' element={<CallbackPage />} />
 
+          {/* Auth redirect - handles post-auth routing based on profile */}
+          <Route
+            path='/auth-redirect'
+            element={<AuthenticationGuard component={AuthRedirectPage} />}
+          />
+
           {/* Protected routes */}
           <Route
             path='/home'
@@ -108,8 +118,12 @@ export const App: React.FC = () => {
             element={<AuthenticationGuard component={LoadingStatesDemo} />}
           />
           <Route
-            path='/profiles'
-            element={<AuthenticationGuard component={ProfilesPage} />}
+            path='/brands'
+            element={
+              <ErrorBoundary>
+                <AuthenticationGuard component={BrandKit} />
+              </ErrorBoundary>
+            }
           />
           <Route
             path='/templates'
@@ -129,29 +143,29 @@ export const App: React.FC = () => {
           />
           <Route path='/admin' element={<AdminGuard component={AdminPage} />} />
 
-          {/* Brand routes */}
+          {/* Legacy brand routes - keeping for backward compatibility */}
           <Route
-            path='/brands'
+            path='/profiles'
             element={<AuthenticationGuard component={BrandsPage} />}
           />
           <Route
-            path='/brands/new'
+            path='/profiles/new'
             element={<AuthenticationGuard component={BrandFlowPage} />}
           />
           <Route
-            path='/brands/new/:step'
+            path='/profiles/new/:step'
             element={<AuthenticationGuard component={BrandFlowPage} />}
           />
           <Route
-            path='/brands/:id'
+            path='/profiles/:id'
             element={<AuthenticationGuard component={BrandViewPage} />}
           />
           <Route
-            path='/brands/:id/edit'
+            path='/profiles/:id/edit'
             element={<AuthenticationGuard component={BrandFlowPage} />}
           />
           <Route
-            path='/brands/:id/edit/:step'
+            path='/profiles/:id/edit/:step'
             element={<AuthenticationGuard component={BrandFlowPage} />}
           />
 
@@ -163,10 +177,11 @@ export const App: React.FC = () => {
         </Routes>
       </Suspense>
 
-      {/* Toast notifications - white background, black text, top-right */}
+      {/* Toast notifications - top-center position with 3s auto-dismiss */}
       <Toaster
-        position='top-right'
+        position='top-center'
         toastOptions={{
+          duration: 3000,
           style: {
             background: 'white',
             color: 'black',

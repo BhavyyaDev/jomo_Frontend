@@ -39,8 +39,11 @@ interface ProductSuggestion {
 
 interface LogoGenerationRequest {
   businessName: string;
-  style: string;
   niche: string;
+  description: string;
+  style: string;
+  additionalContext?: string; // Optional: logoPrompt
+  referenceImage?: File; // Optional: logoReference
 }
 
 interface LogoGenerationResponse {
@@ -502,14 +505,53 @@ class BrandService {
     callApi: CallApiFunction
   ): Promise<string> {
     try {
-      const data: LogoGenerationResponse = await callApi(
-        `${this.baseUrl}/api/suggestions/generate/logo`,
-        {
-          method: 'POST',
-          body: JSON.stringify(request),
+      // If there's a reference image, we need to use FormData
+      if (request.referenceImage) {
+        const formData = new FormData();
+        formData.append('businessName', request.businessName);
+        formData.append('niche', request.niche);
+        formData.append('description', request.description);
+        formData.append('style', request.style);
+
+        if (request.additionalContext) {
+          formData.append('additionalContext', request.additionalContext);
         }
-      );
-      return data.url;
+
+        formData.append('referenceImage', request.referenceImage);
+
+        const data: LogoGenerationResponse = await callApi(
+          `${this.baseUrl}/api/suggestions/generate/logo`,
+          {
+            method: 'POST',
+            body: formData,
+            // Don't set Content-Type header - browser will set it with boundary for FormData
+            headers: undefined,
+          }
+        );
+        return data.url;
+      } else {
+        // No file, use JSON
+        const body: any = {
+          businessName: request.businessName,
+          niche: request.niche,
+          description: request.description,
+          style: request.style,
+        };
+
+        // Add optional additionalContext if provided
+        if (request.additionalContext) {
+          body.additionalContext = request.additionalContext;
+        }
+
+        const data: LogoGenerationResponse = await callApi(
+          `${this.baseUrl}/api/suggestions/generate/logo`,
+          {
+            method: 'POST',
+            body: JSON.stringify(body),
+          }
+        );
+        return data.url;
+      }
     } catch (error) {
       console.error('Logo generation failed', error);
       throw error; // Don't fallback for logo generation

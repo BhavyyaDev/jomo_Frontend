@@ -90,6 +90,7 @@ const Step6_LogoUploadOrGenerate: React.FC<Step6_LogoUploadOrGenerateProps> = ({
           businessName,
           style: logoStyle,
           niche,
+          description: '', // Add required description field
         },
         callApi
       );

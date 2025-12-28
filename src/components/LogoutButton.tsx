@@ -14,6 +14,44 @@ export const LogoutButton: React.FC<LogoutButtonProps> = ({
   const { logout } = useAuth0();
 
   const handleLogout = () => {
+    // Clear all app-related localStorage items before logout
+    try {
+      // Clear user profile data
+      localStorage.removeItem('user_profile_data');
+
+      // Clear active brand/profile
+      localStorage.removeItem('activeProfileID');
+
+      // Clear authentication tokens
+      localStorage.removeItem('authToken');
+      localStorage.removeItem('authTokenExpiry');
+      localStorage.removeItem('auth0_access_token');
+      localStorage.removeItem('auth0_token_expiry');
+
+      // Clear brand creation form drafts
+      localStorage.removeItem('brandFormDraft');
+      localStorage.removeItem('brandDraft');
+
+      // Clear Razorpay keys (payment gateway tracking)
+      localStorage.removeItem('rzp_device_id');
+      localStorage.removeItem('rzp_checkout_anon_id');
+
+      // Clear suggestion cache (all items starting with 'suggestion_cache_')
+      const keys = Object.keys(localStorage);
+      keys.forEach(key => {
+        if (key.startsWith('suggestion_cache_')) {
+          localStorage.removeItem(key);
+        }
+      });
+
+      // Note: We keep 'theme' preference as it's a user preference that should persist
+
+      console.log('[Logout] All app-related localStorage items cleared');
+    } catch (error) {
+      console.error('[Logout] Error clearing localStorage:', error);
+    }
+
+    // Proceed with Auth0 logout
     logout({
       logoutParams: {
         returnTo: window.location.origin,

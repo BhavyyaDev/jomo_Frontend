@@ -25,6 +25,10 @@ export const businessProfileSchema = z.object({
     .string()
     .min(1, 'Business name is required')
     .max(100, 'Business name must be less than 100 characters'),
+  niche: z
+    .string()
+    .min(1, 'Business niche is required')
+    .max(100, 'Niche must be less than 100 characters'),
   tagline: z
     .string()
     .min(1, 'Tagline is required')

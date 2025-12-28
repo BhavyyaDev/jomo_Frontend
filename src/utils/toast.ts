@@ -1,32 +1,59 @@
 /**
  * Toast Notification Utility
  * Wrapper around sonner for consistent notification styling
+ *
+ * Configuration:
+ * - Position: top-center
+ * - Auto-dismiss: 3 seconds
+ * - Animations: fade-in and fade-out
  */
 
 import { toast } from 'sonner';
 
+// Default duration for auto-dismiss (3 seconds as per requirements)
+const DEFAULT_DURATION = 3000;
+
+/**
+ * Show success toast notification
+ * @param message - The success message to display
+ */
+export function showSuccessToast(message: string): void {
+  toast.success(message, {
+    duration: DEFAULT_DURATION,
+  });
+}
+
+/**
+ * Show error toast notification
+ * @param message - The error message to display
+ */
+export function showErrorToast(message: string): void {
+  toast.error(message, {
+    duration: DEFAULT_DURATION,
+  });
+}
+
+/**
+ * Legacy showToast object for backward compatibility
+ */
 export const showToast = {
   success: (message: string) => {
-    toast.success(message, {
-      duration: 4000,
-    });
+    showSuccessToast(message);
   },
 
   error: (message: string) => {
-    toast.error(message, {
-      duration: 5000,
-    });
+    showErrorToast(message);
   },
 
   warning: (message: string) => {
     toast.warning(message, {
-      duration: 4000,
+      duration: DEFAULT_DURATION,
     });
   },
 
   info: (message: string) => {
     toast.info(message, {
-      duration: 4000,
+      duration: DEFAULT_DURATION,
     });
   },
 
