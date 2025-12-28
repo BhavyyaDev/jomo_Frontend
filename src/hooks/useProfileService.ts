@@ -79,9 +79,9 @@ export function useProfileService() {
     (apiProfile: ApiProfile): BusinessProfile => {
       // Convert color palette array to object format
       const colorPalette = {
-        primary: apiProfile.colorPalette[0]?.hex || '#3B82F6',
-        secondary: apiProfile.colorPalette[1]?.hex || '#64748b',
-        accent: apiProfile.colorPalette[2]?.hex || '#f59e0b',
+        primary: apiProfile.colorPalette[0]?.hex || '',
+        secondary: apiProfile.colorPalette[1]?.hex || '',
+        accent: apiProfile.colorPalette[2]?.hex || '',
       };
 
       return {

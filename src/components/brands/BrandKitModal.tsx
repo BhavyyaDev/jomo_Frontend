@@ -403,6 +403,18 @@ const BrandKitModal: React.FC<BrandKitModalProps> = ({
                     </div>
                   ))}
 
+                {/* Show fallback when no fonts exist */}
+                {!formData.typography.primary &&
+                  !formData.typography.secondary && (
+                    <div
+                      className={`py-8 text-center ${theme === 'dark' ? 'text-gray-600' : 'text-gray-500'} text-xs italic`}
+                    >
+                      {isEditing
+                        ? 'Click "Add Typeface" to add fonts'
+                        : 'No typography added yet'}
+                    </div>
+                  )}
+
                 {isEditing &&
                   [
                     formData.typography.primary,
@@ -410,7 +422,7 @@ const BrandKitModal: React.FC<BrandKitModalProps> = ({
                   ].filter(f => f).length < 2 && (
                     <div className='group relative mt-4'>
                       <button
-                        className={`w-full border border-dashed py-4 ${theme === 'dark' ? 'hover:border-teal-550 hover:text-teal-550 border-teal-900/40 text-gray-500' : 'border-teal-300 text-gray-600 hover:border-teal-500 hover:text-teal-600'} flex items-center justify-center gap-2 rounded-xl text-xs font-bold uppercase tracking-wider transition-colors`}
+                        className={`w-full border border-dashed py-4 ${theme === 'dark' ? 'border-teal-900/40 text-gray-500 hover:border-teal-550 hover:text-teal-550' : 'border-teal-300 text-gray-600 hover:border-teal-500 hover:text-teal-600'} flex items-center justify-center gap-2 rounded-xl text-xs font-bold uppercase tracking-wider transition-colors`}
                       >
                         <IconPlus className='h-4 w-4' /> Add Typeface
                       </button>
@@ -456,9 +468,29 @@ const BrandKitModal: React.FC<BrandKitModalProps> = ({
                 >
                   {brand.name}
                 </h2>
-                <p className={`text-lg ${textSecondary} font-serif italic`}>
-                  "{brand.tagline}"
-                </p>
+
+                {/* Editable Tagline */}
+                {isEditing ? (
+                  <input
+                    type='text'
+                    value={formData.tagline}
+                    onChange={e =>
+                      setFormData({ ...formData, tagline: e.target.value })
+                    }
+                    placeholder='Enter tagline (optional)...'
+                    className={`w-full ${inputBg} rounded-lg border ${inputBorder} px-4 py-2 text-center text-lg ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'} font-serif italic placeholder-muted ${inputFocus} focus:outline-none`}
+                  />
+                ) : (
+                  <p className={`text-lg ${textSecondary} font-serif italic`}>
+                    {brand.tagline ? (
+                      `"${brand.tagline}"`
+                    ) : (
+                      <span className={`text-sm ${textMuted}`}>
+                        No tagline added
+                      </span>
+                    )}
+                  </p>
+                )}
               </div>
             </div>
 
@@ -505,45 +537,73 @@ const BrandKitModal: React.FC<BrandKitModalProps> = ({
               </div>
 
               <div className='flex flex-wrap justify-center gap-4'>
-                {(
-                  Object.entries(formData.colorPalette) as [
-                    'primary' | 'secondary' | 'accent',
-                    string,
-                  ][]
-                )
-                  .slice(0, 3)
-                  .map(([key, value]) => (
+                {/* Always show all 3 color slots in edit mode, or only filled ones in view mode */}
+                {(isEditing
+                  ? [
+                      ['primary', formData.colorPalette.primary || '#3B82F6'],
+                      [
+                        'secondary',
+                        formData.colorPalette.secondary || '#64748b',
+                      ],
+                      ['accent', formData.colorPalette.accent || '#f59e0b'],
+                    ]
+                  : (
+                      Object.entries(formData.colorPalette) as [
+                        'primary' | 'secondary' | 'accent',
+                        string,
+                      ][]
+                    ).filter(([_, value]) => value)
+                ).map(([key, value]) => (
+                  <div
+                    key={key}
+                    className='group relative flex flex-col items-center gap-2'
+                  >
                     <div
-                      key={key}
-                      className='group relative flex flex-col items-center gap-2'
+                      className={`h-14 w-14 rounded-full border md:h-16 md:w-16 ${theme === 'dark' ? 'border-white/5' : 'border-gray-200'} relative overflow-hidden shadow-lg transition-transform group-hover:scale-105`}
+                      style={{ backgroundColor: value }}
                     >
-                      <div
-                        className={`h-14 w-14 rounded-full border md:h-16 md:w-16 ${theme === 'dark' ? 'border-white/5' : 'border-gray-200'} relative overflow-hidden shadow-lg transition-transform group-hover:scale-105`}
-                        style={{ backgroundColor: value }}
-                      >
-                        {isEditing && (
-                          <input
-                            type='color'
-                            value={value}
-                            onChange={e => updateColor(key, e.target.value)}
-                            className='absolute -left-1/2 -top-1/2 h-[200%] w-[200%] cursor-pointer opacity-0'
-                          />
-                        )}
-                      </div>
-                      <div className='text-center'>
-                        <p
-                          className={`text-[10px] ${textSecondary} font-mono uppercase`}
-                        >
-                          {value}
-                        </p>
-                        <p
-                          className={`text-[9px] ${theme === 'dark' ? 'text-gray-600' : 'text-gray-500'} font-bold uppercase tracking-wider`}
-                        >
-                          {key}
-                        </p>
-                      </div>
+                      {isEditing && (
+                        <input
+                          type='color'
+                          value={value}
+                          onChange={e =>
+                            updateColor(
+                              key as 'primary' | 'secondary' | 'accent',
+                              e.target.value
+                            )
+                          }
+                          className='absolute -left-1/2 -top-1/2 h-[200%] w-[200%] cursor-pointer opacity-0'
+                        />
+                      )}
                     </div>
-                  ))}
+                    <div className='text-center'>
+                      <p
+                        className={`text-[10px] ${textSecondary} font-mono uppercase`}
+                      >
+                        {value}
+                      </p>
+                      <p
+                        className={`text-[9px] ${theme === 'dark' ? 'text-gray-600' : 'text-gray-500'} font-bold uppercase tracking-wider`}
+                      >
+                        {key}
+                      </p>
+                    </div>
+                  </div>
+                ))}
+
+                {/* Show fallback when no colors exist and not editing */}
+                {!isEditing &&
+                  !(
+                    formData.colorPalette.primary ||
+                    formData.colorPalette.secondary ||
+                    formData.colorPalette.accent
+                  ) && (
+                    <div
+                      className={`py-8 text-center ${theme === 'dark' ? 'text-gray-600' : 'text-gray-500'} text-xs italic`}
+                    >
+                      No colors added yet
+                    </div>
+                  )}
               </div>
             </div>
 
@@ -611,7 +671,7 @@ const BrandKitModal: React.FC<BrandKitModalProps> = ({
                     />
                     <button
                       onClick={addProduct}
-                      className={`${theme === 'dark' ? 'hover:bg-teal-550 hover:border-teal-550 border-teal-900/30 bg-teal-900/20 hover:text-black' : 'border-teal-200 bg-teal-50 hover:border-teal-500 hover:bg-teal-500 hover:text-white'} rounded-xl border p-3 transition-colors`}
+                      className={`${theme === 'dark' ? 'border-teal-900/30 bg-teal-900/20 hover:border-teal-550 hover:bg-teal-550 hover:text-black' : 'border-teal-200 bg-teal-50 hover:border-teal-500 hover:bg-teal-500 hover:text-white'} rounded-xl border p-3 transition-colors`}
                     >
                       <IconPlus className='h-4 w-4' />
                     </button>
@@ -629,57 +689,140 @@ const BrandKitModal: React.FC<BrandKitModalProps> = ({
             </div>
 
             {/* Address Card (Last) */}
-            <div className={`${cardStyle} flex flex-1 items-start gap-4`}>
-              <div
-                className={`h-10 w-10 rounded-full ${theme === 'dark' ? 'text-teal-550 border-teal-500/10 bg-teal-900/10' : 'border-teal-200 bg-teal-50 text-teal-600'} flex shrink-0 items-center justify-center border`}
-              >
-                <IconPin className='h-4 w-4' />
-              </div>
-              <div className='w-full'>
-                <span
-                  className={`text-[10px] uppercase tracking-widest ${textMuted} mb-2 block font-bold`}
+            <div className={`${cardStyle} flex flex-1 flex-col gap-4`}>
+              <div className='flex items-start gap-4'>
+                <div
+                  className={`h-10 w-10 rounded-full ${theme === 'dark' ? 'border-teal-500/10 bg-teal-900/10 text-teal-550' : 'border-teal-200 bg-teal-50 text-teal-600'} flex shrink-0 items-center justify-center border`}
                 >
-                  Corporate Address
-                </span>
-                {isEditing ? (
-                  <textarea
-                    value={
-                      formData.address
-                        ? `${formData.address.street}, ${formData.address.city}, ${formData.address.state}, ${formData.address.country} ${formData.address.zipCode}`
-                        : ''
-                    }
-                    onChange={e => {
-                      // For simplicity, store as a single string
-                      // In production, you'd parse this properly
-                      const addressText = e.target.value;
-                      if (addressText.trim()) {
-                        // Keep existing address structure or create new one
-                        setFormData({
-                          ...formData,
-                          address: formData.address || {
-                            street: addressText,
-                            city: '',
-                            state: '',
-                            country: '',
-                            zipCode: '',
-                          },
-                        });
-                      } else {
-                        setFormData({ ...formData, address: undefined });
-                      }
-                    }}
-                    placeholder='Enter business address...'
-                    className={`w-full ${inputBg} border ${inputBorder} rounded-lg p-2 text-sm ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'} focus:outline-none ${inputFocus} h-20 resize-none`}
-                  />
-                ) : (
+                  <IconPin className='h-4 w-4' />
+                </div>
+                <div className='w-full'>
                   <span
-                    className={`block text-sm font-light leading-relaxed ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}
+                    className={`text-[10px] uppercase tracking-widest ${textMuted} mb-2 block font-bold`}
                   >
-                    {formData.address
-                      ? `${formData.address.street}, ${formData.address.city}, ${formData.address.state}, ${formData.address.country} ${formData.address.zipCode}`
-                      : 'No address registered.'}
+                    Corporate Address
                   </span>
-                )}
+
+                  {isEditing ? (
+                    <div className='space-y-3'>
+                      <input
+                        type='text'
+                        value={formData.address?.street || ''}
+                        onChange={e =>
+                          setFormData({
+                            ...formData,
+                            address: {
+                              ...formData.address,
+                              street: e.target.value,
+                              city: formData.address?.city || '',
+                              state: formData.address?.state || '',
+                              country: formData.address?.country || '',
+                              zipCode: formData.address?.zipCode || '',
+                            },
+                          })
+                        }
+                        placeholder='Street address'
+                        className={`w-full ${inputBg} border ${inputBorder} rounded-lg px-3 py-2 text-sm ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'} placeholder-muted ${inputFocus} focus:outline-none`}
+                      />
+                      <div className='grid grid-cols-2 gap-2'>
+                        <input
+                          type='text'
+                          value={formData.address?.city || ''}
+                          onChange={e =>
+                            setFormData({
+                              ...formData,
+                              address: {
+                                ...formData.address,
+                                street: formData.address?.street || '',
+                                city: e.target.value,
+                                state: formData.address?.state || '',
+                                country: formData.address?.country || '',
+                                zipCode: formData.address?.zipCode || '',
+                              },
+                            })
+                          }
+                          placeholder='City'
+                          className={`w-full ${inputBg} border ${inputBorder} rounded-lg px-3 py-2 text-sm ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'} placeholder-muted ${inputFocus} focus:outline-none`}
+                        />
+                        <input
+                          type='text'
+                          value={formData.address?.state || ''}
+                          onChange={e =>
+                            setFormData({
+                              ...formData,
+                              address: {
+                                ...formData.address,
+                                street: formData.address?.street || '',
+                                city: formData.address?.city || '',
+                                state: e.target.value,
+                                country: formData.address?.country || '',
+                                zipCode: formData.address?.zipCode || '',
+                              },
+                            })
+                          }
+                          placeholder='State'
+                          className={`w-full ${inputBg} border ${inputBorder} rounded-lg px-3 py-2 text-sm ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'} placeholder-muted ${inputFocus} focus:outline-none`}
+                        />
+                      </div>
+                      <div className='grid grid-cols-2 gap-2'>
+                        <input
+                          type='text'
+                          value={formData.address?.country || ''}
+                          onChange={e =>
+                            setFormData({
+                              ...formData,
+                              address: {
+                                ...formData.address,
+                                street: formData.address?.street || '',
+                                city: formData.address?.city || '',
+                                state: formData.address?.state || '',
+                                country: e.target.value,
+                                zipCode: formData.address?.zipCode || '',
+                              },
+                            })
+                          }
+                          placeholder='Country'
+                          className={`w-full ${inputBg} border ${inputBorder} rounded-lg px-3 py-2 text-sm ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'} placeholder-muted ${inputFocus} focus:outline-none`}
+                        />
+                        <input
+                          type='text'
+                          value={formData.address?.zipCode || ''}
+                          onChange={e =>
+                            setFormData({
+                              ...formData,
+                              address: {
+                                ...formData.address,
+                                street: formData.address?.street || '',
+                                city: formData.address?.city || '',
+                                state: formData.address?.state || '',
+                                country: formData.address?.country || '',
+                                zipCode: e.target.value,
+                              },
+                            })
+                          }
+                          placeholder='ZIP Code'
+                          className={`w-full ${inputBg} border ${inputBorder} rounded-lg px-3 py-2 text-sm ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'} placeholder-muted ${inputFocus} focus:outline-none`}
+                        />
+                      </div>
+                    </div>
+                  ) : (
+                    <span
+                      className={`block text-sm font-light leading-relaxed ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}
+                    >
+                      {formData.address
+                        ? [
+                            formData.address.street,
+                            formData.address.city,
+                            formData.address.state,
+                            formData.address.country,
+                            formData.address.zipCode,
+                          ]
+                            .filter(Boolean)
+                            .join(', ')
+                        : 'No address registered.'}
+                    </span>
+                  )}
+                </div>
               </div>
             </div>
           </div>

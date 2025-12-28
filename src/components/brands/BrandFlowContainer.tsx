@@ -381,7 +381,7 @@ const BrandFlowContainer: React.FC<BrandFlowContainerProps> = ({ mode }) => {
       );
 
       // Auto-activate the brand (both create and edit modes)
-      setActiveProfileId(result.id);
+      setActiveProfileId({ id: result.id, name: result.name });
       console.log('Brand auto-activated:', result.id);
 
       // Clear draft after successful submission

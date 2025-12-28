@@ -22,6 +22,45 @@
   display: none; /* Safari and Chrome */
 }
 
+/* Custom styled scrollbar */
+.custom-scrollbar {
+  scrollbar-width: thin; /* Firefox */
+  scrollbar-color: hsl(174 20% 70%) transparent; /* Firefox - thumb and track */
+}
+
+.custom-scrollbar::-webkit-scrollbar {
+  width: 6px; /* Width of scrollbar */
+  height: 6px; /* Height for horizontal scrollbar */
+}
+
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: transparent; /* Track color */
+  border-radius: 10px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: hsl(174 20% 70%); /* Thumb color - light mode */
+  border-radius: 10px;
+  transition: background 0.2s ease;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: hsl(174 30% 60%); /* Thumb color on hover */
+}
+
+/* Dark mode custom scrollbar */
+.dark .custom-scrollbar {
+  scrollbar-color: hsl(174 15% 30%) transparent; /* Firefox dark mode */
+}
+
+.dark .custom-scrollbar::-webkit-scrollbar-thumb {
+  background: hsl(174 15% 30%); /* Thumb color - dark mode */
+}
+
+.dark .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: hsl(174 20% 40%); /* Thumb color on hover - dark mode */
+}
+
 @layer base {
   :root {
     /* Light theme - Clean with teal accents */
@@ -82,11 +121,11 @@
   }
 
   /* Accessibility: Focus indicators */
-  *:focus-visible {
+  *:focus-visible:not(input):not(textarea) {
     @apply outline-none ring-2 ring-teal-600 ring-offset-2;
   }
 
-  .dark *:focus-visible {
+  .dark *:focus-visible:not(input):not(textarea) {
     @apply ring-teal-400 ring-offset-black;
   }
 
@@ -141,5 +180,51 @@
 
   .bg-gradient-theme-subtle {
     @apply bg-gradient-light-subtle dark:bg-gradient-dark-subtle;
+  }
+
+  /* Slide up animation for mobile modal */
+  @keyframes slide-up {
+    from {
+      transform: translateY(100%);
+      opacity: 0;
+    }
+    to {
+      transform: translateY(0);
+      opacity: 1;
+    }
+  }
+
+  .animate-slide-up {
+    animation: slide-up 0.3s ease-out;
+  }
+
+  /* Slide in from right animation for mobile account modal */
+  @keyframes slide-in-right {
+    from {
+      transform: translateX(100%);
+      opacity: 0;
+    }
+    to {
+      transform: translateX(0);
+      opacity: 1;
+    }
+  }
+
+  .animate-slide-in-right {
+    animation: slide-in-right 0.3s ease-out;
+  }
+
+  /* Fade in animation for mobile account modal */
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  .animate-fade-in {
+    animation: fade-in 0.2s ease-out;
   }
 }

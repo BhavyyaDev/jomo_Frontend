@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo, lazy, Suspense } from 'react';
 import { useRecoilState, useRecoilValue } from 'recoil';
+import { useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import {
   businessProfilesState,
@@ -65,6 +66,9 @@ export const BrandKit: React.FC = () => {
   const [activeBrand, setActiveBrand] = useRecoilState(activeProfileIdState);
   const userProfile = useRecoilValue(userProfileDataState);
 
+  // Navigation
+  const navigate = useNavigate();
+
   // Local state
   const [state, setState] = useState<BrandKitState>({
     isCreating: false,
@@ -81,41 +85,32 @@ export const BrandKit: React.FC = () => {
   }, []);
 
   // Restore active brand from localStorage on mount (Requirement 3.6)
-  // This effect runs once after profiles are loaded to restore the active brand
+  // This effect verifies the active brand (set by Recoil atom) exists in profiles
   useEffect(() => {
-    // Only run if we have profiles loaded and haven't set an active brand yet
+    // Only run if we have profiles loaded
     if (profiles.length === 0) {
       return;
     }
 
-    // Check if we already have an active brand set in state
+    // Check if Recoil state already has an active brand (set by atom's effect)
     if (activeBrand && activeBrand.id) {
       // Verify the active brand still exists in the profiles list
       const brandExists = profiles.some(p => p.id === activeBrand.id);
+
       if (brandExists) {
-        console.log(
-          '[BrandKit] Active brand already set and valid:',
-          activeBrand
-        );
+        // Brand is valid, no action needed
         return;
       } else {
         // Active brand no longer exists, clear it
-        console.log(
-          '[BrandKit] Active brand no longer exists, clearing:',
-          activeBrand
-        );
         setActiveBrand(null);
         localStorage.removeItem('activeProfileID');
         return;
       }
     }
 
-    // Try to restore from localStorage
+    // If no active brand in Recoil state, try to restore from localStorage
+    // This handles the case where the atom's effect didn't run or failed
     const savedActiveBrand = loadActiveBrand();
-    console.log(
-      '[BrandKit] Attempting to restore active brand from localStorage:',
-      savedActiveBrand
-    );
 
     if (savedActiveBrand && savedActiveBrand.id) {
       // Find the matching brand in the fetched profiles
@@ -123,11 +118,6 @@ export const BrandKit: React.FC = () => {
 
       if (matchingBrand) {
         // Brand exists, restore it as active
-        console.log('[BrandKit] Restoring active brand:', {
-          id: matchingBrand.id,
-          name: matchingBrand.name,
-        });
-
         // Update the saved brand with current name in case it changed
         const restoredBrand: ActiveBrand = {
           id: matchingBrand.id,
@@ -140,17 +130,11 @@ export const BrandKit: React.FC = () => {
         saveActiveBrand(matchingBrand.id, matchingBrand.name);
       } else {
         // Saved brand no longer exists in the profiles list
-        console.log(
-          '[BrandKit] Saved brand not found in profiles, clearing:',
-          savedActiveBrand
-        );
         setActiveBrand(null);
         localStorage.removeItem('activeProfileID');
       }
-    } else {
-      console.log('[BrandKit] No saved active brand found in localStorage');
     }
-  }, [profiles.length]); // Only re-run when profiles count changes (i.e., after initial load or brand creation/deletion)
+  }, [profiles]); // Only depend on profiles, not on setActiveBrand or activeBrand
 
   /**
    * Load all brand profiles from API
@@ -261,10 +245,16 @@ export const BrandKit: React.FC = () => {
   const handleCreateNew = () => {
     // Check if subscription slots are available (Requirement 4.1, 4.2)
     if (subscription.usedSlots >= subscription.maxSlots) {
-      toast.error('Please upgrade to add more brands', {
-        duration: 3000,
+      toast.error('Brand limit reached. Please upgrade your plan.', {
+        duration: 4000,
         position: 'top-center',
       });
+
+      // Automatically route to subscription page
+      setTimeout(() => {
+        navigate('/subscription');
+      }, 1000);
+
       return;
     }
 

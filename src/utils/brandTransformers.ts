@@ -19,9 +19,11 @@ export interface ProductItem {
  */
 export interface BrandCreationForm extends Omit<BrandFormData, 'products'> {
   logoMode?: 'upload' | 'generate';
+  logoFile?: File | null; // Uploaded logo file
   logoPrompt?: string; // Advanced parameter: additionalContext
-  logoReference?: File; // Advanced parameter: reference image
+  logoReference?: File | null; // Advanced parameter: reference image
   logoPreview?: string | null;
+  productStyle?: string; // Product style/category description
   products: ProductItem[];
 }
 
@@ -31,17 +33,18 @@ export interface BrandCreationForm extends Omit<BrandFormData, 'products'> {
  */
 export interface CreateProfileAPIRequest {
   name: string;
+  niche: string;
   tagline: string;
   description: string;
   logo?: string;
   logoPrompt?: string; // Advanced parameter
   logoReference?: File; // Advanced parameter
-  colorPalette: {
+  colorPalette?: {
     primary: string;
     secondary: string;
     accent: string;
   };
-  typography: { primary: string; secondary: string };
+  typography?: { primary: string; secondary: string };
   products: string[];
   address?: {
     street: string;
@@ -64,14 +67,31 @@ export function transformFormDataToAPI(
 ): CreateProfileAPIRequest {
   const apiData: CreateProfileAPIRequest = {
     name: formData.businessName,
+    niche: formData.niche,
     tagline: formData.tagline,
     description: formData.description,
     logo: formData.logo || formData.logoPreview || undefined,
-    colorPalette: formData.colorPalette, // Use the colorPalette from form
-    typography: formData.typography, // Use the typography from form
     products: formData.products.map(p => p.name), // Convert ProductItem[] to string[]
     address: formData.address, // Include address if provided
   };
+
+  // Only include colorPalette if values are provided
+  if (
+    formData.colorPalette &&
+    (formData.colorPalette.primary ||
+      formData.colorPalette.secondary ||
+      formData.colorPalette.accent)
+  ) {
+    apiData.colorPalette = formData.colorPalette;
+  }
+
+  // Only include typography if values are provided
+  if (
+    formData.typography &&
+    (formData.typography.primary || formData.typography.secondary)
+  ) {
+    apiData.typography = formData.typography;
+  }
 
   // Add advanced logo parameters if provided
   if (formData.logoPrompt) {
@@ -92,6 +112,7 @@ export interface ApiProfile {
   _id: string;
   userId: string;
   name: string;
+  niche: string;
   tagline: string;
   description: string;
   logo?: string;
@@ -128,7 +149,7 @@ export function transformAPIToFormData(
   apiProfile: ApiProfile
 ): BrandCreationForm {
   return {
-    niche: '', // Not stored in API, would need to be tracked separately
+    niche: apiProfile.niche || '',
     businessName: apiProfile.name,
     tagline: apiProfile.tagline,
     description: apiProfile.description,
@@ -138,13 +159,13 @@ export function transformAPIToFormData(
     logoPreview: apiProfile.logo || null,
     colorPaletteChoice: 'custom',
     colorPalette: {
-      primary: apiProfile.colorPalette[0]?.hex || '#3B82F6',
-      secondary: apiProfile.colorPalette[1]?.hex || '#64748b',
-      accent: apiProfile.colorPalette[2]?.hex || '#f59e0b',
+      primary: apiProfile.colorPalette[0]?.hex || '',
+      secondary: apiProfile.colorPalette[1]?.hex || '',
+      accent: apiProfile.colorPalette[2]?.hex || '',
     },
     typography: {
-      primary: apiProfile.typography.primary || 'Inter',
-      secondary: apiProfile.typography.secondary || 'Roboto',
+      primary: apiProfile.typography.primary || '',
+      secondary: apiProfile.typography.secondary || '',
     },
     products: apiProfile.products.map((name, index) => ({
       id: `product-${index}`,
@@ -163,29 +184,30 @@ export function transformAPIToFormData(
  * @returns true if valid, throws error if invalid
  */
 export function validateAPIFormat(apiData: CreateProfileAPIRequest): boolean {
-  // Check colorPalette is an object with required properties
-  if (
-    !apiData.colorPalette ||
-    typeof apiData.colorPalette !== 'object' ||
-    !apiData.colorPalette.primary ||
-    !apiData.colorPalette.secondary ||
-    !apiData.colorPalette.accent
-  ) {
-    throw new Error(
-      'colorPalette must be an object with primary, secondary, and accent properties'
-    );
+  // Check colorPalette if provided - allow partial values
+  if (apiData.colorPalette) {
+    if (typeof apiData.colorPalette !== 'object') {
+      throw new Error('colorPalette must be an object');
+    }
+    // At least one color should be provided if colorPalette exists
+    if (
+      !apiData.colorPalette.primary &&
+      !apiData.colorPalette.secondary &&
+      !apiData.colorPalette.accent
+    ) {
+      throw new Error('colorPalette must have at least one color value');
+    }
   }
 
-  // Check typography has required properties
-  if (
-    !apiData.typography ||
-    typeof apiData.typography !== 'object' ||
-    !apiData.typography.primary ||
-    !apiData.typography.secondary
-  ) {
-    throw new Error(
-      'typography must be an object with primary and secondary properties'
-    );
+  // Check typography if provided - allow partial values
+  if (apiData.typography) {
+    if (typeof apiData.typography !== 'object') {
+      throw new Error('typography must be an object');
+    }
+    // At least one font should be provided if typography exists
+    if (!apiData.typography.primary && !apiData.typography.secondary) {
+      throw new Error('typography must have at least one font value');
+    }
   }
 
   // Check products is array of strings

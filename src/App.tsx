@@ -109,7 +109,7 @@ export const App: React.FC = () => {
             element={<AuthenticationGuard component={LoadingStatesDemo} />}
           />
           <Route
-            path='/profiles'
+            path='/brands'
             element={
               <ErrorBoundary>
                 <AuthenticationGuard component={BrandKit} />
@@ -134,29 +134,29 @@ export const App: React.FC = () => {
           />
           <Route path='/admin' element={<AdminGuard component={AdminPage} />} />
 
-          {/* Brand routes */}
+          {/* Legacy brand routes - keeping for backward compatibility */}
           <Route
-            path='/brands'
+            path='/profiles'
             element={<AuthenticationGuard component={BrandsPage} />}
           />
           <Route
-            path='/brands/new'
+            path='/profiles/new'
             element={<AuthenticationGuard component={BrandFlowPage} />}
           />
           <Route
-            path='/brands/new/:step'
+            path='/profiles/new/:step'
             element={<AuthenticationGuard component={BrandFlowPage} />}
           />
           <Route
-            path='/brands/:id'
+            path='/profiles/:id'
             element={<AuthenticationGuard component={BrandViewPage} />}
           />
           <Route
-            path='/brands/:id/edit'
+            path='/profiles/:id/edit'
             element={<AuthenticationGuard component={BrandFlowPage} />}
           />
           <Route
-            path='/brands/:id/edit/:step'
+            path='/profiles/:id/edit/:step'
             element={<AuthenticationGuard component={BrandFlowPage} />}
           />
 

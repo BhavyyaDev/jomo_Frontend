@@ -69,20 +69,23 @@ export const BrandsPage: React.FC = () => {
 
   const handleActivateBrand = (brandId: string, e: React.MouseEvent) => {
     e.stopPropagation();
-    if (brandId === activeProfileID) {
+    if (brandId === activeProfileID?.id) {
       toast.error('This brand is already active');
       return;
     }
-    setActiveProfileID(brandId);
-    toast.success('Brand activated successfully');
+    const brand = brands.find(b => b.id === brandId);
+    if (brand) {
+      setActiveProfileID({ id: brandId, name: brand.name });
+      toast.success('Brand activated successfully');
+    }
   };
 
-  const activeBrand = brands.find(brand => brand.id === activeProfileID);
+  const activeBrand = brands.find(brand => brand.id === activeProfileID?.id);
 
   // Sort brands to show active brand first
   const sortedBrands = [...brands].sort((a, b) => {
-    if (a.id === activeProfileID) return -1;
-    if (b.id === activeProfileID) return 1;
+    if (a.id === activeProfileID?.id) return -1;
+    if (b.id === activeProfileID?.id) return 1;
     return 0;
   });
 
@@ -206,7 +209,7 @@ export const BrandsPage: React.FC = () => {
               <Card
                 key={brand.id}
                 className={`group relative cursor-pointer transition-all hover:shadow-lg ${
-                  brand.id === activeProfileID
+                  brand.id === activeProfileID?.id
                     ? 'shadow-xl shadow-primary/20 ring-2 ring-primary'
                     : ''
                 }`}
@@ -214,7 +217,7 @@ export const BrandsPage: React.FC = () => {
               >
                 <CardContent className='px-2 pb-3 pt-3 md:px-6 md:pb-6 md:pt-6'>
                   {/* Active Badge */}
-                  {brand.id === activeProfileID && (
+                  {brand.id === activeProfileID?.id && (
                     <div className='absolute right-1.5 top-1.5 flex items-center gap-1 rounded-full bg-primary px-1.5 py-0.5 text-[10px] font-semibold text-primary-foreground md:right-2 md:top-2 md:px-2 md:py-1 md:text-xs'>
                       <div className='h-1.5 w-1.5 animate-pulse rounded-full bg-white md:h-2 md:w-2' />
                       <span className='hidden md:inline'>Active</span>
@@ -295,7 +298,7 @@ export const BrandsPage: React.FC = () => {
                   </div>
 
                   {/* Activate Button or Active Status */}
-                  {brand.id === activeProfileID ? (
+                  {brand.id === activeProfileID?.id ? (
                     <button
                       onClick={e => handleActivateBrand(brand.id, e)}
                       className='flex h-7 w-full cursor-pointer items-center justify-center gap-1.5 rounded-md bg-primary/10 text-xs font-semibold text-primary transition-colors hover:bg-primary/20 md:h-9 md:text-sm'

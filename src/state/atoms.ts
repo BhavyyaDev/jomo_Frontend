@@ -92,6 +92,11 @@ export const activeProfileIdState = atom<ActiveBrand | null>({
     ({ setSelf, onSet }) => {
       // Initialize from localStorage
       const savedActiveId = localStorage.getItem('activeProfileID');
+      console.log(
+        '[Recoil Atom] Initializing activeProfileIdState from localStorage:',
+        savedActiveId
+      );
+
       if (savedActiveId) {
         try {
           // Try to parse as object first (new format)
@@ -102,25 +107,50 @@ export const activeProfileIdState = atom<ActiveBrand | null>({
             parsed.id &&
             parsed.name
           ) {
+            console.log(
+              '[Recoil Atom] Setting active brand from localStorage (object format):',
+              parsed
+            );
             setSelf(parsed as ActiveBrand);
           } else {
             // If it's not a valid object, treat it as legacy string format
             // We'll need to fetch the brand name separately or set a placeholder
+            console.log(
+              '[Recoil Atom] Setting active brand from localStorage (legacy string format):',
+              savedActiveId
+            );
             setSelf({ id: savedActiveId, name: '' });
           }
-        } catch {
+        } catch (error) {
           // If JSON parse fails, it's a legacy string ID
           // Store as object with empty name for backward compatibility
+          console.log(
+            '[Recoil Atom] JSON parse failed, treating as legacy string:',
+            savedActiveId
+          );
           setSelf({ id: savedActiveId, name: '' });
         }
+      } else {
+        console.log('[Recoil Atom] No saved active brand in localStorage');
       }
 
       // Persist to localStorage on changes
       onSet(newBrand => {
+        console.log(
+          '[Recoil Atom] onSet triggered, new brand value:',
+          newBrand
+        );
         if (newBrand) {
           // Store as JSON object
+          console.log(
+            '[Recoil Atom] Saving to localStorage:',
+            JSON.stringify(newBrand)
+          );
           localStorage.setItem('activeProfileID', JSON.stringify(newBrand));
         } else {
+          console.log(
+            '[Recoil Atom] Removing from localStorage (brand is null)'
+          );
           localStorage.removeItem('activeProfileID');
         }
       });
@@ -247,55 +277,7 @@ export interface BusinessProfile {
 
 export const businessProfilesState = atom<BusinessProfile[]>({
   key: 'businessProfilesState',
-  default: [
-    {
-      id: 'profile-demo-1',
-      userId: 'user-demo-456',
-      name: 'Tech Startup',
-      tagline: 'Innovation at its finest',
-      description: 'A cutting-edge technology startup focused on AI solutions',
-      logo: 'https://picsum.photos/100/100?random=1',
-      colorPalette: {
-        primary: '#0ea5e9',
-        secondary: '#64748b',
-        accent: '#f59e0b',
-      },
-      typography: {
-        primary: 'Inter',
-        secondary: 'Poppins',
-      },
-      address: {
-        street: '123 Tech Street',
-        city: 'San Francisco',
-        state: 'CA',
-        country: 'USA',
-        zipCode: '94105',
-      },
-      products: ['AI Solutions', 'Machine Learning', 'Data Analytics'],
-      createdAt: new Date('2024-01-01'),
-      updatedAt: new Date('2024-01-15'),
-    },
-    {
-      id: 'profile-demo-2',
-      userId: 'user-demo-456',
-      name: 'Creative Agency',
-      tagline: 'Bringing ideas to life',
-      description:
-        'A full-service creative agency specializing in brand design',
-      colorPalette: {
-        primary: '#8b5cf6',
-        secondary: '#64748b',
-        accent: '#f59e0b',
-      },
-      typography: {
-        primary: 'Poppins',
-        secondary: 'Inter',
-      },
-      products: ['Brand Design', 'Web Development', 'Marketing'],
-      createdAt: new Date('2024-01-05'),
-      updatedAt: new Date('2024-01-20'),
-    },
-  ],
+  default: [], // Empty array - profiles will be loaded from API
 });
 
 export const selectedProfileState = atom<BusinessProfile | null>({

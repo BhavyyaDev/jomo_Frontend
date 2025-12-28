@@ -60,11 +60,27 @@ interface FormData {
 }
 
 // Masonry Column Component with animation direction
-const MasonryColumn = ({ images, direction }: { images: string[]; direction: 'up' | 'down' }) => (
-  <div className={`flex flex-col gap-3 sm:gap-4 ${direction === 'up' ? 'animate-scroll-up' : 'animate-scroll-down'}`}>
+const MasonryColumn = ({
+  images,
+  direction,
+}: {
+  images: string[];
+  direction: 'up' | 'down';
+}) => (
+  <div
+    className={`flex flex-col gap-3 sm:gap-4 ${direction === 'up' ? 'animate-scroll-up' : 'animate-scroll-down'}`}
+  >
     {[...images, ...images].map((src, i) => (
-      <div key={i} className='aspect-[3/4] w-full overflow-hidden rounded-xl border border-white/20 shadow-lg sm:rounded-2xl'>
-        <img src={src} alt='Template' className='h-full w-full object-cover' loading='lazy' />
+      <div
+        key={i}
+        className='aspect-[3/4] w-full overflow-hidden rounded-xl border border-white/20 shadow-lg sm:rounded-2xl'
+      >
+        <img
+          src={src}
+          alt='Template'
+          className='h-full w-full object-cover'
+          loading='lazy'
+        />
       </div>
     ))}
   </div>
@@ -73,45 +89,61 @@ const MasonryColumn = ({ images, direction }: { images: string[]; direction: 'up
 export const LeadsPage: React.FC = () => {
   const navigate = useNavigate();
   const [showModal, setShowModal] = useState(false);
-  const [formData, setFormData] = useState<FormData>({ email: '', countryCode: '+91', phone: '' });
+  const [formData, setFormData] = useState<FormData>({
+    email: '',
+    countryCode: '+91',
+    phone: '',
+  });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
-  const [timeLeft, setTimeLeft] = useState({ days: 0, hours: 0, minutes: 0, seconds: 0 });
+  const [timeLeft, setTimeLeft] = useState({
+    days: 0,
+    hours: 0,
+    minutes: 0,
+    seconds: 0,
+  });
 
   // Countdown timer - ends Dec 25, 2025
   useEffect(() => {
     const targetDate = new Date('2025-12-25T23:59:59').getTime();
-    
+
     const updateTimer = () => {
       const now = new Date().getTime();
       const difference = targetDate - now;
-      
+
       if (difference > 0) {
         setTimeLeft({
           days: Math.floor(difference / (1000 * 60 * 60 * 24)),
-          hours: Math.floor((difference % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60)),
+          hours: Math.floor(
+            (difference % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60)
+          ),
           minutes: Math.floor((difference % (1000 * 60 * 60)) / (1000 * 60)),
           seconds: Math.floor((difference % (1000 * 60)) / 1000),
         });
       }
     };
-    
+
     updateTimer();
     const interval = setInterval(updateTimer, 1000);
     return () => clearInterval(interval);
   }, []);
 
-  useEffect(() => { window.scrollTo(0, 0); }, []);
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, []);
 
   useEffect(() => {
     document.body.style.overflow = showModal ? 'hidden' : 'unset';
-    return () => { document.body.style.overflow = 'unset'; };
+    return () => {
+      document.body.style.overflow = 'unset';
+    };
   }, [showModal]);
 
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
-      if (!(e.target as HTMLElement).closest('.country-dropdown')) setIsDropdownOpen(false);
+      if (!(e.target as HTMLElement).closest('.country-dropdown'))
+        setIsDropdownOpen(false);
     };
     document.addEventListener('click', handleClickOutside);
     return () => document.removeEventListener('click', handleClickOutside);
@@ -121,7 +153,7 @@ export const LeadsPage: React.FC = () => {
     const { name, value } = e.target;
     setFormData(prev => ({
       ...prev,
-      [name]: name === 'phone' ? value.replace(/\D/g, '').slice(0, 12) : value
+      [name]: name === 'phone' ? value.replace(/\D/g, '').slice(0, 12) : value,
     }));
     setError(null);
   };
@@ -160,13 +192,20 @@ export const LeadsPage: React.FC = () => {
     setFormData({ email: '', countryCode: '+91', phone: '' });
   };
 
-  const selectedCountry = countryCodes.find(c => c.code === formData.countryCode);
+  const selectedCountry = countryCodes.find(
+    c => c.code === formData.countryCode
+  );
 
   return (
     <>
       <Helmet>
-        <title>Jomobit - Beyond Beautiful | AI-Powered Festival Excellence</title>
-        <meta name='description' content='Create stunning festival posters with AI.' />
+        <title>
+          Jomobit - Beyond Beautiful | AI-Powered Festival Excellence
+        </title>
+        <meta
+          name='description'
+          content='Create stunning festival posters with AI.'
+        />
       </Helmet>
 
       <div className='relative min-h-screen overflow-hidden bg-[#080808]'>
@@ -174,7 +213,10 @@ export const LeadsPage: React.FC = () => {
         <div className='absolute inset-0 z-0 flex gap-2 px-2 sm:gap-3 sm:px-3 lg:gap-4 lg:px-4'>
           {/* Column 1 - Scrolls Down */}
           <div className='flex-1'>
-            <MasonryColumn images={showcaseImages.slice(0, 4)} direction='down' />
+            <MasonryColumn
+              images={showcaseImages.slice(0, 4)}
+              direction='down'
+            />
           </div>
           {/* Column 2 - Scrolls Up */}
           <div className='flex-1'>
@@ -182,7 +224,10 @@ export const LeadsPage: React.FC = () => {
           </div>
           {/* Column 3 - Scrolls Down (hidden on small mobile) */}
           <div className='hidden flex-1 xs:block sm:block'>
-            <MasonryColumn images={showcaseImages.slice(4, 8)} direction='down' />
+            <MasonryColumn
+              images={showcaseImages.slice(4, 8)}
+              direction='down'
+            />
           </div>
           {/* Column 4 - Scrolls Up (tablet+) */}
           <div className='hidden flex-1 md:block'>
@@ -190,7 +235,10 @@ export const LeadsPage: React.FC = () => {
           </div>
           {/* Column 5 - Scrolls Down (desktop) */}
           <div className='hidden flex-1 lg:block'>
-            <MasonryColumn images={showcaseImages.slice(3, 7)} direction='down' />
+            <MasonryColumn
+              images={showcaseImages.slice(3, 7)}
+              direction='down'
+            />
           </div>
         </div>
 
@@ -225,7 +273,7 @@ export const LeadsPage: React.FC = () => {
               <span className='text-[9px] font-black uppercase tracking-wider text-yellow-400 sm:text-[10px] lg:text-xs'>
                 Christmas AI Special:
               </span>
-              <span className='text-[9px] font-black uppercase tracking-wider text-black bg-white px-1.5 py-0.5 rounded sm:text-[10px] lg:text-xs'>
+              <span className='rounded bg-white px-1.5 py-0.5 text-[9px] font-black uppercase tracking-wider text-black sm:text-[10px] lg:text-xs'>
                 Professional Marketing in Seconds
               </span>
             </div>
@@ -241,17 +289,22 @@ export const LeadsPage: React.FC = () => {
             {/* Subheadline - Bigger */}
             <p className='mb-6 max-w-xs text-sm font-extrabold uppercase leading-relaxed tracking-wide text-white sm:mb-8 sm:max-w-lg sm:text-base md:max-w-xl md:text-lg lg:mb-10 lg:max-w-2xl lg:text-xl xl:text-2xl'>
               Your Entire Holiday Campaign.{' '}
-              <span className='text-red-500 underline decoration-red-500 decoration-2 underline-offset-2 sm:underline-offset-4'>Auto-Generated.</span>
+              <span className='text-red-500 underline decoration-red-500 decoration-2 underline-offset-2 sm:underline-offset-4'>
+                Auto-Generated.
+              </span>
               <br className='sm:hidden' />
               <span className='sm:inline'> </span>
-              On-Brand Posters in <span className='text-[#00E5BC]'>10 Seconds.</span>
+              On-Brand Posters in{' '}
+              <span className='text-[#00E5BC]'>10 Seconds.</span>
             </p>
 
             {/* Hero Countdown Timer */}
             <div className='mb-6 sm:mb-8'>
               <div className='mb-3 flex items-center justify-center gap-2'>
                 <Clock className='h-3.5 w-3.5 text-yellow-400 sm:h-4 sm:w-4' />
-                <span className='text-[10px] font-black uppercase tracking-wider text-yellow-400 sm:text-xs'>Christmas Offer Ends In</span>
+                <span className='text-[10px] font-black uppercase tracking-wider text-yellow-400 sm:text-xs'>
+                  Christmas Offer Ends In
+                </span>
               </div>
               <div className='flex justify-center gap-2 sm:gap-3'>
                 {[
@@ -261,7 +314,7 @@ export const LeadsPage: React.FC = () => {
                   { value: timeLeft.seconds, label: 'Sec' },
                 ].map((item, i) => (
                   <div key={i} className='flex flex-col items-center'>
-                    <div className='flex h-10 w-10 items-center justify-center rounded-lg bg-black/50 border border-yellow-500/30 sm:h-12 sm:w-12 sm:rounded-xl'>
+                    <div className='flex h-10 w-10 items-center justify-center rounded-lg border border-yellow-500/30 bg-black/50 sm:h-12 sm:w-12 sm:rounded-xl'>
                       <span className='text-lg font-black text-white sm:text-xl'>
                         {String(item.value).padStart(2, '0')}
                       </span>
@@ -295,33 +348,59 @@ export const LeadsPage: React.FC = () => {
               <div>
                 {/* Logo */}
                 <div className='mb-8'>
-                  <Logo variant='full' className='h-16 w-auto sm:h-20 lg:h-24 xl:h-28' />
+                  <Logo
+                    variant='full'
+                    className='h-16 w-auto sm:h-20 lg:h-24 xl:h-28'
+                  />
                 </div>
 
                 <h2 className='mb-8 text-4xl font-black uppercase leading-[0.9] tracking-tight text-white sm:text-6xl lg:text-7xl xl:text-8xl'>
-                  One Engine.<br />
-                  <span className='text-[#00E5BC]'>Infinite</span><br />
+                  One Engine.
+                  <br />
+                  <span className='text-[#00E5BC]'>Infinite</span>
+                  <br />
                   <span className='text-white'>Content.</span>
                 </h2>
                 <p className='mb-10 text-base font-extrabold uppercase tracking-wider text-white/60 sm:text-lg lg:text-xl'>
-                  Everything you need to scale your holiday presence to 10M+ impressions.
+                  Everything you need to scale your holiday presence to 10M+
+                  impressions.
                 </p>
 
                 {/* Features Grid */}
                 <div className='mb-10 grid grid-cols-2 gap-5 sm:gap-8 lg:gap-10'>
                   {[
-                    { Icon: Zap, title: 'Ultra Fast 10s', subtitle: 'Generation' },
-                    { Icon: Globe, title: 'Multi-Language', subtitle: 'Support' },
-                    { Icon: FileImage, title: 'Print-Ready 4K', subtitle: 'PDF/PNG' },
-                    { Icon: Smartphone, title: 'Mobile-First', subtitle: 'Templates' },
+                    {
+                      Icon: Zap,
+                      title: 'Ultra Fast 10s',
+                      subtitle: 'Generation',
+                    },
+                    {
+                      Icon: Globe,
+                      title: 'Multi-Language',
+                      subtitle: 'Support',
+                    },
+                    {
+                      Icon: FileImage,
+                      title: 'Print-Ready 4K',
+                      subtitle: 'PDF/PNG',
+                    },
+                    {
+                      Icon: Smartphone,
+                      title: 'Mobile-First',
+                      subtitle: 'Templates',
+                    },
                   ].map((feature, i) => (
                     <div key={i} className='flex items-start gap-3 sm:gap-4'>
                       <div className='flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-xl bg-[#00E5BC]/20 sm:h-14 sm:w-14 lg:h-16 lg:w-16'>
                         <feature.Icon className='h-5 w-5 text-[#00E5BC] sm:h-6 sm:w-6 lg:h-7 lg:w-7' />
                       </div>
                       <div>
-                        <p className='text-sm font-black uppercase tracking-wider text-white sm:text-base lg:text-lg'>{feature.title}</p>
-                        <p className='text-sm font-bold uppercase tracking-wider text-white/50 sm:text-base'>{feature.subtitle}</p>
+                        <p className='text-sm font-black uppercase tracking-wider text-white sm:text-base lg:text-lg'>
+                          {feature.title}
+                        </p>
+                        <p className='text-sm font-bold uppercase tracking-wider text-white/50 sm:text-base'>
+                          {feature.subtitle}
+                        </p>
                       </div>
                     </div>
                   ))}
@@ -329,7 +408,7 @@ export const LeadsPage: React.FC = () => {
 
                 <button
                   onClick={() => setShowModal(true)}
-                  className='rounded-full bg-red-600 px-10 py-4 text-base font-black uppercase tracking-wider text-white shadow-[0_0_30px_rgba(239,68,68,0.4)] transition-all hover:bg-red-500 hover:shadow-[0_0_50px_rgba(239,68,68,0.5)] hover:scale-105 active:scale-[0.98] sm:px-12 sm:py-5 sm:text-lg lg:text-xl'
+                  className='rounded-full bg-red-600 px-10 py-4 text-base font-black uppercase tracking-wider text-white shadow-[0_0_30px_rgba(239,68,68,0.4)] transition-all hover:scale-105 hover:bg-red-500 hover:shadow-[0_0_50px_rgba(239,68,68,0.5)] active:scale-[0.98] sm:px-12 sm:py-5 sm:text-lg lg:text-xl'
                 >
                   Start Free Trial
                 </button>
@@ -343,17 +422,37 @@ export const LeadsPage: React.FC = () => {
                     <div className='grid h-full grid-cols-2 gap-2 sm:gap-3'>
                       {/* Column 1 - Scrolls Up */}
                       <div className='animate-section-scroll-up flex flex-col gap-2 sm:gap-3'>
-                        {[...showcaseImages.slice(0, 4), ...showcaseImages.slice(0, 4)].map((src, i) => (
-                          <div key={i} className='aspect-[3/4] w-full flex-shrink-0 overflow-hidden rounded-xl sm:rounded-2xl'>
-                            <img src={src} alt='AI Generated' className='h-full w-full object-cover' />
+                        {[
+                          ...showcaseImages.slice(0, 4),
+                          ...showcaseImages.slice(0, 4),
+                        ].map((src, i) => (
+                          <div
+                            key={i}
+                            className='aspect-[3/4] w-full flex-shrink-0 overflow-hidden rounded-xl sm:rounded-2xl'
+                          >
+                            <img
+                              src={src}
+                              alt='AI Generated'
+                              className='h-full w-full object-cover'
+                            />
                           </div>
                         ))}
                       </div>
                       {/* Column 2 - Scrolls Down */}
                       <div className='animate-section-scroll-down flex flex-col gap-2 sm:gap-3'>
-                        {[...showcaseImages.slice(4, 8), ...showcaseImages.slice(4, 8)].map((src, i) => (
-                          <div key={i} className='aspect-[3/4] w-full flex-shrink-0 overflow-hidden rounded-xl sm:rounded-2xl'>
-                            <img src={src} alt='AI Generated' className='h-full w-full object-cover' />
+                        {[
+                          ...showcaseImages.slice(4, 8),
+                          ...showcaseImages.slice(4, 8),
+                        ].map((src, i) => (
+                          <div
+                            key={i}
+                            className='aspect-[3/4] w-full flex-shrink-0 overflow-hidden rounded-xl sm:rounded-2xl'
+                          >
+                            <img
+                              src={src}
+                              alt='AI Generated'
+                              className='h-full w-full object-cover'
+                            />
                           </div>
                         ))}
                       </div>
@@ -361,7 +460,9 @@ export const LeadsPage: React.FC = () => {
                   </div>
                   <div className='mt-4 flex items-center justify-center gap-3 rounded-2xl bg-[#00E5BC]/10 py-4'>
                     <CheckCircle2 className='h-5 w-5 text-[#00E5BC] sm:h-6 sm:w-6' />
-                    <span className='text-sm font-black uppercase tracking-wider text-white sm:text-base'>AI Processing Complete</span>
+                    <span className='text-sm font-black uppercase tracking-wider text-white sm:text-base'>
+                      AI Processing Complete
+                    </span>
                   </div>
                 </div>
               </div>
@@ -381,18 +482,38 @@ export const LeadsPage: React.FC = () => {
 
             <div className='grid gap-6 sm:grid-cols-3 sm:gap-8 lg:gap-10'>
               {[
-                { Icon: Palette, num: '1', title: 'Brand Sync', desc: 'Our AI extracts your hex codes and logo instantly.' },
-                { Icon: LayoutGrid, num: '2', title: 'Generate', desc: 'Select from 100k+ high-performance templates.' },
-                { Icon: Send, num: '3', title: 'Dominate', desc: 'Launch pixel-perfect 4K designs to every platform.' },
+                {
+                  Icon: Palette,
+                  num: '1',
+                  title: 'Brand Sync',
+                  desc: 'Our AI extracts your hex codes and logo instantly.',
+                },
+                {
+                  Icon: LayoutGrid,
+                  num: '2',
+                  title: 'Generate',
+                  desc: 'Select from 100k+ high-performance templates.',
+                },
+                {
+                  Icon: Send,
+                  num: '3',
+                  title: 'Dominate',
+                  desc: 'Launch pixel-perfect 4K designs to every platform.',
+                },
               ].map((step, i) => (
-                <div key={i} className='group rounded-2xl border border-white/10 bg-white/[0.02] p-8 transition-all duration-300 hover:border-[#00E5BC]/40 hover:bg-[#00E5BC]/5 sm:rounded-3xl sm:p-10 lg:p-12'>
+                <div
+                  key={i}
+                  className='group rounded-2xl border border-white/10 bg-white/[0.02] p-8 transition-all duration-300 hover:border-[#00E5BC]/40 hover:bg-[#00E5BC]/5 sm:rounded-3xl sm:p-10 lg:p-12'
+                >
                   <div className='mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-2xl bg-[#111] shadow-lg transition-all duration-300 group-hover:bg-[#00E5BC]/20 sm:mb-8 sm:h-20 sm:w-20 lg:h-24 lg:w-24'>
                     <step.Icon className='h-7 w-7 text-[#00E5BC] sm:h-8 sm:w-8 lg:h-10 lg:w-10' />
                   </div>
                   <h3 className='mb-3 text-lg font-black uppercase text-white sm:mb-4 sm:text-xl lg:text-2xl'>
                     {step.num}. {step.title}
                   </h3>
-                  <p className='text-sm font-medium text-white/50 sm:text-base lg:text-lg'>{step.desc}</p>
+                  <p className='text-sm font-medium text-white/50 sm:text-base lg:text-lg'>
+                    {step.desc}
+                  </p>
                 </div>
               ))}
             </div>
@@ -404,7 +525,10 @@ export const LeadsPage: React.FC = () => {
           <div className='mx-auto max-w-5xl'>
             {/* Logo */}
             <div className='mb-10 flex justify-center sm:mb-12'>
-              <Logo variant='icon' className='h-14 w-14 sm:h-16 sm:w-16 lg:h-20 lg:w-20' />
+              <Logo
+                variant='icon'
+                className='h-14 w-14 sm:h-16 sm:w-16 lg:h-20 lg:w-20'
+              />
             </div>
 
             <h2 className='mb-3 text-5xl font-black uppercase leading-[0.85] tracking-tight text-white sm:mb-4 sm:text-7xl lg:text-8xl xl:text-9xl'>
@@ -414,7 +538,8 @@ export const LeadsPage: React.FC = () => {
               Win?
             </h2>
             <p className='mb-8 text-base font-extrabold uppercase italic tracking-wider text-white/50 sm:mb-10 sm:text-lg lg:text-xl'>
-              Limited spots available for the 2025 beta launch.<br />
+              Limited spots available for the 2025 beta launch.
+              <br />
               Join 12,000+ winners today.
             </p>
 
@@ -422,7 +547,9 @@ export const LeadsPage: React.FC = () => {
             <div className='mb-10 sm:mb-14'>
               <div className='mb-4 flex items-center justify-center gap-2'>
                 <Clock className='h-4 w-4 text-red-500 sm:h-5 sm:w-5' />
-                <span className='text-xs font-black uppercase tracking-wider text-red-500 sm:text-sm'>Christmas Offer Ends In</span>
+                <span className='text-xs font-black uppercase tracking-wider text-red-500 sm:text-sm'>
+                  Christmas Offer Ends In
+                </span>
               </div>
               <div className='flex justify-center gap-2 sm:gap-4'>
                 {[
@@ -432,7 +559,7 @@ export const LeadsPage: React.FC = () => {
                   { value: timeLeft.seconds, label: 'Secs' },
                 ].map((item, i) => (
                   <div key={i} className='flex flex-col items-center'>
-                    <div className='flex h-14 w-14 items-center justify-center rounded-xl bg-white/5 border border-white/10 sm:h-20 sm:w-20 sm:rounded-2xl lg:h-24 lg:w-24'>
+                    <div className='flex h-14 w-14 items-center justify-center rounded-xl border border-white/10 bg-white/5 sm:h-20 sm:w-20 sm:rounded-2xl lg:h-24 lg:w-24'>
                       <span className='text-2xl font-black text-white sm:text-4xl lg:text-5xl'>
                         {String(item.value).padStart(2, '0')}
                       </span>
@@ -447,9 +574,11 @@ export const LeadsPage: React.FC = () => {
 
             <button
               onClick={() => setShowModal(true)}
-              className='w-full max-w-lg rounded-full bg-red-600 px-12 py-6 text-xl font-black uppercase tracking-wider text-white shadow-[0_0_50px_rgba(239,68,68,0.4)] transition-all hover:bg-red-500 hover:shadow-[0_0_80px_rgba(239,68,68,0.5)] hover:scale-105 active:scale-[0.98] sm:py-7 sm:text-2xl lg:max-w-xl lg:py-8 lg:text-3xl'
+              className='w-full max-w-lg rounded-full bg-red-600 px-12 py-6 text-xl font-black uppercase tracking-wider text-white shadow-[0_0_50px_rgba(239,68,68,0.4)] transition-all hover:scale-105 hover:bg-red-500 hover:shadow-[0_0_80px_rgba(239,68,68,0.5)] active:scale-[0.98] sm:py-7 sm:text-2xl lg:max-w-xl lg:py-8 lg:text-3xl'
             >
-              Activate Free<br />Credits
+              Activate Free
+              <br />
+              Credits
             </button>
           </div>
         </section>
@@ -458,12 +587,14 @@ export const LeadsPage: React.FC = () => {
         {showModal && (
           <div className='fixed inset-0 z-50 flex items-center justify-center overflow-y-auto p-2 sm:p-4 lg:p-6'>
             {/* Backdrop */}
-            <div className='absolute inset-0 bg-black/85 backdrop-blur-sm' onClick={closeModal} />
+            <div
+              className='absolute inset-0 bg-black/85 backdrop-blur-sm'
+              onClick={closeModal}
+            />
 
             {/* Modal Container - Fixed overflow */}
-            <div className='relative my-auto w-full max-w-[96%] animate-modal-in sm:max-w-[480px] lg:max-w-[820px]'>
+            <div className='animate-modal-in relative my-auto w-full max-w-[96%] sm:max-w-[480px] lg:max-w-[820px]'>
               <div className='max-h-[92vh] overflow-y-auto rounded-2xl border border-white/10 shadow-2xl sm:max-h-[90vh] sm:rounded-3xl lg:flex lg:max-h-none lg:overflow-visible lg:rounded-[2rem]'>
-                
                 {/* Left Panel - Orange/Red Gradient - Compact on mobile */}
                 <div className='relative overflow-hidden rounded-t-2xl bg-gradient-to-br from-orange-500 via-red-500 to-red-600 p-4 sm:rounded-t-3xl sm:p-6 lg:w-[42%] lg:rounded-l-[2rem] lg:rounded-tr-none lg:p-8'>
                   {/* Decorative glows */}
@@ -479,36 +610,54 @@ export const LeadsPage: React.FC = () => {
                       {/* Headline - Inline on mobile */}
                       <h2 className='text-lg font-black uppercase italic leading-[0.95] tracking-tight text-white sm:mb-4 sm:text-2xl lg:text-3xl'>
                         <span className='sm:hidden'>Your Gift is Ready</span>
-                        <span className='hidden sm:inline'>Your Christmas<br />Gift is Ready.</span>
+                        <span className='hidden sm:inline'>
+                          Your Christmas
+                          <br />
+                          Gift is Ready.
+                        </span>
                       </h2>
                     </div>
 
                     {/* Description - Hidden on mobile */}
                     <p className='mb-3 hidden text-xs font-medium leading-relaxed text-white/90 sm:mb-5 sm:block sm:text-sm lg:mb-6'>
-                      Claim your 25 free credits and transform your holiday marketing in seconds.
+                      Claim your 25 free credits and transform your holiday
+                      marketing in seconds.
                     </p>
 
                     {/* Features - Single row on mobile */}
                     <div className='flex flex-wrap gap-x-3 gap-y-1 sm:mb-5 sm:flex-col sm:gap-2.5 lg:mb-6'>
-                      {['100K+ Templates', 'Auto-Brand', '4K Downloads'].map((feature, i) => (
-                        <div key={i} className='flex items-center gap-1 sm:gap-2'>
-                          <CheckCircle2 className='h-2.5 w-2.5 text-white sm:h-4 sm:w-4' />
-                          <span className='text-[9px] font-bold uppercase tracking-wider text-white sm:text-xs'>{feature}</span>
-                        </div>
-                      ))}
+                      {['100K+ Templates', 'Auto-Brand', '4K Downloads'].map(
+                        (feature, i) => (
+                          <div
+                            key={i}
+                            className='flex items-center gap-1 sm:gap-2'
+                          >
+                            <CheckCircle2 className='h-2.5 w-2.5 text-white sm:h-4 sm:w-4' />
+                            <span className='text-[9px] font-bold uppercase tracking-wider text-white sm:text-xs'>
+                              {feature}
+                            </span>
+                          </div>
+                        )
+                      )}
                     </div>
 
                     {/* Testimonial - Hidden on mobile */}
                     <div className='hidden rounded-xl bg-black/20 p-3 backdrop-blur-sm sm:block sm:rounded-2xl sm:p-4'>
                       <div className='mb-1.5 flex gap-0.5 sm:mb-2'>
                         {[1, 2, 3, 4, 5].map(i => (
-                          <Star key={i} className='h-2.5 w-2.5 fill-yellow-400 text-yellow-400 sm:h-3 sm:w-3' />
+                          <Star
+                            key={i}
+                            className='h-2.5 w-2.5 fill-yellow-400 text-yellow-400 sm:h-3 sm:w-3'
+                          />
                         ))}
                       </div>
                       <p className='mb-1.5 text-[10px] italic text-white/90 sm:mb-2 sm:text-xs'>
-                        "Jomobit saved us over $2000 in design fees this month alone."
+                        "Jomobit saved us over $2000 in design fees this month
+                        alone."
                       </p>
-                      <p className='text-[9px] font-bold uppercase tracking-wider text-white/70 sm:text-[10px]'>— Sarah K., CEO</p>
+                      <p className='text-[9px] font-bold uppercase tracking-wider text-white/70 sm:text-[10px]'>
+                        — Sarah K., CEO
+                      </p>
                     </div>
                   </div>
                 </div>
@@ -531,109 +680,131 @@ export const LeadsPage: React.FC = () => {
                     </span>
                   </div>
 
-                      {/* Headline */}
-                      <h3 className='mb-1 text-lg font-black uppercase leading-tight tracking-tight text-white sm:mb-2 sm:text-2xl lg:text-3xl'>
-                        Claim Your Free Access
-                      </h3>
-                      <p className='mb-3 text-[9px] text-white/40 sm:mb-5 sm:text-xs lg:mb-6'>
-                        Join 10,000+ businesses automating their marketing with AI.
-                      </p>
+                  {/* Headline */}
+                  <h3 className='mb-1 text-lg font-black uppercase leading-tight tracking-tight text-white sm:mb-2 sm:text-2xl lg:text-3xl'>
+                    Claim Your Free Access
+                  </h3>
+                  <p className='mb-3 text-[9px] text-white/40 sm:mb-5 sm:text-xs lg:mb-6'>
+                    Join 10,000+ businesses automating their marketing with AI.
+                  </p>
 
-                      {/* Form - Compact spacing on mobile */}
-                      <form onSubmit={handleSubmit} className='space-y-2.5 sm:space-y-4'>
-                        {/* Email */}
-                        <div>
-                          <label className='mb-1 block text-[8px] font-bold uppercase tracking-wider text-white/40 sm:mb-2 sm:text-[10px]'>
-                            Corporate Email Address
-                          </label>
-                          <input
-                            type='email'
-                            name='email'
-                            value={formData.email}
-                            onChange={handleInputChange}
-                            placeholder='EX: NAME@COMPANY.COM'
-                            required
-                            className='h-10 w-full rounded-lg border border-white/10 bg-white/5 px-3 text-xs font-medium text-white placeholder-white/20 transition-all focus:border-white/30 focus:bg-white/[0.08] focus:outline-none sm:h-12 sm:rounded-xl sm:px-4 sm:text-sm'
-                          />
-                        </div>
+                  {/* Form - Compact spacing on mobile */}
+                  <form
+                    onSubmit={handleSubmit}
+                    className='space-y-2.5 sm:space-y-4'
+                  >
+                    {/* Email */}
+                    <div>
+                      <label className='mb-1 block text-[8px] font-bold uppercase tracking-wider text-white/40 sm:mb-2 sm:text-[10px]'>
+                        Corporate Email Address
+                      </label>
+                      <input
+                        type='email'
+                        name='email'
+                        value={formData.email}
+                        onChange={handleInputChange}
+                        placeholder='EX: NAME@COMPANY.COM'
+                        required
+                        className='h-10 w-full rounded-lg border border-white/10 bg-white/5 px-3 text-xs font-medium text-white placeholder-white/20 transition-all focus:border-white/30 focus:bg-white/[0.08] focus:outline-none sm:h-12 sm:rounded-xl sm:px-4 sm:text-sm'
+                      />
+                    </div>
 
-                        {/* Phone */}
-                        <div>
-                          <label className='mb-1 block text-[8px] font-bold uppercase tracking-wider text-white/40 sm:mb-2 sm:text-[10px]'>
-                            WhatsApp Number
-                          </label>
-                          <div className='flex gap-1.5 sm:gap-2'>
-                            {/* Country Selector */}
-                            <div className='country-dropdown relative'>
-                              <button
-                                type='button'
-                                onClick={() => setIsDropdownOpen(!isDropdownOpen)}
-                                className='flex h-10 w-[68px] items-center justify-between rounded-lg border border-white/10 bg-white/5 px-2 text-[11px] font-medium text-white transition-all hover:bg-white/[0.08] focus:outline-none sm:h-12 sm:w-[85px] sm:rounded-xl sm:px-3 sm:text-sm'
-                              >
-                                <span className='truncate'>{selectedCountry?.country} {formData.countryCode}</span>
-                                <ChevronDown className={`h-2.5 w-2.5 flex-shrink-0 text-white/40 transition-transform sm:h-3.5 sm:w-3.5 ${isDropdownOpen ? 'rotate-180' : ''}`} />
-                              </button>
-
-                              {isDropdownOpen && (
-                                <div className='absolute left-0 top-full z-50 mt-1 max-h-36 w-36 overflow-y-auto rounded-lg border border-white/10 bg-[#1a1a1a] shadow-2xl sm:mt-2 sm:max-h-48 sm:w-48 sm:rounded-xl'>
-                                  {countryCodes.map(country => (
-                                    <button
-                                      key={country.code}
-                                      type='button'
-                                      onClick={() => { setFormData(prev => ({ ...prev, countryCode: country.code })); setIsDropdownOpen(false); }}
-                                      className={`flex w-full items-center gap-1 px-2.5 py-1.5 text-left text-[11px] transition-colors hover:bg-white/5 sm:gap-2 sm:px-3 sm:py-2.5 sm:text-sm ${formData.countryCode === country.code ? 'bg-white/10' : ''}`}
-                                    >
-                                      <span className='font-medium text-white'>{country.country}</span>
-                                      <span className='flex-1 truncate text-white/50'>{country.name}</span>
-                                      <span className='text-white/30'>{country.code}</span>
-                                    </button>
-                                  ))}
-                                </div>
-                              )}
-                            </div>
-
-                            <input
-                              type='tel'
-                              name='phone'
-                              value={formData.phone}
-                              onChange={handleInputChange}
-                              placeholder='98765 43210'
-                              required
-                              className='h-10 flex-1 rounded-lg border border-white/10 bg-white/5 px-3 text-xs font-medium text-white placeholder-white/20 transition-all focus:border-white/30 focus:bg-white/[0.08] focus:outline-none sm:h-12 sm:rounded-xl sm:px-4 sm:text-sm'
+                    {/* Phone */}
+                    <div>
+                      <label className='mb-1 block text-[8px] font-bold uppercase tracking-wider text-white/40 sm:mb-2 sm:text-[10px]'>
+                        WhatsApp Number
+                      </label>
+                      <div className='flex gap-1.5 sm:gap-2'>
+                        {/* Country Selector */}
+                        <div className='country-dropdown relative'>
+                          <button
+                            type='button'
+                            onClick={() => setIsDropdownOpen(!isDropdownOpen)}
+                            className='flex h-10 w-[68px] items-center justify-between rounded-lg border border-white/10 bg-white/5 px-2 text-[11px] font-medium text-white transition-all hover:bg-white/[0.08] focus:outline-none sm:h-12 sm:w-[85px] sm:rounded-xl sm:px-3 sm:text-sm'
+                          >
+                            <span className='truncate'>
+                              {selectedCountry?.country} {formData.countryCode}
+                            </span>
+                            <ChevronDown
+                              className={`h-2.5 w-2.5 flex-shrink-0 text-white/40 transition-transform sm:h-3.5 sm:w-3.5 ${isDropdownOpen ? 'rotate-180' : ''}`}
                             />
-                          </div>
+                          </button>
+
+                          {isDropdownOpen && (
+                            <div className='absolute left-0 top-full z-50 mt-1 max-h-36 w-36 overflow-y-auto rounded-lg border border-white/10 bg-[#1a1a1a] shadow-2xl sm:mt-2 sm:max-h-48 sm:w-48 sm:rounded-xl'>
+                              {countryCodes.map(country => (
+                                <button
+                                  key={country.code}
+                                  type='button'
+                                  onClick={() => {
+                                    setFormData(prev => ({
+                                      ...prev,
+                                      countryCode: country.code,
+                                    }));
+                                    setIsDropdownOpen(false);
+                                  }}
+                                  className={`flex w-full items-center gap-1 px-2.5 py-1.5 text-left text-[11px] transition-colors hover:bg-white/5 sm:gap-2 sm:px-3 sm:py-2.5 sm:text-sm ${formData.countryCode === country.code ? 'bg-white/10' : ''}`}
+                                >
+                                  <span className='font-medium text-white'>
+                                    {country.country}
+                                  </span>
+                                  <span className='flex-1 truncate text-white/50'>
+                                    {country.name}
+                                  </span>
+                                  <span className='text-white/30'>
+                                    {country.code}
+                                  </span>
+                                </button>
+                              ))}
+                            </div>
+                          )}
                         </div>
 
-                        {/* Error */}
-                        {error && (
-                          <p className='text-center text-[9px] font-medium text-red-400 sm:text-xs'>{error}</p>
-                        )}
+                        <input
+                          type='tel'
+                          name='phone'
+                          value={formData.phone}
+                          onChange={handleInputChange}
+                          placeholder='98765 43210'
+                          required
+                          className='h-10 flex-1 rounded-lg border border-white/10 bg-white/5 px-3 text-xs font-medium text-white placeholder-white/20 transition-all focus:border-white/30 focus:bg-white/[0.08] focus:outline-none sm:h-12 sm:rounded-xl sm:px-4 sm:text-sm'
+                        />
+                      </div>
+                    </div>
 
-                        {/* Submit Button */}
-                        <button
-                          type='submit'
-                          disabled={isSubmitting}
-                          className='group flex h-10 w-full items-center justify-center gap-1.5 rounded-lg bg-red-600 text-[11px] font-black uppercase tracking-wider text-white shadow-lg transition-all hover:bg-red-500 active:scale-[0.98] disabled:opacity-60 sm:h-12 sm:gap-2 sm:rounded-xl sm:text-sm'
-                        >
-                          {isSubmitting ? (
-                            <>
-                              <Loader2 className='h-4 w-4 animate-spin sm:h-5 sm:w-5' />
-                              <span>Loading Your Credits...</span>
-                            </>
-                          ) : (
-                            <>
-                              Activate My Credits
-                              <ArrowRight className='h-3 w-3 transition-transform group-hover:translate-x-1 sm:h-4 sm:w-4' />
-                            </>
-                          )}
-                        </button>
+                    {/* Error */}
+                    {error && (
+                      <p className='text-center text-[9px] font-medium text-red-400 sm:text-xs'>
+                        {error}
+                      </p>
+                    )}
 
-                        {/* Terms - Hidden on very small screens */}
-                        <p className='hidden text-center text-[8px] uppercase leading-relaxed tracking-wider text-white/20 sm:block sm:text-[9px]'>
-                          By clicking, you agree to our terms.<br />
-                          Instant 4K generation unlocked after verification.
-                        </p>
-                      </form>
+                    {/* Submit Button */}
+                    <button
+                      type='submit'
+                      disabled={isSubmitting}
+                      className='group flex h-10 w-full items-center justify-center gap-1.5 rounded-lg bg-red-600 text-[11px] font-black uppercase tracking-wider text-white shadow-lg transition-all hover:bg-red-500 active:scale-[0.98] disabled:opacity-60 sm:h-12 sm:gap-2 sm:rounded-xl sm:text-sm'
+                    >
+                      {isSubmitting ? (
+                        <>
+                          <Loader2 className='h-4 w-4 animate-spin sm:h-5 sm:w-5' />
+                          <span>Loading Your Credits...</span>
+                        </>
+                      ) : (
+                        <>
+                          Activate My Credits
+                          <ArrowRight className='h-3 w-3 transition-transform group-hover:translate-x-1 sm:h-4 sm:w-4' />
+                        </>
+                      )}
+                    </button>
+
+                    {/* Terms - Hidden on very small screens */}
+                    <p className='hidden text-center text-[8px] uppercase leading-relaxed tracking-wider text-white/20 sm:block sm:text-[9px]'>
+                      By clicking, you agree to our terms.
+                      <br />
+                      Instant 4K generation unlocked after verification.
+                    </p>
+                  </form>
                 </div>
               </div>
             </div>

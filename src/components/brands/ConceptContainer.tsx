@@ -31,13 +31,13 @@ const INITIAL_FORM_STATE: BrandCreationForm = {
   logoPreview: null,
   colorPaletteChoice: 'custom',
   colorPalette: {
-    primary: '#3B82F6',
-    secondary: '#64748b',
-    accent: '#f59e0b',
+    primary: '',
+    secondary: '',
+    accent: '',
   },
   typography: {
-    primary: 'Inter',
-    secondary: 'Roboto',
+    primary: '',
+    secondary: '',
   },
   products: [],
   includeAddress: false,
@@ -97,7 +97,7 @@ const ConceptContainer: React.FC<ConceptContainerProps> = ({
       console.log('[ConceptContainer] Submitting brand creation:', apiData);
 
       // Call Profile_Service to create the brand
-      const newBrand = await createProfile(apiData);
+      const newBrand = await createProfile(apiData as any);
 
       console.log('[ConceptContainer] Brand created successfully:', newBrand);
 
