@@ -52,6 +52,9 @@ const LoadingStatesDemo = lazy(() =>
     default: m.default,
   }))
 );
+const AuthRedirectPage = lazy(() =>
+  import('./pages/AuthRedirectPage').then(m => ({ default: m.AuthRedirectPage }))
+);
 
 export const App: React.FC = () => {
   const { isLoading, isAuthenticated } = useAuth0();
@@ -94,6 +97,12 @@ export const App: React.FC = () => {
           <Route path='/leads' element={<LeadsPage />} />
           <Route path='/login' element={<LoginPage />} />
           <Route path='/callback' element={<CallbackPage />} />
+
+          {/* Auth redirect - handles post-auth routing based on profile */}
+          <Route
+            path='/auth-redirect'
+            element={<AuthenticationGuard component={AuthRedirectPage} />}
+          />
 
           {/* Protected routes */}
           <Route

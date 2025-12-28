@@ -7,6 +7,7 @@ import {
   saveFormDraft,
   loadFormDraft,
   clearFormDraft,
+  type FormDraftStorage,
 } from '../../utils/brandStorage';
 import { transformFormDataToAPI } from '../../utils/brandTransformers';
 import type { BrandCreationForm } from '../../utils/brandTransformers';
@@ -15,6 +16,8 @@ import ConceptFlux from './ConceptFlux';
 interface ConceptContainerProps {
   onCancel: () => void;
   onSuccess: (brandName: string) => void;
+  /** Skip draft check - used when new user is creating their first brand */
+  skipDraftCheck?: boolean;
 }
 
 // Initial form state
@@ -47,6 +50,7 @@ const INITIAL_FORM_STATE: BrandCreationForm = {
 const ConceptContainer: React.FC<ConceptContainerProps> = ({
   onCancel,
   onSuccess,
+  skipDraftCheck = false,
 }) => {
   const theme = useRecoilValue(themeState);
   const { createProfile } = useProfileService();
@@ -56,16 +60,55 @@ const ConceptContainer: React.FC<ConceptContainerProps> = ({
   const [currentStep, setCurrentStep] = useState(0);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  
+  // Draft resume dialog state
+  const [showDraftDialog, setShowDraftDialog] = useState(false);
+  const [pendingDraft, setPendingDraft] = useState<FormDraftStorage | null>(null);
 
-  // Load form draft on mount
+  // Check for draft on mount
   useEffect(() => {
-    const draft = loadFormDraft();
-    if (draft) {
-      console.log('[ConceptContainer] Restoring form draft:', draft);
-      setFormData(draft.formData);
-      setCurrentStep(draft.currentStep);
+    if (skipDraftCheck) {
+      console.log('[ConceptContainer] Skipping draft check for new user');
+      // Clear any existing draft for fresh start
+      clearFormDraft();
+      return;
     }
-  }, []);
+    
+    const draft = loadFormDraft();
+    if (draft && (draft.formData.businessName || draft.formData.niche)) {
+      console.log('[ConceptContainer] Found existing draft:', draft);
+      setPendingDraft(draft);
+      setShowDraftDialog(true);
+    }
+  }, [skipDraftCheck]);
+
+  // Handle resume draft
+  const handleResumeDraft = () => {
+    if (pendingDraft) {
+      console.log('[ConceptContainer] Resuming draft');
+      setFormData(pendingDraft.formData);
+      setCurrentStep(pendingDraft.currentStep);
+      toast.success('Draft resumed successfully');
+    }
+    setShowDraftDialog(false);
+    setPendingDraft(null);
+  };
+
+  // Handle start fresh
+  const handleStartFresh = () => {
+    console.log('[ConceptContainer] Starting fresh, clearing draft');
+    clearFormDraft();
+    setFormData(INITIAL_FORM_STATE);
+    setCurrentStep(0);
+    setShowDraftDialog(false);
+    setPendingDraft(null);
+  };
+
+  // Format timestamp for display
+  const formatTimestamp = (timestamp: number): string => {
+    const date = new Date(timestamp);
+    return date.toLocaleString();
+  };
 
   // Save form draft whenever formData or currentStep changes
   useEffect(() => {
@@ -130,6 +173,44 @@ const ConceptContainer: React.FC<ConceptContainerProps> = ({
           : 'bg-gray-50 bg-[radial-gradient(circle_at_center,_#e0f2f1_0%,_#f9fafb_100%)]'
       }`}
     >
+      {/* Draft Resume Dialog */}
+      {showDraftDialog && pendingDraft && (
+        <div className='fixed inset-0 z-[70] flex items-center justify-center bg-background/80 p-4 backdrop-blur-sm'>
+          <div className='w-full max-w-md rounded-lg border border-border bg-background p-6 shadow-lg'>
+            <h2 className='mb-2 text-xl font-bold text-foreground'>Resume Draft?</h2>
+            <p className='mb-4 text-muted-foreground'>
+              {Date.now() - pendingDraft.timestamp > 24 * 60 * 60 * 1000
+                ? 'We found a draft from more than 24 hours ago. Would you like to resume it or start fresh?'
+                : 'We found a saved draft. Would you like to continue where you left off?'}
+            </p>
+            <div className='mb-6 space-y-2 text-sm'>
+              <p>
+                <span className='font-medium text-foreground'>Business Name:</span>{' '}
+                <span className='text-foreground'>{pendingDraft.formData.businessName || 'Not set'}</span>
+              </p>
+              <p>
+                <span className='font-medium text-foreground'>Last Saved:</span>{' '}
+                <span className='text-foreground'>{formatTimestamp(pendingDraft.timestamp)}</span>
+              </p>
+            </div>
+            <div className='flex gap-3'>
+              <button
+                onClick={handleStartFresh}
+                className='flex-1 rounded-md bg-secondary px-4 py-2 text-secondary-foreground hover:bg-secondary/80'
+              >
+                Start Fresh
+              </button>
+              <button
+                onClick={handleResumeDraft}
+                className='flex-1 rounded-md bg-primary px-4 py-2 text-primary-foreground hover:bg-primary/90'
+              >
+                Resume
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Error Toast - Fixed position at top center */}
       {error && (
         <div

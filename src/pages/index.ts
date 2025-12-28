@@ -14,3 +14,4 @@ export { HomePage } from './HomePage';
 export { LandingPagePublic } from './LandingPagePublic';
 export { LeadsPage } from './LeadsPage';
 export { BrandKit } from './BrandKit';
+export { AuthRedirectPage } from './AuthRedirectPage';

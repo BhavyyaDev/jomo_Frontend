@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo, lazy, Suspense } from 'react';
 import { useRecoilState, useRecoilValue } from 'recoil';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import {
   businessProfilesState,
@@ -31,6 +31,8 @@ interface BrandKitState {
   viewingBrandId: string | null;
   /** Flag indicating if profiles are being loaded */
   isLoading: boolean;
+  /** Flag to skip draft check when opening creation flow (for new users) */
+  skipDraftCheck: boolean;
 }
 
 /**
@@ -68,16 +70,32 @@ export const BrandKit: React.FC = () => {
 
   // Navigation
   const navigate = useNavigate();
+  const location = useLocation();
 
   // Local state
   const [state, setState] = useState<BrandKitState>({
     isCreating: false,
     viewingBrandId: null,
     isLoading: false,
+    skipDraftCheck: false,
   });
 
   // Services
   const profileService = useProfileService();
+
+  // Auto-open creation flow if navigated with openCreateBrand state (e.g., from HomePage when user has no brands)
+  useEffect(() => {
+    const locationState = location.state as { openCreateBrand?: boolean; skipDraftCheck?: boolean } | null;
+    if (locationState?.openCreateBrand) {
+      setState(prev => ({ 
+        ...prev, 
+        isCreating: true,
+        skipDraftCheck: locationState?.skipDraftCheck || false
+      }));
+      // Clear the state to prevent re-opening on subsequent renders
+      navigate(location.pathname, { replace: true, state: {} });
+    }
+  }, [location.state, location.pathname, navigate]);
 
   // Load profiles on mount (Requirement 1.2)
   useEffect(() => {
@@ -389,6 +407,7 @@ export const BrandKit: React.FC = () => {
         <ConceptContainer
           onCancel={handleCancelCreation}
           onSuccess={handleCreationSuccess}
+          skipDraftCheck={state.skipDraftCheck}
         />
       </Suspense>
     );

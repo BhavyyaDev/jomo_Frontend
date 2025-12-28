@@ -2,15 +2,12 @@ import { useAuth0 } from '@auth0/auth0-react';
 import React, { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { cacheToken, getCachedToken } from '../services/tokenService';
-import { PageLoader } from '../components/PageLoader';
 import { ThemeToggle } from '../components/ThemeToggle';
 import { Logo } from '../components/ui/Logo';
-import { useApiService } from '../services/apiService';
 
 export const CallbackPage: React.FC = () => {
   const { isAuthenticated, getAccessTokenSilently, error } = useAuth0();
   const navigate = useNavigate();
-  const { callApi } = useApiService();
 
   useEffect(() => {
     const handleToken = async () => {
@@ -29,17 +26,17 @@ export const CallbackPage: React.FC = () => {
             console.log('Using cached token:', token);
           }
 
-          // Redirect to home - HomePage will handle brand check
-          navigate('/home', { replace: true });
+          // Redirect to auth-redirect page which handles profile fetch and routing
+          navigate('/auth-redirect', { replace: true });
         } catch (error) {
           console.error('Error in callback flow:', error);
-          // Fallback to home on error
-          navigate('/home', { replace: true });
+          // Fallback to auth-redirect on error
+          navigate('/auth-redirect', { replace: true });
         }
       }
     };
     handleToken();
-  }, [isAuthenticated, getAccessTokenSilently, navigate, callApi]);
+  }, [isAuthenticated, getAccessTokenSilently, navigate]);
 
   if (error) {
     return (
@@ -137,7 +134,7 @@ export const CallbackPage: React.FC = () => {
 
   return (
     <div className='bg-gradient-theme relative flex min-h-screen items-center justify-center overflow-hidden p-4'>
-      {/* Enhanced gradient decorative elements for loading state */}
+      {/* Gradient decorative elements */}
       <div className='absolute inset-0 overflow-hidden'>
         <div className='dark:to-teal-900/8 absolute -right-40 -top-40 h-80 w-80 rounded-full bg-gradient-to-bl from-teal-200/25 to-teal-300/15 blur-3xl dark:from-teal-800/15'></div>
         <div className='absolute -bottom-40 -left-40 h-80 w-80 rounded-full bg-gradient-to-tr from-white/30 to-teal-100/20 blur-3xl dark:from-gray-800/30 dark:to-teal-900/15'></div>
@@ -159,18 +156,29 @@ export const CallbackPage: React.FC = () => {
       {/* Loading content */}
       <div className='relative z-10 text-center'>
         <div className='mb-6 inline-flex items-center justify-center'>
-          <Logo variant='icon' className='h-32 w-32 animate-pulse' />
+          <Logo variant='icon' className='h-24 w-24 animate-pulse md:h-32 md:w-32' />
         </div>
 
-        <div className='animate-fade-in rounded-3xl border border-border bg-card p-8 shadow-2xl backdrop-blur-xl'>
-          <PageLoader />
-          <div className='mt-6'>
+        <div className='animate-fade-in rounded-3xl border border-border bg-card/80 p-8 shadow-2xl backdrop-blur-xl'>
+          {/* Spinner */}
+          <div className='mb-6 flex justify-center'>
+            <div className='h-12 w-12 animate-spin rounded-full border-4 border-primary/30 border-t-primary'></div>
+          </div>
+          
+          <div>
             <h2 className='mb-2 font-heading text-xl font-semibold text-card-foreground'>
               Completing Sign In
             </h2>
             <p className='text-muted-foreground'>
               Please wait while we securely authenticate you...
             </p>
+          </div>
+
+          {/* Progress dots */}
+          <div className='mt-6 flex justify-center gap-2'>
+            <div className='h-2 w-2 animate-bounce rounded-full bg-primary' style={{ animationDelay: '0ms' }}></div>
+            <div className='h-2 w-2 animate-bounce rounded-full bg-primary' style={{ animationDelay: '150ms' }}></div>
+            <div className='h-2 w-2 animate-bounce rounded-full bg-primary' style={{ animationDelay: '300ms' }}></div>
           </div>
         </div>
       </div>
