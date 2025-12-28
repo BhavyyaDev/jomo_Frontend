@@ -445,8 +445,8 @@ const CreativeStudioModal: React.FC<ModalProps> = props => {
 
   // Get active brand name
   const activeBrandName =
-    businessProfiles.find(profile => profile.id === activeProfileId)?.name ||
-    'Unknown Brand';
+    businessProfiles.find(profile => profile.id === activeProfileId?.id)
+      ?.name || 'Unknown Brand';
 
   useEffect(() => {
     const checkMobile = () => setIsMobile(window.innerWidth < 768);
@@ -720,7 +720,7 @@ const CreativeStudioModal: React.FC<ModalProps> = props => {
       const backendPosterType = mapPosterTypeToBackend(posterType);
 
       const response = await generatePoster(
-        activeProfileId,
+        activeProfileId?.id || '',
         props.template.id,
         backendPosterType,
         aspectRatio as '1:1' | '9:16' | '16:9' | '4:3',

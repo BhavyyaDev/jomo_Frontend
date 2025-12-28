@@ -250,7 +250,7 @@ export const TemplateDetailModal: React.FC<TemplateDetailModalProps> = ({
         setErrorMessage(null);
 
         const response = await generatePoster(
-          activeProfileId,
+          activeProfileId?.id || '',
           template.id,
           selectedPosterType,
           selectedAspectRatio,

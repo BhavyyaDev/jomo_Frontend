@@ -63,10 +63,13 @@ const config: Config = {
           300: "#5eead4",
           400: "#2dd4bf",
           500: "#14b8a6",
+          550: "#00dfd8", // Custom teal-550 for active badges and accents
           600: "#008080", // Main teal color from the design
           700: "#0f766e",
           800: "#115e59",
           900: "#134e4a",
+          925: "#0b322e", // Custom dark teal for backgrounds
+          950: "#042f2e",
         },
         // Modal UI colors
         primaryDark: '#0a0a0a',

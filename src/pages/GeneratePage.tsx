@@ -50,7 +50,7 @@ export const GeneratePage: React.FC = () => {
     }
 
     // Check 2: Does user have credits?
-    if (userProfileData && userProfileData.credits.availableCredits === 0) {
+    if (userProfileData && userProfileData.credits.availableCredits < 1) {
       toast.error('You have no credits available. Please upgrade your plan.');
       navigate('/subscription?tab=plans');
       return;

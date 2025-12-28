@@ -145,11 +145,33 @@ export const ProfileList: React.FC<ProfileListProps> = ({
 
   useEffect(() => {
     if (activeProfileID) {
-      localStorage.setItem('activeProfileID', activeProfileID || '');
+      // Store as object to match the new format used by BrandKit
+      const brand = profiles.find(p => p.id === activeProfileID);
+      if (brand) {
+        localStorage.setItem(
+          'activeProfileID',
+          JSON.stringify({ id: activeProfileID, name: brand.name })
+        );
+      }
     } else {
-      setActiveProfileID(localStorage.getItem('activeProfileID') || null);
+      // Try to load from localStorage
+      const saved = localStorage.getItem('activeProfileID');
+      if (saved) {
+        try {
+          const parsed = JSON.parse(saved);
+          // Handle both old string format and new object format
+          if (typeof parsed === 'string') {
+            setActiveProfileID(parsed);
+          } else if (parsed && parsed.id) {
+            setActiveProfileID(parsed.id);
+          }
+        } catch {
+          // Legacy string format
+          setActiveProfileID(saved);
+        }
+      }
     }
-  }, [activeProfileID]);
+  }, [activeProfileID, profiles]);
 
   const handleSearchChange = (search: string) => {
     onFiltersChange({ ...filters, search });

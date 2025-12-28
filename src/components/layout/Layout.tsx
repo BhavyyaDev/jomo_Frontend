@@ -3,7 +3,11 @@ import { Sidebar } from './Sidebar';
 import { MobileBottomNav } from './MobileBottomNav';
 import { useAuth0 } from '@auth0/auth0-react';
 import { getCachedToken } from '../../services/tokenService';
-import { creditBalanceState, authState } from '../../state/atoms';
+import {
+  creditBalanceState,
+  authState,
+  userProfileDataState,
+} from '../../state/atoms';
 import { useRecoilState } from 'recoil';
 import { useApiService } from '../../services/apiService';
 
@@ -62,6 +66,7 @@ export const Layout: React.FC<LayoutProps> = ({
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [auth, setAuth] = useRecoilState(authState);
   const [, setCreditBalance] = useRecoilState(creditBalanceState);
+  const [, setUserProfileData] = useRecoilState(userProfileDataState);
   const { callApi } = useApiService(); // Use your custom API service
 
   // Close sidebar on window resize to desktop
@@ -149,13 +154,15 @@ export const Layout: React.FC<LayoutProps> = ({
           setCreditBalance(credits.availableCredits);
 
           // Store full profile data in Recoil (includes brands, plan, credits)
-          // console.log('[LAYOUT] Setting userProfileData:', data.profile);
-          // console.log('[LAYOUT] Credits in profile:', data.profile.credits);
-          // console.log('[LAYOUT] Available credits:', data.profile.credits.availableCredits);
-          // setUserProfileData(data.profile);
+          console.log('[LAYOUT] Setting userProfileData:', data.profile);
+          setUserProfileData(data.profile);
 
-          // console.log('[LAYOUT] Profile data fetched and stored in Recoil');
-          // console.log('[LAYOUT] Updated Recoil auth and credits', user, credits);
+          console.log('[LAYOUT] Profile data fetched and stored in Recoil');
+          console.log(
+            '[LAYOUT] Updated Recoil auth and credits',
+            user,
+            credits
+          );
         } else {
           console.warn('Failed to fetch profile data', data);
         }
