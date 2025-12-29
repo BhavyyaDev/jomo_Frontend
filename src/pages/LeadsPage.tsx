@@ -273,20 +273,18 @@ export const LeadsPage: React.FC = () => {
               <span className='text-[9px] font-black uppercase tracking-wider text-yellow-400 sm:text-[10px] lg:text-xs'>
                 #1 AI Engine for Content Creation
               </span>
-              <span className='rounded bg-white px-1.5 py-0.5 text-[9px] font-black uppercase tracking-wider text-black sm:text-[10px] lg:text-xs'>
-                Built for SMEs
-              </span>
+              
             </div>
 
             {/* Main Headline - Big and Bold */}
-            <h1 className='mb-1 text-4xl font-black uppercase leading-[0.85] tracking-tighter text-white drop-shadow-2xl sm:mb-2 sm:text-6xl md:text-7xl lg:text-[100px] xl:text-[120px]'>
+            <h1 className='mb-1 text-4xl font-black uppercase leading-[0.85] tracking-tighter text-white drop-shadow-2xl sm:mb-2 sm:text-6xl md:text-7xl lg:text-[80px] xl:text-[100px]'>
               World-Class
             </h1>
-            <h1 className='mb-1 text-4xl font-black uppercase leading-[0.85] tracking-tighter text-white drop-shadow-2xl sm:mb-2 sm:text-6xl md:text-7xl lg:text-[100px] xl:text-[120px]'>
+            <h1 className='mb-1 text-4xl font-black uppercase leading-[0.85] tracking-tighter text-white drop-shadow-2xl sm:mb-2 sm:text-6xl md:text-7xl lg:text-[80px] xl:text-[100px]'>
               Festive Posts
             </h1>
-            <h1 className='mb-6 text-4xl font-black uppercase italic leading-[0.85] tracking-tighter text-[#00E5BC] drop-shadow-[0_0_60px_rgba(0,229,188,0.6)] sm:mb-8 sm:text-6xl md:text-7xl lg:mb-10 lg:text-[100px] xl:text-[120px]'>
-              Your Brand
+            <h1 className='mb-6 text-4xl font-black uppercase italic leading-[0.85] tracking-tighter text-[#00E5BC] drop-shadow-[0_0_60px_rgba(0,229,188,0.6)] sm:mb-8 sm:text-6xl md:text-7xl lg:mb-10 lg:text-[80px] xl:text-[100px]'>
+              For Your Brand
             </h1>
 
             {/* Subheadline - Centered */}
