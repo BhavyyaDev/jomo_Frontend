@@ -282,8 +282,8 @@ const ConceptFlux: React.FC<ConceptFluxProps> = ({
       {currentStep === 0 && (
         <div className='mx-auto w-full max-w-3xl space-y-6 duration-500 animate-in fade-in md:space-y-8'>
           <h2 className='font-display text-3xl font-bold leading-tight text-foreground md:text-5xl'>
-            First, what <span className='text-primary'>world</span> does your
-            brand inhabit?
+            First, what is the <span className='text-primary'>type</span> of your business?
+            
           </h2>
 
           {!isCustomNiche ? (
@@ -363,7 +363,7 @@ const ConceptFlux: React.FC<ConceptFluxProps> = ({
       {currentStep === 1 && (
         <div className='mx-auto w-full max-w-3xl space-y-6 duration-500 animate-in fade-in'>
           <h2 className='font-display text-3xl font-bold leading-tight text-foreground md:text-5xl'>
-            What should we <span className='text-primary'>call</span> it?
+            What is the <span className='text-primary'>name</span> of your business?
           </h2>
           <input
             ref={inputRef as React.RefObject<HTMLInputElement>}
@@ -447,7 +447,7 @@ const ConceptFlux: React.FC<ConceptFluxProps> = ({
             {/* Left: Input Area */}
             <div className='flex flex-col space-y-6'>
               <h2 className='font-display text-3xl font-bold leading-tight text-foreground md:text-5xl'>
-                Describe its <span className='text-primary'>essence</span>.
+                Tell us in  <span className='text-primary'>detail</span> about your business.
               </h2>
 
               <div className='relative'>
@@ -748,9 +748,9 @@ const ConceptFlux: React.FC<ConceptFluxProps> = ({
                   </p>
                 </div>
 
-                <div className='space-y-6'>
+                <div className='space-y-6 '>
                   {/* Advanced Options Toggle */}
-                  <div className='pt-2'>
+                  <div className='pt-2 hidden '>
                     <button
                       onClick={() => setShowAdvancedLogo(!showAdvancedLogo)}
                       className='mb-4 flex items-center gap-2 text-xs uppercase tracking-widest text-muted-foreground transition-colors hover:text-foreground'
