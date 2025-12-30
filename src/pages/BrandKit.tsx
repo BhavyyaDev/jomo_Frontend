@@ -294,7 +294,7 @@ export const BrandKit: React.FC = () => {
   const handleCreationSuccess = async (brandName: string) => {
     try {
       // Close creation flow (Requirement 15.1)
-      setState(prev => ({ ...prev, isCreating: false }));
+      setState(prev => ({ ...prev, isCreating: false, skipDraftCheck: false }));
 
       // Display success toast (Requirement 15.2)
       toast.success(`Brand '${brandName}' created successfully`, {
@@ -327,6 +327,9 @@ export const BrandKit: React.FC = () => {
           brandName
         );
       }
+
+      // Redirect to templates page after successful brand creation
+      navigate('/templates');
     } catch (error) {
       console.error(
         '[BrandKit] Failed to reload profiles after creation:',
@@ -336,6 +339,8 @@ export const BrandKit: React.FC = () => {
         duration: 3000,
         position: 'top-center',
       });
+      // Still redirect to templates even if profile refresh failed
+      navigate('/templates');
     }
 
     // Note: Form draft is cleared in ConceptContainer.tsx (Requirement 15.6)
