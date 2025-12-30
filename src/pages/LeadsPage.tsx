@@ -106,7 +106,7 @@ export const LeadsPage: React.FC = () => {
 
   // Countdown timer - ends Dec 25, 2025
   useEffect(() => {
-    const targetDate = new Date('2025-12-25T23:59:59').getTime();
+    const targetDate = new Date('2026-01-01T00:00:00').getTime();
 
     const updateTimer = () => {
       const now = new Date().getTime();
@@ -271,61 +271,31 @@ export const LeadsPage: React.FC = () => {
             {/* Badge */}
             <div className='mb-4 inline-flex flex-wrap items-center justify-center gap-1 rounded-lg border border-yellow-500/50 bg-yellow-500/20 px-3 py-1.5 backdrop-blur-sm sm:mb-6 sm:gap-2 sm:px-5 sm:py-2 lg:mb-8 lg:px-6'>
               <span className='text-[9px] font-black uppercase tracking-wider text-yellow-400 sm:text-[10px] lg:text-xs'>
-                Christmas AI Special:
+                #1 AI Engine for Content Creation
               </span>
-              <span className='rounded bg-white px-1.5 py-0.5 text-[9px] font-black uppercase tracking-wider text-black sm:text-[10px] lg:text-xs'>
-                Professional Marketing in Seconds
-              </span>
+              
             </div>
 
-            {/* Main Headline - Bigger and Bolder */}
-            <h1 className='mb-1 text-5xl font-black uppercase leading-[0.85] tracking-tighter text-white drop-shadow-2xl sm:mb-2 sm:text-7xl md:text-8xl lg:text-[120px] xl:text-[140px]'>
-              Beyond
+            {/* Main Headline - Big and Bold */}
+            <h1 className='mb-1 text-4xl font-black uppercase leading-[0.85] tracking-tighter text-white drop-shadow-2xl sm:mb-2 sm:text-6xl md:text-7xl lg:text-[80px] xl:text-[100px]'>
+              World-Class
             </h1>
-            <h1 className='mb-6 text-5xl font-black uppercase italic leading-[0.85] tracking-tighter text-[#00E5BC] drop-shadow-[0_0_60px_rgba(0,229,188,0.6)] sm:mb-8 sm:text-7xl md:text-8xl lg:mb-10 lg:text-[120px] xl:text-[140px]'>
-              Beautiful
+            <h1 className='mb-1 text-4xl font-black uppercase leading-[0.85] tracking-tighter text-white drop-shadow-2xl sm:mb-2 sm:text-6xl md:text-7xl lg:text-[80px] xl:text-[100px]'>
+              Festive Posts
+            </h1>
+            <h1 className='mb-6 text-4xl font-black uppercase italic leading-[0.85] tracking-tighter text-[#00E5BC] drop-shadow-[0_0_60px_rgba(0,229,188,0.6)] sm:mb-8 sm:text-6xl md:text-7xl lg:mb-10 lg:text-[80px] xl:text-[100px]'>
+              For Your Brand
             </h1>
 
-            {/* Subheadline - Bigger */}
-            <p className='mb-6 max-w-xs text-sm font-extrabold uppercase leading-relaxed tracking-wide text-white sm:mb-8 sm:max-w-lg sm:text-base md:max-w-xl md:text-lg lg:mb-10 lg:max-w-2xl lg:text-xl xl:text-2xl'>
-              Your Entire Holiday Campaign.{' '}
+            {/* Subheadline - Centered */}
+            <p className='mx-auto mb-8 max-w-xs text-center text-sm font-extrabold uppercase leading-relaxed tracking-wide text-white sm:mb-10 sm:max-w-lg sm:text-base md:max-w-xl md:text-lg lg:mb-12 lg:max-w-2xl lg:text-xl xl:text-2xl'>
+              Stunning, Ready-to-Post Creatives in{' '}
+              <span className='text-[#00E5BC]'>Seconds.</span>
+              <br />
               <span className='text-red-500 underline decoration-red-500 decoration-2 underline-offset-2 sm:underline-offset-4'>
-                Auto-Generated.
+                No Prompts Needed.
               </span>
-              <br className='sm:hidden' />
-              <span className='sm:inline'> </span>
-              On-Brand Posters in{' '}
-              <span className='text-[#00E5BC]'>10 Seconds.</span>
             </p>
-
-            {/* Hero Countdown Timer */}
-            <div className='mb-6 sm:mb-8'>
-              <div className='mb-3 flex items-center justify-center gap-2'>
-                <Clock className='h-3.5 w-3.5 text-yellow-400 sm:h-4 sm:w-4' />
-                <span className='text-[10px] font-black uppercase tracking-wider text-yellow-400 sm:text-xs'>
-                  Christmas Offer Ends In
-                </span>
-              </div>
-              <div className='flex justify-center gap-2 sm:gap-3'>
-                {[
-                  { value: timeLeft.days, label: 'Days' },
-                  { value: timeLeft.hours, label: 'Hrs' },
-                  { value: timeLeft.minutes, label: 'Min' },
-                  { value: timeLeft.seconds, label: 'Sec' },
-                ].map((item, i) => (
-                  <div key={i} className='flex flex-col items-center'>
-                    <div className='flex h-10 w-10 items-center justify-center rounded-lg border border-yellow-500/30 bg-black/50 sm:h-12 sm:w-12 sm:rounded-xl'>
-                      <span className='text-lg font-black text-white sm:text-xl'>
-                        {String(item.value).padStart(2, '0')}
-                      </span>
-                    </div>
-                    <span className='mt-1 text-[8px] font-bold uppercase tracking-wider text-white/50 sm:text-[10px]'>
-                      {item.label}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            </div>
 
             {/* CTA Button - RED - Centered */}
             <div className='flex justify-center'>
@@ -333,7 +303,7 @@ export const LeadsPage: React.FC = () => {
                 onClick={() => setShowModal(true)}
                 className='group flex h-12 items-center gap-2 rounded-xl bg-red-600 px-5 text-xs font-black uppercase tracking-wider text-white shadow-[0_0_30px_rgba(239,68,68,0.4)] transition-all hover:-translate-y-1 hover:bg-red-500 hover:shadow-[0_0_50px_rgba(239,68,68,0.5)] active:scale-[0.98] sm:h-14 sm:gap-3 sm:rounded-2xl sm:px-8 sm:text-sm lg:h-16 lg:px-10 lg:text-base'
               >
-                Start Designing for Free
+                Get Started Free
                 <ArrowRight className='h-4 w-4 transition-transform group-hover:translate-x-1 sm:h-5 sm:w-5' />
               </button>
             </div>
@@ -366,13 +336,23 @@ export const LeadsPage: React.FC = () => {
                   impressions.
                 </p>
 
-                {/* Features Grid */}
+                {/* Features Grid - Now includes value points */}
                 <div className='mb-10 grid grid-cols-2 gap-5 sm:gap-8 lg:gap-10'>
                   {[
                     {
+                      Icon: Palette,
+                      title: 'Premium Designs',
+                      subtitle: 'No designers needed',
+                    },
+                    {
                       Icon: Zap,
-                      title: 'Ultra Fast 10s',
-                      subtitle: 'Generation',
+                      title: 'Instant Content',
+                      subtitle: 'Brand-aligned',
+                    },
+                    {
+                      Icon: Smartphone,
+                      title: 'Multi-Platform',
+                      subtitle: 'Social, email & web',
                     },
                     {
                       Icon: Globe,
@@ -385,9 +365,9 @@ export const LeadsPage: React.FC = () => {
                       subtitle: 'PDF/PNG',
                     },
                     {
-                      Icon: Smartphone,
-                      title: 'Mobile-First',
-                      subtitle: 'Templates',
+                      Icon: Star,
+                      title: 'Boost Engagement',
+                      subtitle: 'This festive season',
                     },
                   ].map((feature, i) => (
                     <div key={i} className='flex items-start gap-3 sm:gap-4'>
@@ -404,6 +384,35 @@ export const LeadsPage: React.FC = () => {
                       </div>
                     </div>
                   ))}
+                </div>
+
+                {/* Countdown Timer - New Year */}
+                <div className='mb-10'>
+                  <div className='mb-4 flex items-center gap-2'>
+                    <Clock className='h-4 w-4 text-yellow-400 sm:h-5 sm:w-5' />
+                    <span className='text-xs font-black uppercase tracking-wider text-yellow-400 sm:text-sm'>
+                      New Year Offer Ends In
+                    </span>
+                  </div>
+                  <div className='flex gap-2 sm:gap-3'>
+                    {[
+                      { value: timeLeft.days, label: 'Days' },
+                      { value: timeLeft.hours, label: 'Hrs' },
+                      { value: timeLeft.minutes, label: 'Min' },
+                      { value: timeLeft.seconds, label: 'Sec' },
+                    ].map((item, i) => (
+                      <div key={i} className='flex flex-col items-center'>
+                        <div className='flex h-12 w-12 items-center justify-center rounded-xl border border-yellow-500/30 bg-black/50 sm:h-14 sm:w-14'>
+                          <span className='text-xl font-black text-white sm:text-2xl'>
+                            {String(item.value).padStart(2, '0')}
+                          </span>
+                        </div>
+                        <span className='mt-1.5 text-[9px] font-bold uppercase tracking-wider text-white/50 sm:text-[10px]'>
+                          {item.label}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
                 </div>
 
                 <button
@@ -471,7 +480,7 @@ export const LeadsPage: React.FC = () => {
         </section>
 
         {/* Section 3: The 3-Step Protocol */}
-        <section className='relative z-10 bg-[#050505] px-4 py-20 sm:px-6 sm:py-28 lg:py-36'>
+        <section id='how-it-works' className='relative z-10 bg-[#050505] px-4 py-20 sm:px-6 sm:py-28 lg:py-36'>
           <div className='mx-auto max-w-6xl text-center'>
             <p className='mb-4 text-xs font-black uppercase tracking-[0.3em] text-[#00E5BC] sm:mb-6 sm:text-sm lg:text-base'>
               Universal Success Formula
@@ -548,7 +557,7 @@ export const LeadsPage: React.FC = () => {
               <div className='mb-4 flex items-center justify-center gap-2'>
                 <Clock className='h-4 w-4 text-red-500 sm:h-5 sm:w-5' />
                 <span className='text-xs font-black uppercase tracking-wider text-red-500 sm:text-sm'>
-                  Christmas Offer Ends In
+                  New Year Offer Ends In
                 </span>
               </div>
               <div className='flex justify-center gap-2 sm:gap-4'>
