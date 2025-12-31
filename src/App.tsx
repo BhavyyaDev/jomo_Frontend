@@ -4,7 +4,13 @@ import { Routes, Route, Navigate } from 'react-router-dom';
 import { PageLoader } from './components/PageLoader';
 import { AuthenticationGuard } from './components/AuthenticationGuard';
 import './utils/devTools'; // Enable dev tools in console
-import { LoginPage, CallbackPage, HomePage, LeadsPage } from './pages';
+import {
+  LoginPage,
+  CallbackPage,
+  HomePage,
+  LeadsPage,
+  TrialPage,
+} from './pages';
 import { AdminGuard } from './components/AdminGuard';
 import { Toaster } from 'sonner';
 import { ErrorBoundary } from './components/ui/ErrorBoundary';
@@ -53,7 +59,9 @@ const LoadingStatesDemo = lazy(() =>
   }))
 );
 const AuthRedirectPage = lazy(() =>
-  import('./pages/AuthRedirectPage').then(m => ({ default: m.AuthRedirectPage }))
+  import('./pages/AuthRedirectPage').then(m => ({
+    default: m.AuthRedirectPage,
+  }))
 );
 
 export const App: React.FC = () => {
@@ -95,6 +103,7 @@ export const App: React.FC = () => {
             }
           />
           <Route path='/leads' element={<LeadsPage />} />
+          <Route path='/trials' element={<TrialPage />} />
           <Route path='/login' element={<LoginPage />} />
           <Route path='/callback' element={<CallbackPage />} />
 
