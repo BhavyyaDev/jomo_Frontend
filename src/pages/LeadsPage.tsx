@@ -28,14 +28,71 @@ import { saveLead } from '../lib/supabase';
 import { Logo } from '../components/ui/Logo';
 
 const showcaseImages = [
-  'https://dalovinium-templates-bucket.s3.amazonaws.com/fa5da639-8185-5005-bd95-7fd272c70ca4.png',
-  'https://dalovinium-templates-bucket.s3.amazonaws.com/694071dd-2798-5a26-9bd8-4089afb1a657.png',
-  'https://dalovinium-templates-bucket.s3.amazonaws.com/8a67845f-b6d6-507d-8f36-2942a4bfdfda.png',
-  'https://dalovinium-templates-bucket.s3.amazonaws.com/33137ff8-8f01-5c0a-b9b5-77e3c2cd39c9.png',
-  'https://dalovinium-templates-bucket.s3.amazonaws.com/3ec28979-1478-5653-83c7-dd56803f8254.png',
-  'https://dalovinium-templates-bucket.s3.amazonaws.com/a1adfb33-cd30-56b6-9699-05b7151b86c1.png',
-  'https://dalovinium-templates-bucket.s3.amazonaws.com/83eb9560-74ef-5be3-b913-3da30b19088d.png',
-  'https://dalovinium-templates-bucket.s3.amazonaws.com/5982010c-5ca4-5223-b79a-d12a949e4276.png',
+  
+'https://dalovinium-templates-bucket.s3.us-east-2.amazonaws.com/25a539f6-a2be-4eeb-b53c-4c46d8d50c93.jpeg',
+'https://dalovinium-templates-bucket.s3.us-east-2.amazonaws.com/ba8cfd62-ffec-4c17-80a8-099d48c3c11c.jpeg',
+'https://dalovinium-templates-bucket.s3.us-east-2.amazonaws.com/d17d3947-3fae-47a0-a0d0-79f1f45346b8.jpeg',
+'https://dalovinium-templates-bucket.s3.us-east-2.amazonaws.com/7fdd45a5-1878-4b5c-b99a-156f72108716.jpeg',
+
+
+'https://dalovinium-templates-bucket.s3.amazonaws.com/12df17b9-8b81-5e17-a9f0-9f5c83f8fab0.png',
+'https://dalovinium-templates-bucket.s3.amazonaws.com/760655d8-b683-5012-89ba-3492ef94789c.png',
+'https://dalovinium-templates-bucket.s3.amazonaws.com/cba42ddd-0d5c-5ac8-a49b-55e34d4dda0c.png',
+'https://dalovinium-templates-bucket.s3.amazonaws.com/c39e5492-f709-5962-916f-4b63dbc0585c.png',
+
+
+'https://dalovinium-templates-bucket.s3.amazonaws.com/38b3a3f6-6ee2-5f51-9a4b-29bcc38871ad.png',
+'https://dalovinium-templates-bucket.s3.amazonaws.com/67ef77b9-a3c4-52e3-9b5f-3edbcac03382.png',
+'https://dalovinium-templates-bucket.s3.amazonaws.com/4d6d3f84-e5bd-5363-ba2d-d411c53899a8.png',
+'https://dalovinium-templates-bucket.s3.amazonaws.com/2db1b246-f971-5883-98e3-1364b66d9a6f.png',
+
+'https://dalovinium-templates-bucket.s3.amazonaws.com/99fb4294-880b-5880-9454-e1b7e9952a8c.png',
+'https://dalovinium-templates-bucket.s3.amazonaws.com/fa2339a5-c58f-5ff2-bf3c-d007b59de14f.png',
+'https://dalovinium-templates-bucket.s3.amazonaws.com/5497d87c-0b8c-5e5d-957c-a0c3f561110d.png',
+'https://dalovinium-templates-bucket.s3.amazonaws.com/d7773bbb-2fe0-5f9f-b96c-a45f6c0596d0.png',
+
+
+'https://dalovinium-templates-bucket.s3.amazonaws.com/5a9c3e55-9224-5724-b31f-40ce34ba164b.png',
+'https://dalovinium-templates-bucket.s3.amazonaws.com/3dff79f8-d906-5fc4-8223-c0afdfb3efe9.png',
+'https://dalovinium-templates-bucket.s3.amazonaws.com/d0b0cc62-9a1e-587b-a206-58934908a4dd.png',
+'https://dalovinium-templates-bucket.s3.amazonaws.com/afd5222e-a59d-54a5-9378-44702dc437b4.png',
+
+
+'https://dalovinium-templates-bucket.s3.amazonaws.com/dc16084f-2019-5d4d-bc63-234b39367ab4.png',
+'https://dalovinium-templates-bucket.s3.amazonaws.com/7e368a58-c2d9-5f0f-9095-1e10b8f10ce3.png',
+'https://dalovinium-templates-bucket.s3.amazonaws.com/e474f5a8-052b-5fe7-b258-ff082f638593.png',
+'https://dalovinium-templates-bucket.s3.amazonaws.com/3a34ecee-fe56-5582-82b0-82aab0851fcc.png',
+
+
+'https://dalovinium-templates-bucket.s3.us-east-2.amazonaws.com/d6d12c32-bf14-5cb8-86b1-17f12aea93bc.png',
+'https://dalovinium-templates-bucket.s3.us-east-2.amazonaws.com/e9c827e4-d9f6-53a1-bc00-19e6e8b9b0b5.png',
+'https://dalovinium-templates-bucket.s3.us-east-2.amazonaws.com/28c76894-8baa-5f1b-bfc5-be916a308721.png',
+'https://dalovinium-templates-bucket.s3.us-east-2.amazonaws.com/638a1dbd-ef3b-5cc2-8e34-24f59f4b1529.png',
+
+
+'https://dalovinium-templates-bucket.s3.us-east-2.amazonaws.com/f4a8485f-35cd-50ff-8057-98c62375a916.png',
+'https://dalovinium-templates-bucket.s3.us-east-2.amazonaws.com/20c0aab3-9bc3-5a9d-b5f7-ad3851f3ffda.png',
+'https://dalovinium-templates-bucket.s3.us-east-2.amazonaws.com/af549291-d801-52af-ac76-989d22550517.png',
+'https://dalovinium-templates-bucket.s3.us-east-2.amazonaws.com/e9681738-bb06-5307-bbc8-a65f1fe3293f.png',
+
+
+'https://dalovinium-templates-bucket.s3.amazonaws.com/48969fe6-f545-50be-b88c-79b8075b599e.png',
+'https://dalovinium-templates-bucket.s3.amazonaws.com/cdc0b7e7-752a-5dda-b5e0-d776769f2df6.png',
+'https://dalovinium-templates-bucket.s3.amazonaws.com/7d7846cc-b6d4-56a0-8edd-f95977424034.png',
+'https://dalovinium-templates-bucket.s3.amazonaws.com/56d23125-cc07-5bbf-a17e-cbca7528b734.png',
+
+
+'https://dalovinium-templates-bucket.s3.us-east-2.amazonaws.com/cda635c1-dfa1-5878-9041-72846071942a.png',
+'https://dalovinium-templates-bucket.s3.us-east-2.amazonaws.com/359e4982-cf5e-5bbd-a7a4-ae908628a1a3.png',
+'https://dalovinium-templates-bucket.s3.us-east-2.amazonaws.com/6407b44b-c807-5337-b876-96b7540eb8a1.png',
+'https://dalovinium-templates-bucket.s3.us-east-2.amazonaws.com/d7a88c28-8ac5-502c-b4fb-a864542dbf98.png',
+
+
+'https://dalovinium-templates-bucket.s3.amazonaws.com/6c35e480-a1f3-589c-b089-00a266c647b9.png',
+'https://dalovinium-templates-bucket.s3.us-east-2.amazonaws.com/43cdf4f6-60dd-5172-926c-fc4a1f3b4563.png',
+'https://dalovinium-templates-bucket.s3.us-east-2.amazonaws.com/14ab2611-8dc0-52e0-a150-91863118654d.png',
+'https://dalovinium-templates-bucket.s3.amazonaws.com/4642bac6-55c3-5e2a-9cff-66f165c4888c.png',
+
 ];
 
 const countryCodes = [
@@ -86,6 +143,39 @@ const MasonryColumn = ({
   </div>
 );
 
+// Gallery Masonry Component - Static display
+const GalleryMasonry = ({ images }: { images: string[] }) => {
+  // Split images into columns for masonry effect
+  const columns = 4;
+  const columnImages: string[][] = Array.from({ length: columns }, () => []);
+  images.forEach((img, i) => {
+    columnImages[i % columns].push(img);
+  });
+
+  return (
+    <div className='grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4 lg:gap-5'>
+      {columnImages.map((colImages, colIndex) => (
+        <div key={colIndex} className='flex flex-col gap-3 sm:gap-4 lg:gap-5'>
+          {colImages.map((src, imgIndex) => (
+            <div
+              key={imgIndex}
+              className='group relative aspect-[3/4] w-full overflow-hidden rounded-xl border border-white/10 transition-all duration-300 hover:border-[#00E5BC]/40 hover:shadow-[0_0_30px_rgba(0,229,188,0.2)] sm:rounded-2xl'
+            >
+              <img
+                src={src}
+                alt={`Template ${colIndex * colImages.length + imgIndex + 1}`}
+                className='h-full w-full object-cover transition-transform duration-500 group-hover:scale-105'
+                loading='lazy'
+              />
+              <div className='absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100' />
+            </div>
+          ))}
+        </div>
+      ))}
+    </div>
+  );
+};
+
 export const LeadsPage: React.FC = () => {
   const navigate = useNavigate();
   const [showModal, setShowModal] = useState(false);
@@ -106,7 +196,7 @@ export const LeadsPage: React.FC = () => {
 
   // Countdown timer - ends Dec 25, 2025
   useEffect(() => {
-    const targetDate = new Date('2026-01-01T00:00:00').getTime();
+    const targetDate = new Date('2026-01-10T00:00:00').getTime();
 
     const updateTimer = () => {
       const now = new Date().getTime();
@@ -211,32 +301,32 @@ export const LeadsPage: React.FC = () => {
       <div className='relative min-h-screen overflow-hidden bg-[#080808]'>
         {/* Animated Masonry Background */}
         <div className='absolute inset-0 z-0 flex gap-2 px-2 sm:gap-3 sm:px-3 lg:gap-4 lg:px-4'>
-          {/* Column 1 - Scrolls Down */}
+          {/* Column 1 - Scrolls Down (images 0-6) */}
           <div className='flex-1'>
             <MasonryColumn
-              images={showcaseImages.slice(0, 4)}
+              images={showcaseImages.slice(0, 7)}
               direction='down'
             />
           </div>
-          {/* Column 2 - Scrolls Up */}
+          {/* Column 2 - Scrolls Up (images 7-13) */}
           <div className='flex-1'>
-            <MasonryColumn images={showcaseImages.slice(2, 6)} direction='up' />
+            <MasonryColumn images={showcaseImages.slice(7, 14)} direction='up' />
           </div>
-          {/* Column 3 - Scrolls Down (hidden on small mobile) */}
+          {/* Column 3 - Scrolls Down (images 14-19, hidden on small mobile) */}
           <div className='hidden flex-1 xs:block sm:block'>
             <MasonryColumn
-              images={showcaseImages.slice(4, 8)}
+              images={showcaseImages.slice(14, 20)}
               direction='down'
             />
           </div>
-          {/* Column 4 - Scrolls Up (tablet+) */}
+          {/* Column 4 - Scrolls Up (images 20-25, tablet+) */}
           <div className='hidden flex-1 md:block'>
-            <MasonryColumn images={showcaseImages.slice(1, 5)} direction='up' />
+            <MasonryColumn images={showcaseImages.slice(20, 26)} direction='up' />
           </div>
-          {/* Column 5 - Scrolls Down (desktop) */}
+          {/* Column 5 - Scrolls Down (images 26-31, desktop) */}
           <div className='hidden flex-1 lg:block'>
             <MasonryColumn
-              images={showcaseImages.slice(3, 7)}
+              images={showcaseImages.slice(26, 32)}
               direction='down'
             />
           </div>
@@ -529,6 +619,39 @@ export const LeadsPage: React.FC = () => {
           </div>
         </section>
 
+        {/* Section: Template Gallery Showcase */}
+        <section className='relative z-10 bg-black px-4 py-20 sm:px-6 sm:py-28 lg:py-36'>
+          <div className='mx-auto max-w-7xl'>
+            {/* Header */}
+            <div className='mb-12 text-center sm:mb-16 lg:mb-20'>
+              <p className='mb-4 text-xs font-black uppercase tracking-[0.3em] text-[#00E5BC] sm:mb-6 sm:text-sm lg:text-base'>
+                Premium Template Collection
+              </p>
+              <h2 className='mb-6 text-3xl font-black uppercase tracking-tight text-white sm:text-4xl lg:text-5xl xl:text-6xl'>
+                Explore Our Gallery
+              </h2>
+              <p className='mx-auto max-w-2xl text-sm font-medium text-white/50 sm:text-base lg:text-lg'>
+                Browse through our curated collection of AI-generated festival templates. 
+                Each design is crafted for maximum engagement.
+              </p>
+            </div>
+
+            {/* Masonry Gallery */}
+            <GalleryMasonry images={showcaseImages} />
+
+            {/* CTA */}
+            <div className='mt-12 text-center sm:mt-16 lg:mt-20'>
+              <button
+                onClick={() => setShowModal(true)}
+                className='inline-flex items-center gap-2 rounded-full bg-[#00E5BC] px-8 py-4 text-sm font-black uppercase tracking-wider text-black shadow-[0_0_30px_rgba(0,229,188,0.3)] transition-all hover:scale-105 hover:shadow-[0_0_50px_rgba(0,229,188,0.4)] active:scale-[0.98] sm:gap-3 sm:px-10 sm:py-5 sm:text-base lg:px-12 lg:text-lg'
+              >
+                Access All Templates
+                <ArrowRight className='h-4 w-4 sm:h-5 sm:w-5' />
+              </button>
+            </div>
+          </div>
+        </section>
+
         {/* Section 4: Ready to Win CTA */}
         <section className='relative z-10 bg-black px-4 py-24 text-center sm:px-6 sm:py-32 lg:py-40'>
           <div className='mx-auto max-w-5xl'>
@@ -620,7 +743,7 @@ export const LeadsPage: React.FC = () => {
                       <h2 className='text-lg font-black uppercase italic leading-[0.95] tracking-tight text-white sm:mb-4 sm:text-2xl lg:text-3xl'>
                         <span className='sm:hidden'>Your Gift is Ready</span>
                         <span className='hidden sm:inline'>
-                          Your Christmas
+                          Your New Year
                           <br />
                           Gift is Ready.
                         </span>
@@ -629,7 +752,7 @@ export const LeadsPage: React.FC = () => {
 
                     {/* Description - Hidden on mobile */}
                     <p className='mb-3 hidden text-xs font-medium leading-relaxed text-white/90 sm:mb-5 sm:block sm:text-sm lg:mb-6'>
-                      Claim your 25 free credits and transform your holiday
+                      Claim your 25 free credits and kickstart your New Year
                       marketing in seconds.
                     </p>
 
@@ -705,7 +828,7 @@ export const LeadsPage: React.FC = () => {
                     {/* Email */}
                     <div>
                       <label className='mb-1 block text-[8px] font-bold uppercase tracking-wider text-white/40 sm:mb-2 sm:text-[10px]'>
-                        Corporate Email Address
+                        Email Address
                       </label>
                       <input
                         type='email'

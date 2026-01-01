@@ -369,12 +369,10 @@ export const LoginPage: React.FC = () => {
             {/* Sign In Button - Auth0 Only */}
             <LoginButton
               returnTo={from}
-              className='flex w-full transform items-center justify-center space-x-2 rounded-lg bg-primary px-6 py-3.5 font-semibold text-primary-foreground shadow-md transition-all duration-200 hover:scale-[1.01] hover:bg-primary/90 hover:shadow-lg'
+              className='flex w-full transform items-center justify-center space-x-2 rounded-lg bg-primary px-4 py-3.5 font-semibold text-primary-foreground shadow-md transition-all duration-200 hover:scale-[1.01] hover:bg-primary/90 hover:shadow-lg'
             >
-              <svg className='h-5 w-5' viewBox='0 0 24 24' fill='currentColor'>
-                <path d='M21.98 7.448L19.62 0H4.347L2.02 7.448c-1.352 4.312.03 9.206 3.815 12.015L12.007 24l6.157-4.537c3.785-2.809 5.167-7.703 3.815-12.015zm-6.828 11.366l-3.152 2.32-3.152-2.32c-2.798-2.06-3.952-5.799-2.84-9.041l1.032-3.018h9.92l1.032 3.018c1.112 3.242-.042 6.981-2.84 9.041z' />
-              </svg>
-              <span>Sign in with Auth0</span>
+             
+              <span>Sign in with Gmail</span>
             </LoginButton>
 
             {/* Divider */}
