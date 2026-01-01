@@ -154,6 +154,12 @@ const ConceptFlux: React.FC<ConceptFluxProps> = ({
       if (!canProceed()) return;
 
       if (currentStep === 5) return; // Explicit actions for logo confirmation usually required
+
+      // If on tagline step and tagline is empty, set default value
+      if (currentStep === 2 && !formData.tagline.trim()) {
+        setFormData(prev => ({ ...prev, tagline: '_' }));
+      }
+
       nextStep();
     }
   };
@@ -375,7 +381,7 @@ const ConceptFlux: React.FC<ConceptFluxProps> = ({
             onKeyDown={handleKeyPress}
             placeholder='Type your answer...'
             style={{ boxShadow: 'none' }}
-            className='w-full border-0 border-b-2 border-border bg-transparent py-3 text-2xl text-foreground placeholder-muted focus:border-b-2 focus:border-border focus:shadow-none focus:outline-none focus:ring-0 focus-visible:ring-0 focus-visible:ring-offset-0 md:py-4 md:text-4xl'
+            className='w-full border-0 border-b-2 border-border bg-transparent py-3 text-2xl text-foreground focus:border-b-2 focus:border-border focus:shadow-none focus:outline-none focus:ring-0 focus-visible:ring-0 focus-visible:ring-offset-0 md:py-4 md:text-4xl'
           />
           <div className='mt-6 flex items-center gap-4'>
             <button
@@ -414,11 +420,17 @@ const ConceptFlux: React.FC<ConceptFluxProps> = ({
             onKeyDown={handleKeyPress}
             placeholder='e.g. Just Do It (Optional)'
             style={{ boxShadow: 'none' }}
-            className='w-full border-0 border-b-2 border-border bg-transparent py-3 text-2xl text-foreground placeholder-muted focus:border-b-2 focus:border-border focus:shadow-none focus:outline-none focus:ring-0 focus-visible:ring-0 focus-visible:ring-offset-0 md:py-4 md:text-4xl'
+            className='w-full border-0 border-b-2 border-border bg-transparent py-3 text-2xl text-foreground  focus:border-b-2 focus:border-border focus:shadow-none focus:outline-none focus:ring-0 focus-visible:ring-0 focus-visible:ring-offset-0 md:py-4 md:text-4xl'
           />
           <div className='mt-6 flex items-center gap-4'>
             <button
-              onClick={nextStep}
+              onClick={() => {
+                // If tagline is empty, set default value before proceeding
+                if (!formData.tagline.trim()) {
+                  setFormData(prev => ({ ...prev, tagline: '_' }));
+                }
+                nextStep();
+              }}
               className='rounded-lg bg-primary px-6 py-2 font-bold text-primary-foreground transition-colors hover:bg-primary/90'
             >
               {formData.tagline ? 'Continue' : 'Skip for now'}
@@ -460,10 +472,10 @@ const ConceptFlux: React.FC<ConceptFluxProps> = ({
                       description: e.target.value,
                     }))
                   }
-                  placeholder={`A futuristic tech brand that focuses on...\n\nConsider including:\n${getGuidelineTitles()}`}
+                  placeholder={`Example: \nA futuristic tech brand that focuses on...\n\nConsider including:\n${getGuidelineTitles()}`}
                   rows={6}
                   style={{ boxShadow: 'none' }}
-                  className='w-full resize-none border-0 border-b-2 border-border bg-transparent py-3 text-lg leading-relaxed text-foreground placeholder-muted focus:border-b-2 focus:border-border focus:shadow-none focus:outline-none focus:ring-0 focus-visible:ring-0 focus-visible:ring-offset-0 md:py-4 md:text-2xl'
+                  className='w-full resize-none border-0 border-b-2 border-border bg-transparent py-3 text-lg leading-relaxed text-foreground  focus:border-b-2 focus:border-border focus:shadow-none focus:outline-none focus:ring-0 focus-visible:ring-0 focus-visible:ring-offset-0 md:py-4 md:text-2xl'
                 />
               </div>
 
@@ -669,7 +681,7 @@ const ConceptFlux: React.FC<ConceptFluxProps> = ({
                 }));
                 nextStep();
               }}
-              aria-label='Generate new logo'
+              aria-label='Generate new using AI'
               className={`group relative flex h-64 flex-col rounded-2xl border p-6 text-left backdrop-blur-md transition-all duration-500 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-background md:h-80 md:p-10 ${
                 formData.logoMode === 'generate'
                   ? 'border-primary/50 bg-primary/10 shadow-[0_0_30px_hsl(var(--primary)/0.1)]'
@@ -678,7 +690,7 @@ const ConceptFlux: React.FC<ConceptFluxProps> = ({
             >
               <div className='mt-auto'>
                 <h3 className='font-display mb-2 text-xl font-light text-foreground md:text-2xl'>
-                  Generate me a new one
+                  Generate new using AI
                 </h3>
                 <div className='mb-4 h-px w-12 bg-primary transition-all duration-700 ease-out group-hover:w-full'></div>
                 <p className='max-w-xs text-left font-mono text-xs font-light leading-relaxed text-muted-foreground'>
@@ -977,7 +989,7 @@ const ConceptFlux: React.FC<ConceptFluxProps> = ({
       {currentStep === 6 && (
         <div className='mx-auto w-full max-w-3xl space-y-6 duration-500 animate-in fade-in'>
           <h2 className='font-display text-3xl font-bold leading-tight text-foreground md:text-5xl'>
-            Product <span className='text-primary'>DNA</span>.
+            Enter your <span className='text-primary'>Products</span>.
           </h2>
 
           {/* Product List */}

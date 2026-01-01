@@ -473,7 +473,7 @@ export const templateFiltersState = atom<TemplateFilters>({
   default: {
     sortBy: 'newest',
     sortOrder: 'desc',
-    tags: ['christmas'],
+    tags: ['new year', 'christmas'],
   },
 });
 

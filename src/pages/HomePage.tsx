@@ -33,116 +33,132 @@ export const HomePage: React.FC = () => {
 
   // Recent festival templates (just images)
   const recentFestivals = [
+
     {
       id: 1,
-      name: 'Christmas',
-      image:
-        'https://dalovinium-templates-bucket.s3.us-east-2.amazonaws.com/fe153a5c-af7b-5df3-af52-553e0045fda7.png',
-      tag: 'christmas',
-    },
-    {
-      id: 2,
       name: 'New Year',
       image:
-        'https://dalovinium-templates-bucket.s3.us-east-2.amazonaws.com/f4a8485f-35cd-50ff-8057-98c62375a916.png',
+        'https://dalovinium-templates-bucket.s3.us-east-2.amazonaws.com/7fdd45a5-1878-4b5c-b99a-156f72108716.jpeg',
       tag: 'new year',
     },
     {
-      id: 3,
-      name: 'Holi',
+      id: 2,
+      name: 'New year',
       image:
-        'https://dalovinium-templates-bucket.s3.amazonaws.com/fa2339a5-c58f-5ff2-bf3c-d007b59de14f.png',
-      tag: 'holi',
+        'https://dalovinium-templates-bucket.s3.us-east-2.amazonaws.com/ba8cfd62-ffec-4c17-80a8-099d48c3c11c.jpeg',
+      tag: 'new year',
+    },
+    
+    {
+      id: 3,
+      name: 'New Year',
+      image:
+        'https://dalovinium-templates-bucket.s3.us-east-2.amazonaws.com/9279b1e4-ea56-4686-a787-7657e6ccb813.jpeg',
+      tag: 'new year',
     },
     {
       id: 4,
-      name: 'Diwali',
+      name: 'New year',
       image:
-        'https://dalovinium-templates-bucket.s3.us-east-2.amazonaws.com/f4a8485f-35cd-50ff-8057-98c62375a916.png',
-      tag: 'diwali',
+        'https://dalovinium-templates-bucket.s3.us-east-2.amazonaws.com/f60e7193-0056-41ef-9025-8c2883da8a87.jpeg',
+      tag: 'new year',
     },
     {
       id: 5,
-      name: 'Eid',
+      name: 'New Year',
       image:
-        'https://dalovinium-templates-bucket.s3.amazonaws.com/3dff79f8-d906-5fc4-8223-c0afdfb3efe9.png',
-      tag: 'eid',
+        'https://dalovinium-templates-bucket.s3.us-east-2.amazonaws.com/af54a302-46d1-4baa-b20d-f4c52779a9dc.jpeg',
+      tag: 'new year',
     },
     {
       id: 6,
-      name: 'Independence Day',
+      name: 'New year',
       image:
-        'https://dalovinium-templates-bucket.s3.us-east-2.amazonaws.com/43cdf4f6-60dd-5172-926c-fc4a1f3b4563.png',
-      tag: 'independence day',
+        'https://dalovinium-templates-bucket.s3.us-east-2.amazonaws.com/25a539f6-a2be-4eeb-b53c-4c46d8d50c93.jpeg',
+      tag: 'new year',
     },
     {
       id: 7,
-      name: 'Raksha Bandhan',
+      name: 'New Year',
       image:
-        'https://dalovinium-templates-bucket.s3.amazonaws.com/48969fe6-f545-50be-b88c-79b8075b599e.png',
-      tag: 'raksha bandhan',
-    },
-    {
-      id: 8,
-      name: 'Dussehra',
-      image:
-        'https://dalovinium-templates-bucket.s3.us-east-2.amazonaws.com/fa2339a5-c58f-5ff2-bf3c-d007b59de14f.png',
-      tag: 'dussehra',
-    },
-    {
-      id: 9,
-      name: "Women's Day",
-      image:
-        'https://dalovinium-templates-bucket.s3.amazonaws.com/48969fe6-f545-50be-b88c-79b8075b599e.png',
-      tag: "women's day",
-    },
-    {
-      id: 10,
-      name: 'Janmashtami',
-      image:
-        'https://dalovinium-templates-bucket.s3.us-east-2.amazonaws.com/43cdf4f6-60dd-5172-926c-fc4a1f3b4563.png',
-      tag: 'janmashtami',
-    },
+        'https://dalovinium-templates-bucket.s3.us-east-2.amazonaws.com/d17d3947-3fae-47a0-a0d0-79f1f45346b8.jpeg',
+      tag: 'new year',
+    }
   ];
 
   // Category cards with colors and stacked images
   const categories = [
-    {
-      id: 'christmas',
-      name: 'Christmas',
-      subtitle: 'Season of Joy',
-      count: '41+',
-      bgColor: 'bg-gradient-to-br from-red-500 to-green-500',
-      images: [
-        'https://dalovinium-templates-bucket.s3.us-east-2.amazonaws.com/fe153a5c-af7b-5df3-af52-553e0045fda7.png',
-        'https://dalovinium-templates-bucket.s3.amazonaws.com/fa2339a5-c58f-5ff2-bf3c-d007b59de14f.png',
-        'https://dalovinium-templates-bucket.s3.us-east-2.amazonaws.com/f4a8485f-35cd-50ff-8057-98c62375a916.png',
-      ],
-      tag: 'christmas',
-    },
+
     {
       id: 'new-year',
       name: 'New Year',
       subtitle: 'Fresh Beginnings',
       count: '47+',
-      bgColor: 'bg-gradient-to-br from-purple-500 to-pink-500',
+      bgColor: 'bg-gradient-to-br from-blue-500 to-blue-700',
       images: [
-        'https://dalovinium-templates-bucket.s3.us-east-2.amazonaws.com/f4a8485f-35cd-50ff-8057-98c62375a916.png',
-        'https://dalovinium-templates-bucket.s3.amazonaws.com/3dff79f8-d906-5fc4-8223-c0afdfb3efe9.png',
-        'https://dalovinium-templates-bucket.s3.amazonaws.com/43cdf4f6-60dd-5172-926c-fc4a1f3b4563.png',
+        'https://dalovinium-templates-bucket.s3.us-east-2.amazonaws.com/25a539f6-a2be-4eeb-b53c-4c46d8d50c93.jpeg',
+        'https://dalovinium-templates-bucket.s3.us-east-2.amazonaws.com/ba8cfd62-ffec-4c17-80a8-099d48c3c11c.jpeg',
+        'https://dalovinium-templates-bucket.s3.us-east-2.amazonaws.com/d17d3947-3fae-47a0-a0d0-79f1f45346b8.jpeg',
+        'https://dalovinium-templates-bucket.s3.us-east-2.amazonaws.com/7fdd45a5-1878-4b5c-b99a-156f72108716.jpeg',
+        'https://dalovinium-templates-bucket.s3.us-east-2.amazonaws.com/af54a302-46d1-4baa-b20d-f4c52779a9dc.jpeg',
+        'https://dalovinium-templates-bucket.s3.us-east-2.amazonaws.com/f60e7193-0056-41ef-9025-8c2883da8a87.jpeg',
+        'https://dalovinium-templates-bucket.s3.us-east-2.amazonaws.com/c81e52dc-1a33-4c89-9097-8ac152804e85.jpeg',
+        'https://dalovinium-templates-bucket.s3.us-east-2.amazonaws.com/9279b1e4-ea56-4686-a787-7657e6ccb813.jpeg',
       ],
       tag: 'new year',
+    },
+    {
+      id: 'christmas',
+      name: 'Christmas',
+      subtitle: 'Season of Joy',
+      count: '41+',
+      bgColor: 'bg-gradient-to-br from-red-500 to-red-700',
+      images: [
+        'https://dalovinium-templates-bucket.s3.amazonaws.com/12df17b9-8b81-5e17-a9f0-9f5c83f8fab0.png',
+        'https://dalovinium-templates-bucket.s3.amazonaws.com/760655d8-b683-5012-89ba-3492ef94789c.png',
+        'https://dalovinium-templates-bucket.s3.amazonaws.com/cba42ddd-0d5c-5ac8-a49b-55e34d4dda0c.png',
+        'https://dalovinium-templates-bucket.s3.amazonaws.com/c39e5492-f709-5962-916f-4b63dbc0585c.png',
+        'https://dalovinium-templates-bucket.s3.amazonaws.com/b46e1f8a-1d0b-5f83-a4cd-aaa1a628ce68.png',
+        'https://dalovinium-templates-bucket.s3.amazonaws.com/c088f3cc-4c96-57e9-abeb-649b4eebff04.png',
+        'https://dalovinium-templates-bucket.s3.amazonaws.com/66ac4eab-a617-5bac-86e2-e7ac8cc5a1ce.png',
+        'https://dalovinium-templates-bucket.s3.amazonaws.com/47022e81-919c-58ff-961f-3567651040de.png'
+        
+      ],
+      tag: 'christmas',
+    },
+    {
+      id: 'independence',
+      name: 'Republic Day',
+      subtitle: 'Celebrate Freedom',
+      count: '39+',
+      bgColor: 'bg-gradient-to-br from-orange-500 to-orange-700',
+      images: [
+        'https://dalovinium-templates-bucket.s3.amazonaws.com/38b3a3f6-6ee2-5f51-9a4b-29bcc38871ad.png',
+        'https://dalovinium-templates-bucket.s3.amazonaws.com/67ef77b9-a3c4-52e3-9b5f-3edbcac03382.png',
+        'https://dalovinium-templates-bucket.s3.amazonaws.com/4d6d3f84-e5bd-5363-ba2d-d411c53899a8.png',
+        'https://dalovinium-templates-bucket.s3.amazonaws.com/2db1b246-f971-5883-98e3-1364b66d9a6f.png',
+        'https://dalovinium-templates-bucket.s3.amazonaws.com/8ff7d2b6-43cd-5ba1-afa2-8f8de0381648.png',
+        'https://dalovinium-templates-bucket.s3.amazonaws.com/28210de2-bd85-5c44-b5c4-25c041ebf393.png',
+        'https://dalovinium-templates-bucket.s3.amazonaws.com/18a5d780-6a1a-5671-9123-16e063f634d1.png',
+        'https://dalovinium-templates-bucket.s3.amazonaws.com/125eca0f-ff74-581d-8766-0e96578028b7.png'
+      ],
+      tag: 'independence day',
     },
     {
       id: 'holi',
       name: 'Holi',
       subtitle: 'Festival of Colors',
       count: '45+',
-      bgColor: 'bg-gradient-to-br from-pink-500 to-orange-400',
+      bgColor: 'bg-gradient-to-br from-pink-500 to-pink-700',
       images: [
+        'https://dalovinium-templates-bucket.s3.amazonaws.com/99fb4294-880b-5880-9454-e1b7e9952a8c.png',
         'https://dalovinium-templates-bucket.s3.amazonaws.com/fa2339a5-c58f-5ff2-bf3c-d007b59de14f.png',
-        'https://dalovinium-templates-bucket.s3.us-east-2.amazonaws.com/f4a8485f-35cd-50ff-8057-98c62375a916.png',
-        'https://dalovinium-templates-bucket.s3.amazonaws.com/48969fe6-f545-50be-b88c-79b8075b599e.png',
+        'https://dalovinium-templates-bucket.s3.amazonaws.com/5497d87c-0b8c-5e5d-957c-a0c3f561110d.png',
+        'https://dalovinium-templates-bucket.s3.amazonaws.com/d7773bbb-2fe0-5f9f-b96c-a45f6c0596d0.png',
+        'https://dalovinium-templates-bucket.s3.amazonaws.com/a3b51eb7-e14c-5b71-8b3a-ff0421194511.png',
+        'https://dalovinium-templates-bucket.s3.amazonaws.com/1491ea67-c069-56e5-aa43-0a003f1fbcb2.png',
+        'https://dalovinium-templates-bucket.s3.us-east-2.amazonaws.com/1cdaebd7-8b93-563a-a5d1-b938c85a0524.png',
+        'https://dalovinium-templates-bucket.s3.amazonaws.com/25da7ee6-2ff2-5385-b9e1-7576fb84c1cc.png'
       ],
       tag: 'holi',
     },
@@ -151,50 +167,54 @@ export const HomePage: React.FC = () => {
       name: 'Eid-ul-Fitr',
       subtitle: 'Festival of Joy',
       count: '38+',
-      bgColor: 'bg-gradient-to-br from-emerald-500 to-teal-500',
+      bgColor: 'bg-gradient-to-br from-emerald-500 to-emerald-700',
       images: [
+        'https://dalovinium-templates-bucket.s3.amazonaws.com/5a9c3e55-9224-5724-b31f-40ce34ba164b.png',
         'https://dalovinium-templates-bucket.s3.amazonaws.com/3dff79f8-d906-5fc4-8223-c0afdfb3efe9.png',
-        'https://dalovinium-templates-bucket.s3.us-east-2.amazonaws.com/43cdf4f6-60dd-5172-926c-fc4a1f3b4563.png',
-        'https://dalovinium-templates-bucket.s3.amazonaws.com/48969fe6-f545-50be-b88c-79b8075b599e.png',
+        'https://dalovinium-templates-bucket.s3.amazonaws.com/d0b0cc62-9a1e-587b-a206-58934908a4dd.png',
+        'https://dalovinium-templates-bucket.s3.amazonaws.com/afd5222e-a59d-54a5-9378-44702dc437b4.png',
+        'https://dalovinium-templates-bucket.s3.amazonaws.com/ea2c83ce-c430-5ad8-9890-ca840882fe74.png',
+        'https://dalovinium-templates-bucket.s3.amazonaws.com/cd625031-4ea4-5e71-94c5-a755b2fc0979.png',
+        'https://dalovinium-templates-bucket.s3.amazonaws.com/f0e3bdf1-aec3-569a-bc2e-8bed05bf6d6b.png',
+        'https://dalovinium-templates-bucket.s3.amazonaws.com/c74c31e2-9ad2-5f95-b779-bb67a4a16e4d.png'
       ],
       tag: 'eid',
     },
-    {
-      id: 'independence',
-      name: 'Independence Day',
-      subtitle: 'Celebrate Freedom',
-      count: '39+',
-      bgColor: 'bg-gradient-to-br from-orange-500 to-green-500',
-      images: [
-        'https://dalovinium-templates-bucket.s3.amazonaws.com/43cdf4f6-60dd-5172-926c-fc4a1f3b4563.png',
-        'https://dalovinium-templates-bucket.s3.amazonaws.com/fa2339a5-c58f-5ff2-bf3c-d007b59de14f.png',
-        'https://dalovinium-templates-bucket.s3.us-east-2.amazonaws.com/fe153a5c-af7b-5df3-af52-553e0045fda7.png',
-      ],
-      tag: 'independence day',
-    },
+    
     {
       id: 'raksha-bandhan',
       name: 'Raksha Bandhan',
       subtitle: 'Bond of Protection',
       count: '31+',
-      bgColor: 'bg-gradient-to-br from-rose-500 to-pink-500',
+      bgColor: 'bg-gradient-to-br from-rose-500 to-black',
       images: [
-        'https://dalovinium-templates-bucket.s3.amazonaws.com/48969fe6-f545-50be-b88c-79b8075b599e.png',
-        'https://dalovinium-templates-bucket.s3.us-east-2.amazonaws.com/f4a8485f-35cd-50ff-8057-98c62375a916.png',
-        'https://dalovinium-templates-bucket.s3.amazonaws.com/3dff79f8-d906-5fc4-8223-c0afdfb3efe9.png',
+        
+         'https://dalovinium-templates-bucket.s3.amazonaws.com/dc16084f-2019-5d4d-bc63-234b39367ab4.png',
+         'https://dalovinium-templates-bucket.s3.amazonaws.com/7e368a58-c2d9-5f0f-9095-1e10b8f10ce3.png',
+         'https://dalovinium-templates-bucket.s3.amazonaws.com/e474f5a8-052b-5fe7-b258-ff082f638593.png',
+         'https://dalovinium-templates-bucket.s3.amazonaws.com/3a34ecee-fe56-5582-82b0-82aab0851fcc.png',
+         'https://dalovinium-templates-bucket.s3.amazonaws.com/903a425f-f1a1-59b4-b711-2aa12d343675.png',
+         'https://dalovinium-templates-bucket.s3.amazonaws.com/edff1a2a-7a82-5812-8fef-4bf67192c8c2.png',
+         'https://dalovinium-templates-bucket.s3.amazonaws.com/39d65888-1276-55f1-aa15-c4d9e4d72cca.png',
+         'https://dalovinium-templates-bucket.s3.amazonaws.com/8497efff-1a25-5ca5-b8df-99162706a2b9.png'
       ],
       tag: 'raksha bandhan',
     },
     {
       id: 'dussehra',
-      name: 'Dussehra',
+      name: 'Durga Puja',
       subtitle: 'Victory of Good',
       count: '33+',
-      bgColor: 'bg-gradient-to-br from-yellow-500 to-red-500',
+      bgColor: 'bg-gradient-to-br from-purple-500 to-purle-700',
       images: [
-        'https://dalovinium-templates-bucket.s3.amazonaws.com/fa2339a5-c58f-5ff2-bf3c-d007b59de14f.png',
-        'https://dalovinium-templates-bucket.s3.us-east-2.amazonaws.com/43cdf4f6-60dd-5172-926c-fc4a1f3b4563.png',
-        'https://dalovinium-templates-bucket.s3.amazonaws.com/48969fe6-f545-50be-b88c-79b8075b599e.png',
+        'https://dalovinium-templates-bucket.s3.us-east-2.amazonaws.com/d6d12c32-bf14-5cb8-86b1-17f12aea93bc.png',
+        'https://dalovinium-templates-bucket.s3.us-east-2.amazonaws.com/e9c827e4-d9f6-53a1-bc00-19e6e8b9b0b5.png',
+        'https://dalovinium-templates-bucket.s3.us-east-2.amazonaws.com/28c76894-8baa-5f1b-bfc5-be916a308721.png',
+        'https://dalovinium-templates-bucket.s3.us-east-2.amazonaws.com/638a1dbd-ef3b-5cc2-8e34-24f59f4b1529.png',
+        'https://dalovinium-templates-bucket.s3.us-east-2.amazonaws.com/0afcbbc9-c878-5a82-b3d9-cedc66d80553.png',
+        'https://dalovinium-templates-bucket.s3.us-east-2.amazonaws.com/401de56e-a52e-564c-9e4e-7bf16d7a7064.png',
+        'https://dalovinium-templates-bucket.s3.us-east-2.amazonaws.com/171cba1f-0773-563a-a60d-460ff76c17c0.png',
+        'https://dalovinium-templates-bucket.s3.us-east-2.amazonaws.com/3a26f789-052e-5424-98a0-8cfa232d6770.png'
       ],
       tag: 'dussehra',
     },
@@ -203,11 +223,17 @@ export const HomePage: React.FC = () => {
       name: 'Diwali',
       subtitle: 'Festival of Lights',
       count: '52+',
-      bgColor: 'bg-gradient-to-br from-yellow-500 to-orange-500',
+      bgColor: 'bg-gradient-to-br from-red-500 to-black',
       images: [
         'https://dalovinium-templates-bucket.s3.us-east-2.amazonaws.com/f4a8485f-35cd-50ff-8057-98c62375a916.png',
-        'https://dalovinium-templates-bucket.s3.amazonaws.com/fa2339a5-c58f-5ff2-bf3c-d007b59de14f.png',
-        'https://dalovinium-templates-bucket.s3.us-east-2.amazonaws.com/fe153a5c-af7b-5df3-af52-553e0045fda7.png',
+        'https://dalovinium-templates-bucket.s3.us-east-2.amazonaws.com/20c0aab3-9bc3-5a9d-b5f7-ad3851f3ffda.png',
+        'https://dalovinium-templates-bucket.s3.us-east-2.amazonaws.com/af549291-d801-52af-ac76-989d22550517.png',
+        'https://dalovinium-templates-bucket.s3.us-east-2.amazonaws.com/e9681738-bb06-5307-bbc8-a65f1fe3293f.png',
+        'https://dalovinium-templates-bucket.s3.us-east-2.amazonaws.com/891c8a3c-d57d-544f-93fb-d61182482ca3.png',
+        'https://dalovinium-templates-bucket.s3.us-east-2.amazonaws.com/8dd71c43-40ff-53ef-83db-1bc09e55c6af.png',
+        'https://dalovinium-templates-bucket.s3.us-east-2.amazonaws.com/c39744d0-3733-5792-b5a0-bbfda26f93af.png',
+        'https://dalovinium-templates-bucket.s3.us-east-2.amazonaws.com/2dc30fb8-1d5d-5461-8126-de5a8f31cd73.png',
+
       ],
       tag: 'diwali',
     },
@@ -216,11 +242,16 @@ export const HomePage: React.FC = () => {
       name: "Women's Day",
       subtitle: 'Celebrate Women',
       count: '35+',
-      bgColor: 'bg-gradient-to-br from-pink-500 to-purple-500',
+      bgColor: 'bg-gradient-to-br from-pink-500 to-black',
       images: [
         'https://dalovinium-templates-bucket.s3.amazonaws.com/48969fe6-f545-50be-b88c-79b8075b599e.png',
-        'https://dalovinium-templates-bucket.s3.us-east-2.amazonaws.com/f4a8485f-35cd-50ff-8057-98c62375a916.png',
-        'https://dalovinium-templates-bucket.s3.amazonaws.com/3dff79f8-d906-5fc4-8223-c0afdfb3efe9.png',
+        'https://dalovinium-templates-bucket.s3.amazonaws.com/cdc0b7e7-752a-5dda-b5e0-d776769f2df6.png',
+        'https://dalovinium-templates-bucket.s3.amazonaws.com/7d7846cc-b6d4-56a0-8edd-f95977424034.png',
+        'https://dalovinium-templates-bucket.s3.amazonaws.com/56d23125-cc07-5bbf-a17e-cbca7528b734.png',
+        'https://dalovinium-templates-bucket.s3.amazonaws.com/491a5ebd-c9e8-557e-bded-0ca5ee39bbfb.png',
+        'https://dalovinium-templates-bucket.s3.amazonaws.com/f6d55742-c293-53af-8bd0-2284f1f7b517.png',
+        'https://dalovinium-templates-bucket.s3.amazonaws.com/f04acc3e-953f-558f-a06c-5d07e632aaf6.png',
+        'https://dalovinium-templates-bucket.s3.us-east-2.amazonaws.com/17353a3d-539e-52ba-b290-64e24e1bbf5d.png',
       ],
       tag: "women's day",
     },
@@ -231,9 +262,16 @@ export const HomePage: React.FC = () => {
       count: '28+',
       bgColor: 'bg-gradient-to-br from-orange-400 to-yellow-400',
       images: [
-        'https://dalovinium-templates-bucket.s3.amazonaws.com/3dff79f8-d906-5fc4-8223-c0afdfb3efe9.png',
-        'https://dalovinium-templates-bucket.s3.us-east-2.amazonaws.com/43cdf4f6-60dd-5172-926c-fc4a1f3b4563.png',
-        'https://dalovinium-templates-bucket.s3.amazonaws.com/fa2339a5-c58f-5ff2-bf3c-d007b59de14f.png',
+       'https://dalovinium-templates-bucket.s3.us-east-2.amazonaws.com/cda635c1-dfa1-5878-9041-72846071942a.png',
+        'https://dalovinium-templates-bucket.s3.us-east-2.amazonaws.com/359e4982-cf5e-5bbd-a7a4-ae908628a1a3.png',
+        'https://dalovinium-templates-bucket.s3.us-east-2.amazonaws.com/6407b44b-c807-5337-b876-96b7540eb8a1.png',
+        'https://dalovinium-templates-bucket.s3.us-east-2.amazonaws.com/d7a88c28-8ac5-502c-b4fb-a864542dbf98.png',
+         'https://dalovinium-templates-bucket.s3.us-east-2.amazonaws.com/800b6ac4-8e16-5a1f-b183-fea010989e3e.png',
+        'https://dalovinium-templates-bucket.s3.us-east-2.amazonaws.com/869a363a-7b48-5746-880d-f5e032915476.png',
+        'https://dalovinium-templates-bucket.s3.us-east-2.amazonaws.com/62b6ed2a-51c5-5b97-b7b0-45fb0405eab7.png',
+        'https://dalovinium-templates-bucket.s3.us-east-2.amazonaws.com/fdee77d6-a492-5321-9227-1693fca921ba.png',
+       
+        
       ],
       tag: 'chhath',
     },
@@ -242,11 +280,16 @@ export const HomePage: React.FC = () => {
       name: 'Janmashtami',
       subtitle: "Krishna's Birthday",
       count: '28+',
-      bgColor: 'bg-gradient-to-br from-blue-500 to-purple-500',
+      bgColor: 'bg-gradient-to-br from-cyan-500 to-blue-700',
       images: [
+        'https://dalovinium-templates-bucket.s3.amazonaws.com/6c35e480-a1f3-589c-b089-00a266c647b9.png',
         'https://dalovinium-templates-bucket.s3.us-east-2.amazonaws.com/43cdf4f6-60dd-5172-926c-fc4a1f3b4563.png',
-        'https://dalovinium-templates-bucket.s3.amazonaws.com/48969fe6-f545-50be-b88c-79b8075b599e.png',
-        'https://dalovinium-templates-bucket.s3.us-east-2.amazonaws.com/fe153a5c-af7b-5df3-af52-553e0045fda7.png',
+        'https://dalovinium-templates-bucket.s3.us-east-2.amazonaws.com/14ab2611-8dc0-52e0-a150-91863118654d.png',
+        'https://dalovinium-templates-bucket.s3.amazonaws.com/4642bac6-55c3-5e2a-9cff-66f165c4888c.png',
+        'https://dalovinium-templates-bucket.s3.amazonaws.com/535d8480-29f9-5d6a-87d4-50a4048bcf49.png',
+        'https://dalovinium-templates-bucket.s3.amazonaws.com/3e93ff92-dec8-5dce-a37c-e4f8eb906caa.png',
+        'https://dalovinium-templates-bucket.s3.amazonaws.com/4aea8712-40e1-5621-a9d0-d2ad6d0b5c25.png',
+        'https://dalovinium-templates-bucket.s3.amazonaws.com/a055fc60-e1ed-5564-a383-73d3de0febd0.png'
       ],
       tag: 'janmashtami',
     },
@@ -255,11 +298,11 @@ export const HomePage: React.FC = () => {
   // Template rows data
   const festivalTemplateRows = categories.map(cat => ({
     festival: cat,
-    templates: Array(10)
+    templates: Array(8)
       .fill(null)
       .map((_, i) => ({
         id: `${cat.id}-${i}`,
-        image: cat.images[i % 3],
+        image: cat.images[i % 8],
         name: `${cat.name} Template ${i + 1}`,
       })),
   }));
@@ -336,12 +379,12 @@ export const HomePage: React.FC = () => {
             <div className='absolute bottom-0 right-0 top-0 w-2/3 overflow-hidden opacity-40 md:w-1/2'>
               <div className='grid h-full grid-cols-2 gap-1 p-2 md:grid-cols-4 md:gap-2 md:p-4'>
                 {[
-                  'https://dalovinium-templates-bucket.s3.amazonaws.com/fa2339a5-c58f-5ff2-bf3c-d007b59de14f.png',
-                  'https://dalovinium-templates-bucket.s3.us-east-2.amazonaws.com/f4a8485f-35cd-50ff-8057-98c62375a916.png',
-                  'https://dalovinium-templates-bucket.s3.amazonaws.com/3dff79f8-d906-5fc4-8223-c0afdfb3efe9.png',
-                  'https://dalovinium-templates-bucket.s3.us-east-2.amazonaws.com/43cdf4f6-60dd-5172-926c-fc4a1f3b4563.png',
-                  'https://dalovinium-templates-bucket.s3.amazonaws.com/48969fe6-f545-50be-b88c-79b8075b599e.png',
-                  'https://dalovinium-templates-bucket.s3.us-east-2.amazonaws.com/fe153a5c-af7b-5df3-af52-553e0045fda7.png',
+                  'https://dalovinium-templates-bucket.s3.us-east-2.amazonaws.com/25a539f6-a2be-4eeb-b53c-4c46d8d50c93.jpeg',
+                  'https://dalovinium-templates-bucket.s3.us-east-2.amazonaws.com/ba8cfd62-ffec-4c17-80a8-099d48c3c11c.jpeg',
+                  'https://dalovinium-templates-bucket.s3.amazonaws.com/12df17b9-8b81-5e17-a9f0-9f5c83f8fab0.png',
+                  'https://dalovinium-templates-bucket.s3.amazonaws.com/760655d8-b683-5012-89ba-3492ef94789c.png',
+                  'https://dalovinium-templates-bucket.s3.amazonaws.com/38b3a3f6-6ee2-5f51-9a4b-29bcc38871ad.png',
+                  'https://dalovinium-templates-bucket.s3.amazonaws.com/67ef77b9-a3c4-52e3-9b5f-3edbcac03382.png',
                   'https://dalovinium-templates-bucket.s3.amazonaws.com/fa2339a5-c58f-5ff2-bf3c-d007b59de14f.png',
                   'https://dalovinium-templates-bucket.s3.us-east-2.amazonaws.com/f4a8485f-35cd-50ff-8057-98c62375a916.png',
                 ].map((img, idx) => (
@@ -450,7 +493,7 @@ export const HomePage: React.FC = () => {
                       className='relative flex-shrink-0 overflow-hidden rounded-xl'
                       style={{
                         width: isMobile ? '200px' : '256px',
-                        height: isMobile ? '120px' : '144px',
+                        height: isMobile ? '120px' : '194px',
                         transform: 'none',
                         transformStyle: 'flat',
                         backfaceVisibility: 'hidden',
@@ -538,13 +581,13 @@ export const HomePage: React.FC = () => {
                       </h3>
                     </div>
 
-                    <div className='relative my-2 h-24 w-full flex-shrink-0'>
-                      {category.images.map((img, idx) => {
+                    <div className='relative  my-2 h-24 w-full flex-shrink-0'>
+                      {category.images.slice(0, 3).map((img, idx) => {
                         const mobileTransform = `rotate(${(idx - 1) * 15}deg) translateX(${(idx - 1) * 8}px)`;
                         return (
                           <div
                             key={idx}
-                            className='absolute h-24 w-16 overflow-hidden rounded-lg shadow-lg transition-all duration-500'
+                            className='absolute border-2 h-24 w-16 overflow-hidden rounded-lg shadow-lg transition-all duration-500'
                             style={{
                               left: '50%',
                               bottom: '0',
@@ -563,7 +606,7 @@ export const HomePage: React.FC = () => {
                       })}
                     </div>
 
-                    <div className='text-left'>
+                    <div className='text-left border-2 border-red-500'>
                       <p className='mb-1 text-xs text-white/80'>
                         {category.subtitle}
                       </p>
@@ -592,7 +635,7 @@ export const HomePage: React.FC = () => {
 
                     {/* Right side - Stacked images positioned at right edge */}
                     <div className='absolute right-5 top-1/2 h-36 w-28 -translate-y-1/2'>
-                      {category.images.map((img, idx) => {
+                      {category.images.slice(0, 3).map((img, idx) => {
                         return (
                           <div
                             key={idx}

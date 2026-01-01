@@ -58,7 +58,7 @@ const CreativeConfigPanel: React.FC<Props> = ({
             <span className='text-2xl md:text-4xl'>1</span>
           </div>
           <div className='text-sm font-black uppercase tracking-[0.3em] text-white md:text-lg'>
-            Strategy Vibe
+            Poster Type
           </div>
         </div>
         <div className='space-y-3'>
@@ -125,7 +125,7 @@ const CreativeConfigPanel: React.FC<Props> = ({
                 <p
                   className={`truncate text-base font-black md:text-xl ${posterType === type ? 'text-white' : 'text-textDim'}`}
                 >
-                  {type}
+                  {type === "CTA" ? "Advertisement" : type}
                 </p>
                 <p className='truncate text-[10px] font-medium text-textDim/60 md:text-xs'>
                   {POSTER_TYPE_INFO[type]}
@@ -203,7 +203,7 @@ const CreativeConfigPanel: React.FC<Props> = ({
             <span className='text-2xl md:text-4xl'>3</span>
           </div>
           <div className='text-sm font-black uppercase tracking-[0.3em] text-white md:text-lg'>
-            Rendering Core
+            Quality
           </div>
         </div>
         <div className='grid grid-cols-3 gap-2 md:gap-4'>
