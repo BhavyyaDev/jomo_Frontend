@@ -587,7 +587,7 @@ export const HomePage: React.FC = () => {
                         return (
                           <div
                             key={idx}
-                            className='absolute border-2 h-24 w-16 overflow-hidden rounded-lg shadow-lg transition-all duration-500'
+                            className='absolute  h-24 w-16 overflow-hidden rounded-lg shadow-lg transition-all duration-500'
                             style={{
                               left: '50%',
                               bottom: '0',
@@ -606,7 +606,7 @@ export const HomePage: React.FC = () => {
                       })}
                     </div>
 
-                    <div className='text-left border-2 border-red-500'>
+                    <div className='text-left '>
                       <p className='mb-1 text-xs text-white/80'>
                         {category.subtitle}
                       </p>
