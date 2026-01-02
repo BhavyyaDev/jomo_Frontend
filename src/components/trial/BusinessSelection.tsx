@@ -1,44 +1,54 @@
 import React, { useState } from 'react';
 import { ArrowLeft, ArrowRight, Check } from 'lucide-react';
+import { toast } from 'sonner';
+import { TrialGenerationContainer } from './modals/TrialGenerationContainer';
 
 interface BusinessSelectionProps {
+  selectedTemplateId: string;
   onBack: () => void;
   onGenerate: () => void;
 }
 
+interface GenerationResponse {
+  success: boolean;
+  userId: string;
+  jobId: string;
+  message: string;
+}
+
 const niches = [
   {
-    id: 'fashion',
+    id: '69554734e71d37bfec0aef42',
     label: 'Fashion & Accessories',
     image:
       'https://ik.imagekit.io/cloudservice0805/jomo-assets/293ae7b9-109f-40ed-91fb-966ef977dd1f.png',
   },
   {
-    id: 'jewellery',
+    id: '69554791e71d37bfec0aef44',
     label: 'Jewellery',
     image:
       'https://ik.imagekit.io/cloudservice0805/jomo-assets/78715a36-4bf1-4957-b89b-50db0a4a5cff.png',
   },
   {
-    id: 'beauty',
+    id: '695547dfe71d37bfec0aef46',
     label: 'Beauty',
     image:
       'https://ik.imagekit.io/cloudservice0805/jomo-assets/7f2ef9d2-3ef0-4228-a26b-7801e9207cc5.png',
   },
   {
-    id: 'electronics',
+    id: '695549fde71d37bfec0aef49',
     label: 'Electronics',
     image:
       'https://ik.imagekit.io/cloudservice0805/jomo-assets/67ff7496-52b5-4cd4-b453-8dae279702e1.png',
   },
   {
-    id: 'food',
+    id: '69554cb5e71d37bfec0aef4b',
     label: 'Food & Gourmet',
     image:
       'https://ik.imagekit.io/cloudservice0805/jomo-assets/39003beb-c838-4756-b379-bddb8b273cea.png',
   },
   {
-    id: 'sports',
+    id: '69554d05e71d37bfec0aef4d',
     label: 'Sports',
     image:
       'https://ik.imagekit.io/cloudservice0805/jomo-assets/5fa2c1a2-3495-4c08-9bbd-bba8a2940507.png',
@@ -46,10 +56,94 @@ const niches = [
 ];
 
 const BusinessSelection: React.FC<BusinessSelectionProps> = ({
+  selectedTemplateId,
   onBack,
   onGenerate,
 }) => {
   const [selectedId, setSelectedId] = useState(niches[0].id);
+  const [isGenerating, setIsGenerating] = useState(false);
+  const [generationData, setGenerationData] =
+    useState<GenerationResponse | null>(null);
+
+  const handleGenerate = async () => {
+    setIsGenerating(true);
+
+    try {
+      // Check if there's an existing guestUserId for retry
+      const existingGuestUserId = localStorage.getItem('guestUserId');
+
+      const requestBody: any = {
+        templateId: selectedTemplateId,
+        profileId: selectedId,
+      };
+
+      // Include guestUserId if exists (for retry)
+      if (existingGuestUserId) {
+        requestBody.guestUserId = existingGuestUserId;
+        console.log(
+          '[BusinessSelection] Retrying with existing guestUserId:',
+          existingGuestUserId
+        );
+      }
+
+      const response = await fetch('http://localhost:3000/api/trial/generate', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(requestBody),
+      });
+
+      const data: GenerationResponse = await response.json();
+
+      if (!response.ok) {
+        // Handle different error types with user-friendly messages
+        if (response.status === 429) {
+          toast.error(
+            "Whoa, slow down! You've hit your generation limit. Try again in an hour! ⏰"
+          );
+        } else if (response.status === 404) {
+          toast.error(
+            "Oops! We couldn't find what we needed. Please try selecting a different option! 🔍"
+          );
+        } else {
+          toast.error('Something went wrong! Give it another shot! 🚀');
+        }
+        setIsGenerating(false);
+        return;
+      }
+
+      // Success - store generation data and show container
+      console.log('[BusinessSelection] Generation started successfully:', data);
+
+      // Store jobId in localStorage for returning users
+      localStorage.setItem('guestJobId', data.jobId);
+      console.log(
+        '[BusinessSelection] Stored guestJobId in localStorage:',
+        data.jobId
+      );
+
+      setGenerationData(data);
+    } catch (error) {
+      console.error('[BusinessSelection] Generation error:', error);
+      toast.error(
+        "Couldn't connect to our servers. Check your internet and try again! 🌐"
+      );
+      setIsGenerating(false);
+    }
+  };
+
+  // If generation started, show container
+  if (generationData) {
+    return (
+      <TrialGenerationContainer
+        userId={generationData.userId}
+        jobId={generationData.jobId}
+        templateId={selectedTemplateId}
+        profileId={selectedId}
+      />
+    );
+  }
 
   return (
     <div className='relative z-20 mx-auto flex h-full w-full max-w-7xl flex-col'>
@@ -128,12 +222,17 @@ const BusinessSelection: React.FC<BusinessSelectionProps> = ({
       <div className='fixed bottom-0 left-0 z-50 w-full bg-gradient-to-t from-[#050505] via-[#050505] to-transparent p-6'>
         <div className='mx-auto flex max-w-md flex-col gap-4'>
           <button
-            onClick={onGenerate}
-            className='group relative w-full overflow-hidden rounded-xl bg-[hsl(var(--accent))] py-4 text-lg font-bold text-black shadow-[0_4px_20px_rgba(35,196,177,0.3)] transition-all duration-300 hover:shadow-[0_4px_30px_rgba(35,196,177,0.5)] active:scale-[0.98]'
+            onClick={handleGenerate}
+            disabled={isGenerating}
+            className='group relative w-full overflow-hidden rounded-xl bg-[hsl(var(--accent))] py-4 text-lg font-bold text-black shadow-[0_4px_20px_rgba(35,196,177,0.3)] transition-all duration-300 hover:shadow-[0_4px_30px_rgba(35,196,177,0.5)] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:shadow-[0_4px_20px_rgba(35,196,177,0.3)]'
           >
             <span className='relative z-10 flex items-center justify-center gap-2'>
-              Generate My Posters
-              <ArrowRight className='h-5 w-5 transition-transform duration-300 group-hover:translate-x-1' />
+              {isGenerating
+                ? 'Creating Your Posters...'
+                : 'Generate My Posters'}
+              {!isGenerating && (
+                <ArrowRight className='h-5 w-5 transition-transform duration-300 group-hover:translate-x-1' />
+              )}
             </span>
           </button>
 
