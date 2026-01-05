@@ -389,6 +389,62 @@ const BrandFlowContainer: React.FC<BrandFlowContainerProps> = ({ mode }) => {
       setDraft(null);
       setIsDirty(false);
 
+      // Check if this is a trial user (first profile creation after trial)
+      const isGuest = localStorage.getItem('isGuest');
+      const guestJobId = localStorage.getItem('guestJobId');
+
+      if (isGuest === 'true' && guestJobId && mode === 'create') {
+        console.log('[Trial] Syncing profile to job:', {
+          guestJobId,
+          profileId: result.id,
+        });
+
+        try {
+          // Call backend to sync profile to job
+          const token = await profileService.getAccessToken();
+          const response = await fetch(
+            `${import.meta.env.VITE_API_BASE_URL}/api/auth/sync-profile-to-job`,
+            {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                Authorization: `Bearer ${token}`,
+              },
+              body: JSON.stringify({
+                jobId: guestJobId,
+                profileId: result.id,
+              }),
+            }
+          );
+
+          const data = await response.json();
+
+          if (response.ok && data.success) {
+            console.log('[Trial] Profile synced successfully');
+
+            // Clean up trial data
+            localStorage.removeItem('isGuest');
+            localStorage.removeItem('trialBrandDraft');
+
+            // Navigate to gallery after animation
+            setTimeout(() => {
+              navigate('/gallery');
+            }, 2000);
+            return; // Exit early to prevent normal navigation
+          } else {
+            console.error('[Trial] Profile sync failed:', data);
+            toast.error(
+              'Could not link your trial poster. Please check your gallery.'
+            );
+          }
+        } catch (error) {
+          console.error('[Trial] Error syncing profile:', error);
+          toast.error(
+            'Could not link your trial poster. Please check your gallery.'
+          );
+        }
+      }
+
       // Reset form state to initial values
       setFormData({
         niche: '',
@@ -468,6 +524,31 @@ const BrandFlowContainer: React.FC<BrandFlowContainerProps> = ({ mode }) => {
   // Draft loading and recovery logic (subtask 3.2)
   useEffect(() => {
     if (mode === 'create') {
+      // Check for trial draft first (takes priority)
+      const trialDraftStr = localStorage.getItem('trialBrandDraft');
+      if (trialDraftStr) {
+        try {
+          const trialDraft = JSON.parse(trialDraftStr);
+          console.log('[Trial Draft] Found trial draft:', trialDraft);
+
+          // Auto-fill niche and skip to step 2 (business name)
+          setFormData(prev => ({
+            ...prev,
+            niche: trialDraft.niche,
+            nicheId: trialDraft.nicheId,
+          }));
+          setCurrentStep(2);
+          navigateToStep(2);
+
+          // Don't show resume dialog for trial users
+          return;
+        } catch (error) {
+          console.error('[Trial Draft] Error parsing trial draft:', error);
+          localStorage.removeItem('trialBrandDraft');
+        }
+      }
+
+      // Regular draft logic
       const savedDraft = loadDraft();
 
       // Only load draft if it was created in 'create' mode
@@ -494,7 +575,7 @@ const BrandFlowContainer: React.FC<BrandFlowContainerProps> = ({ mode }) => {
         clearDraft();
       }
     }
-  }, [mode]);
+  }, [mode, setFormData, setCurrentStep, navigateToStep]);
 
   // Edit mode data loading (subtask 3.5)
   useEffect(() => {

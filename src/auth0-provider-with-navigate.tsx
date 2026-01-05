@@ -59,9 +59,9 @@ const GuestJobSyncHandler: React.FC<{ children: React.ReactNode }> = ({
         if (response.ok && data.success) {
           console.log('[GuestJobSync] Sync successful:', data);
 
-          // Clear guestUserId and jobId from localStorage
+          // Clear only guestUserId from localStorage
+          // Keep guestJobId for profile sync after user creates first brand
           localStorage.removeItem('guestUserId');
-          localStorage.removeItem('guestJobId');
 
           // Show success toast
           toast.success('Your trial poster has been saved to your account!');
@@ -76,21 +76,20 @@ const GuestJobSyncHandler: React.FC<{ children: React.ReactNode }> = ({
 
           // Otherwise redirect to dashboard
           console.log('[GuestJobSync] No jobs found, redirecting to dashboard');
-          navigate('/dashboard');
+          navigate('/home');
         } else {
           // Sync failed but don't block user
           console.error('[GuestJobSync] Sync failed:', data);
-          localStorage.removeItem('guestUserId'); // Clear anyway
-          localStorage.removeItem('guestJobId');
+          localStorage.removeItem('guestUserId'); // Clear guestUserId only
+          // Keep guestJobId for profile sync
           toast.error(
             'Could not sync your trial poster. Please contact support.'
           );
         }
       } catch (error) {
         console.error('[GuestJobSync] Error syncing guest job:', error);
-        // Clear localStorage and continue
+        // Clear guestUserId only, keep guestJobId for profile sync
         localStorage.removeItem('guestUserId');
-        localStorage.removeItem('guestJobId');
         toast.error(
           'Could not sync your trial poster. Please contact support.'
         );

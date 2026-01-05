@@ -6,6 +6,7 @@ import React, {
   useMemo,
 } from 'react';
 import { useRecoilState } from 'recoil';
+import { useNavigate } from 'react-router-dom';
 import { Layout } from '../components/layout';
 import { GalleryCard } from '../components/GalleryCard';
 import { GalleryDetailModal } from '../components/GalleryDetailModal';
@@ -30,6 +31,7 @@ import {
   type GalleryFilters,
   type GalleryItem,
 } from '../hooks/useGalleryService';
+import { profileService } from '../services/profileService';
 import Masonry from 'react-masonry-css';
 
 const breakpointColumnsObj: Record<string, number> = {
@@ -81,6 +83,7 @@ export const GalleryMasonryGrid: React.FC<GalleryMasonryGridProps> = ({
 };
 
 export const GalleryPage: React.FC = () => {
+  const navigate = useNavigate();
   const [galleryItems, setGalleryItems] = useRecoilState(galleryItemsState);
   const [filters, setFilters] = useRecoilState(galleryFiltersState);
   const [loading, setLoading] = useRecoilState(galleryLoadingState);
@@ -396,6 +399,16 @@ export const GalleryPage: React.FC = () => {
 
   const handleItemSelect = (item: GalleryItem) => {
     console.log('[GALLERY] Item selected:', item.status, item._id);
+
+    // For pending jobs, check if user has an active profile
+    if (item.status === 'pending') {
+      // Check if profile is active (user has created a profile)
+      // Pending jobs from trial will have generalized profile initially
+      // We just open the modal - the actual check will happen when they try to continue
+      setSelectedItem(item);
+      setIsDetailModalOpen(true);
+      return;
+    }
 
     // Convert GalleryItem to GenerationJob format
     const job: GenerationJob = {
@@ -1046,6 +1059,28 @@ export const GalleryPage: React.FC = () => {
               }
 
               try {
+                // Check if user has any active profiles before continuing
+                console.log('[GALLERY] Checking for active profiles...');
+                const profiles = await profileService.getProfiles();
+
+                if (!profiles || profiles.length === 0) {
+                  console.warn('[GALLERY] No active profiles found');
+                  toast.error('Please create a brand profile first', {
+                    description:
+                      'You need at least one brand profile to continue your generation.',
+                    action: {
+                      label: 'Create Profile',
+                      onClick: () => navigate('/brands/new'),
+                    },
+                  });
+                  throw new Error('No active profiles');
+                }
+
+                console.log(
+                  '[GALLERY] Active profiles found:',
+                  profiles.length
+                );
+
                 const response = await enhanceImage(currentJobId, imageUrl);
 
                 if (!response.success) {
@@ -1077,7 +1112,15 @@ export const GalleryPage: React.FC = () => {
                 startPolling(currentJobId);
               } catch (error) {
                 console.error('[GALLERY] Enhancement failed:', error);
-                toast.error('Failed to submit your request');
+
+                // Only show generic error if it's not the "no profiles" error
+                if (
+                  error instanceof Error &&
+                  error.message !== 'No active profiles'
+                ) {
+                  toast.error('Failed to submit your request');
+                }
+
                 throw error; // Re-throw to let the modal handle button state
               }
             }}

@@ -1,6 +1,7 @@
 import { LoginButton } from '../../LoginButton';
 import React from 'react';
 import { useLocation } from 'react-router-dom';
+import favicon from '../../../assets/fevicon.png';
 
 interface SignUpPromptModalProps {
   onClose: () => void;
@@ -45,10 +46,14 @@ export const SignUpPromptModal: React.FC<SignUpPromptModalProps> = ({
 
         {/* Content */}
         <div className='relative z-10 p-8'>
-          {/* Icon/Emoji */}
+          {/* Favicon Icon */}
           <div className='mb-6 flex justify-center'>
-            <div className='flex h-20 w-20 items-center justify-center rounded-full bg-accent/10 text-5xl'>
-              🎨
+            <div className='flex h-20 w-20 items-center justify-center rounded-full'>
+              <img
+                src={favicon}
+                alt='App Icon'
+                className='h-14 w-14 object-contain'
+              />
             </div>
           </div>
 

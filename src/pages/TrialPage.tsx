@@ -1,5 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { toast } from 'sonner';
+import { useAuth0 } from '@auth0/auth0-react';
+import { useNavigate } from 'react-router-dom';
 import Header from '../components/trial/Header';
 import TemplatePreview from '../components/trial/TemplatePreview';
 import Carousel from '../components/trial/Carousel';
@@ -26,8 +28,26 @@ export const TrialPage: React.FC = () => {
   const [existingJob, setExistingJob] = useState<ExistingJobData | null>(null);
   const [checkingExistingJob, setCheckingExistingJob] = useState(true);
 
+  const { isAuthenticated, isLoading: authLoading } = useAuth0();
+  const navigate = useNavigate();
+
+  // Redirect authenticated users to dashboard
+  useEffect(() => {
+    if (!authLoading && isAuthenticated) {
+      console.log(
+        '[TrialPage] User is authenticated, redirecting to dashboard'
+      );
+      navigate('/home');
+    }
+  }, [isAuthenticated, authLoading, navigate]);
+
   // Check for existing guest user job on mount
   useEffect(() => {
+    // Don't check for guest job if user is authenticated
+    if (isAuthenticated) {
+      return;
+    }
+
     const checkExistingGuestJob = async () => {
       const guestUserId = localStorage.getItem('guestUserId');
 
@@ -105,12 +125,12 @@ export const TrialPage: React.FC = () => {
     };
 
     checkExistingGuestJob();
-  }, []);
+  }, [isAuthenticated]);
 
   // Fetch templates from API on initial load only
   useEffect(() => {
-    // Don't fetch templates if we have an existing job
-    if (existingJob) {
+    // Don't fetch templates if we have an existing job or user is authenticated
+    if (existingJob || isAuthenticated) {
       return;
     }
 
@@ -155,10 +175,24 @@ export const TrialPage: React.FC = () => {
     };
 
     fetchTemplates();
-  }, [existingJob]); // Re-run if existingJob changes
+  }, [existingJob, isAuthenticated]); // Re-run if existingJob or isAuthenticated changes
 
   const selectedTemplate =
     templates.find(t => t._id.$oid === selectedTemplateId) || templates[0];
+
+  // Show loading while checking authentication
+  if (authLoading) {
+    return (
+      <div className='flex h-screen w-screen items-center justify-center overflow-hidden bg-[#050505] bg-[radial-gradient(ellipse_at_top,_#0b322e_0%,_#050505_60%,_#050505_100%)]'>
+        <div className='flex flex-col items-center gap-4'>
+          <div className='h-10 w-10 animate-spin rounded-full border-4 border-[hsl(var(--accent)/0.3)] border-t-[hsl(var(--accent))]'></div>
+          <p className='animate-pulse text-sm font-medium tracking-wide text-[hsl(var(--accent))]'>
+            Loading...
+          </p>
+        </div>
+      </div>
+    );
+  }
 
   // If we have an existing job, show the container directly
   if (existingJob) {

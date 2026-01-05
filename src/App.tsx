@@ -103,7 +103,7 @@ export const App: React.FC = () => {
             }
           />
           <Route path='/leads' element={<LeadsPage />} />
-          <Route path='/trials' element={<TrialPage />} />
+          <Route path='/trial' element={<TrialPage />} />
           <Route path='/login' element={<LoginPage />} />
           <Route path='/callback' element={<CallbackPage />} />
 

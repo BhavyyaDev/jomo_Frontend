@@ -22,36 +22,42 @@ const niches = [
     label: 'Fashion & Accessories',
     image:
       'https://ik.imagekit.io/cloudservice0805/jomo-assets/293ae7b9-109f-40ed-91fb-966ef977dd1f.png',
+    gradient: 'from-purple-600/70 via-pink-600/60 to-rose-500/70',
   },
   {
     id: '69554791e71d37bfec0aef44',
     label: 'Jewellery',
     image:
       'https://ik.imagekit.io/cloudservice0805/jomo-assets/78715a36-4bf1-4957-b89b-50db0a4a5cff.png',
+    gradient: 'from-amber-500/70 via-yellow-400/60 to-orange-500/70',
   },
   {
     id: '695547dfe71d37bfec0aef46',
     label: 'Beauty',
     image:
       'https://ik.imagekit.io/cloudservice0805/jomo-assets/7f2ef9d2-3ef0-4228-a26b-7801e9207cc5.png',
+    gradient: 'from-pink-500/70 via-rose-400/60 to-fuchsia-500/70',
   },
   {
     id: '695549fde71d37bfec0aef49',
     label: 'Electronics',
     image:
       'https://ik.imagekit.io/cloudservice0805/jomo-assets/67ff7496-52b5-4cd4-b453-8dae279702e1.png',
+    gradient: 'from-blue-600/70 via-cyan-500/60 to-indigo-600/70',
   },
   {
     id: '69554cb5e71d37bfec0aef4b',
-    label: 'Food & Gourmet',
+    label: 'Food & Beverages',
     image:
       'https://ik.imagekit.io/cloudservice0805/jomo-assets/39003beb-c838-4756-b379-bddb8b273cea.png',
+    gradient: 'from-orange-600/70 via-red-500/60 to-yellow-500/70',
   },
   {
     id: '69554d05e71d37bfec0aef4d',
     label: 'Sports',
     image:
       'https://ik.imagekit.io/cloudservice0805/jomo-assets/5fa2c1a2-3495-4c08-9bbd-bba8a2940507.png',
+    gradient: 'from-green-600/70 via-emerald-500/60 to-teal-600/70',
   },
 ];
 
@@ -86,13 +92,16 @@ const BusinessSelection: React.FC<BusinessSelectionProps> = ({
         );
       }
 
-      const response = await fetch('http://localhost:3000/api/trial/generate', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(requestBody),
-      });
+      const response = await fetch(
+        import.meta.env.VITE_API_BASE_URL + '/api/trial/generate',
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify(requestBody),
+        }
+      );
 
       const data: GenerationResponse = await response.json();
 
@@ -122,6 +131,24 @@ const BusinessSelection: React.FC<BusinessSelectionProps> = ({
         '[BusinessSelection] Stored guestJobId in localStorage:',
         data.jobId
       );
+
+      // Store trial flag and draft for brand creation
+      localStorage.setItem('isGuest', 'true');
+      const selectedNiche = niches.find(n => n.id === selectedId);
+      if (selectedNiche) {
+        localStorage.setItem(
+          'trialBrandDraft',
+          JSON.stringify({
+            niche: selectedNiche.label,
+            nicheId: selectedNiche.id,
+            timestamp: Date.now(),
+          })
+        );
+        console.log(
+          '[BusinessSelection] Stored trial draft:',
+          selectedNiche.label
+        );
+      }
 
       setGenerationData(data);
     } catch (error) {
@@ -175,42 +202,45 @@ const BusinessSelection: React.FC<BusinessSelectionProps> = ({
         </div>
 
         {/* Niche Grid */}
-        <div className='mx-auto grid max-w-5xl grid-cols-2 gap-6 md:grid-cols-3'>
+        <div className='mx-auto grid max-w-5xl grid-cols-2 gap-5 md:grid-cols-6'>
           {niches.map(niche => {
             const isSelected = selectedId === niche.id;
             return (
               <div
                 key={niche.id}
                 onClick={() => setSelectedId(niche.id)}
-                className={`group relative aspect-[4/4.5] cursor-pointer overflow-hidden rounded-xl transition-all duration-300 ${
+                className={`group relative aspect-[4/5] cursor-pointer overflow-hidden rounded-xl transition-all duration-300 ${
                   isSelected
-                    ? 'scale-[1.02] bg-gradient-to-br from-white/15 to-white/5 shadow-[0_0_20px_hsl(var(--accent)/0.4)] ring-4 ring-[hsl(var(--accent))]'
-                    : 'border border-white/10 bg-white/5 hover:bg-white/10 hover:opacity-90 active:scale-95'
+                    ? 'scale-[1.02] shadow-[0_0_20px_hsl(var(--accent)/0.4)] ring-4 ring-[hsl(var(--accent))]'
+                    : 'border border-white/10 hover:opacity-90 active:scale-95'
                 } `}
               >
+                {/* Vibrant Gradient Background */}
+                <div
+                  className={`absolute inset-0 bg-gradient-to-br ${niche.gradient}`}
+                />
+
                 {/* Background Image - Object Contain to fit fully inside */}
                 <img
                   src={niche.image}
                   alt={niche.label}
-                  className='absolute inset-0 h-full w-full object-contain p-6 transition-transform duration-700 group-hover:scale-105'
+                  className='absolute inset-0 h-full w-full object-contain p-4 transition-transform duration-700 group-hover:scale-105'
                 />
 
-                {/* Overlay & Content */}
-                <div
-                  className={`absolute inset-0 flex flex-col justify-end bg-gradient-to-t from-black via-transparent to-transparent p-4 ${isSelected ? 'opacity-100' : 'opacity-80'} `}
-                >
-                  <div className='z-10 flex items-center justify-between'>
-                    <span
-                      className={`text-sm font-semibold leading-tight drop-shadow-md md:text-base ${isSelected ? 'text-[hsl(var(--accent))]' : 'text-white'} `}
-                    >
-                      {niche.label}
-                    </span>
-                    {isSelected && (
-                      <div className='rounded-full bg-[hsl(var(--accent))] p-0.5 text-black shadow-lg'>
-                        <Check size={14} strokeWidth={4} />
-                      </div>
-                    )}
+                {/* Checkmark Badge - Top Right Corner */}
+                {isSelected && (
+                  <div className='absolute right-2 top-2 z-20 rounded-full bg-[hsl(var(--accent))] p-1 shadow-lg'>
+                    <Check size={16} strokeWidth={3} className='text-black' />
                   </div>
+                )}
+
+                {/* Bottom Label Area with Dark Overlay */}
+                <div className='absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 via-black/60 to-transparent px-3 pb-3 pt-8'>
+                  <span
+                    className={`block text-center text-sm font-bold leading-tight drop-shadow-[0_2px_8px_rgba(0,0,0,1)] md:text-base ${isSelected ? 'text-[hsl(var(--accent))]' : 'text-white'} `}
+                  >
+                    {niche.label}
+                  </span>
                 </div>
               </div>
             );

@@ -60,10 +60,12 @@ const ConceptContainer: React.FC<ConceptContainerProps> = ({
   const [currentStep, setCurrentStep] = useState(0);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  
+
   // Draft resume dialog state
   const [showDraftDialog, setShowDraftDialog] = useState(false);
-  const [pendingDraft, setPendingDraft] = useState<FormDraftStorage | null>(null);
+  const [pendingDraft, setPendingDraft] = useState<FormDraftStorage | null>(
+    null
+  );
 
   // Check for draft on mount
   useEffect(() => {
@@ -73,7 +75,7 @@ const ConceptContainer: React.FC<ConceptContainerProps> = ({
       clearFormDraft();
       return;
     }
-    
+
     const draft = loadFormDraft();
     if (draft && (draft.formData.businessName || draft.formData.niche)) {
       console.log('[ConceptContainer] Found existing draft:', draft);
@@ -81,6 +83,34 @@ const ConceptContainer: React.FC<ConceptContainerProps> = ({
       setShowDraftDialog(true);
     }
   }, [skipDraftCheck]);
+
+  // Check for trial draft on mount (takes priority over regular draft)
+  useEffect(() => {
+    const trialDraftStr = localStorage.getItem('trialBrandDraft');
+
+    if (trialDraftStr) {
+      try {
+        const trialDraft = JSON.parse(trialDraftStr);
+        console.log('[ConceptContainer] Found trial draft:', trialDraft);
+
+        // Auto-fill niche from trial draft
+        setFormData(prev => ({
+          ...prev,
+          niche: trialDraft.niche || '',
+        }));
+
+        // Skip to step 1 (business name) - step 0 is niche selection
+        setCurrentStep(1);
+
+        console.log(
+          '[ConceptContainer] Trial draft loaded, skipping to business name step'
+        );
+      } catch (error) {
+        console.error('[ConceptContainer] Error parsing trial draft:', error);
+        localStorage.removeItem('trialBrandDraft');
+      }
+    }
+  }, []); // Run once on mount
 
   // Handle resume draft
   const handleResumeDraft = () => {
@@ -148,6 +178,10 @@ const ConceptContainer: React.FC<ConceptContainerProps> = ({
       clearFormDraft();
 
       // Call success callback with brand name
+      console.log(
+        '[ConceptContainer] Calling onSuccess with brand name:',
+        formData.businessName
+      );
       onSuccess(formData.businessName);
     } catch (err) {
       // Log actual error for debugging
@@ -177,7 +211,9 @@ const ConceptContainer: React.FC<ConceptContainerProps> = ({
       {showDraftDialog && pendingDraft && (
         <div className='fixed inset-0 z-[70] flex items-center justify-center bg-background/80 p-4 backdrop-blur-sm'>
           <div className='w-full max-w-md rounded-lg border border-border bg-background p-6 shadow-lg'>
-            <h2 className='mb-2 text-xl font-bold text-foreground'>Resume Draft?</h2>
+            <h2 className='mb-2 text-xl font-bold text-foreground'>
+              Resume Draft?
+            </h2>
             <p className='mb-4 text-muted-foreground'>
               {Date.now() - pendingDraft.timestamp > 24 * 60 * 60 * 1000
                 ? 'We found a draft from more than 24 hours ago. Would you like to resume it or start fresh?'
@@ -185,12 +221,18 @@ const ConceptContainer: React.FC<ConceptContainerProps> = ({
             </p>
             <div className='mb-6 space-y-2 text-sm'>
               <p>
-                <span className='font-medium text-foreground'>Business Name:</span>{' '}
-                <span className='text-foreground'>{pendingDraft.formData.businessName || 'Not set'}</span>
+                <span className='font-medium text-foreground'>
+                  Business Name:
+                </span>{' '}
+                <span className='text-foreground'>
+                  {pendingDraft.formData.businessName || 'Not set'}
+                </span>
               </p>
               <p>
                 <span className='font-medium text-foreground'>Last Saved:</span>{' '}
-                <span className='text-foreground'>{formatTimestamp(pendingDraft.timestamp)}</span>
+                <span className='text-foreground'>
+                  {formatTimestamp(pendingDraft.timestamp)}
+                </span>
               </p>
             </div>
             <div className='flex gap-3'>

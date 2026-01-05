@@ -1,14 +1,27 @@
 import React from 'react';
+import mainLogoWhite from '../../assets/main_logo_white.svg';
 
 const Header: React.FC = () => {
   return (
     <header className='relative z-20 mx-auto w-full max-w-7xl flex-shrink-0 px-6 py-4'>
       <div className='flex items-start justify-between gap-4'>
-        {/* Left Side: Headline */}
-        <div className='flex flex-col items-start text-left'>
-          <h1 className='font-display mb-2 bg-gradient-to-r from-white via-white to-white/60 bg-clip-text text-xl font-bold leading-tight text-transparent md:text-2xl'>
-            Create Your Festival Poster in 30 Seconds
-          </h1>
+        {/* Left Side: Logo + Headline */}
+        <div className='flex flex-col md:flex-row items-center gap-3 text-left -translate-y-4'>
+          {/* App Logo */}
+          <div className='h-16 -translate-x-12 md:h-20 md:translate-x-0'>
+            <img
+              src={mainLogoWhite}
+              alt='App Logo'
+              className='h-full w-full flex-shrink-0'
+            />
+          </div>
+
+          {/* Headline */}
+          <div className='flex flex-col items-start'>
+            <h1 className='font-display bg-gradient-to-r from-white via-white to-white/60 bg-clip-text text-sm md:text-xl font-bold leading-tight text-transparent'>
+              Create Your Festival Poster in 30 Seconds
+            </h1>
+          </div>
         </div>
 
         {/* Right Side: Badge */}
