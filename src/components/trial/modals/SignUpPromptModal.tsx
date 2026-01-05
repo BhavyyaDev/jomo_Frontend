@@ -26,7 +26,7 @@ interface SignUpPromptModalProps {
  */
 export const SignUpPromptModal: React.FC<SignUpPromptModalProps> = ({
   onClose,
-  onSignup,
+  // onSignup, // Not used - signup happens via Auth0 redirect
 }) => {
   const location = useLocation();
 

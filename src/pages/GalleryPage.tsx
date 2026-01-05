@@ -31,7 +31,6 @@ import {
   type GalleryFilters,
   type GalleryItem,
 } from '../hooks/useGalleryService';
-import { profileService } from '../services/profileService';
 import Masonry from 'react-masonry-css';
 
 const breakpointColumnsObj: Record<string, number> = {
@@ -105,7 +104,7 @@ export const GalleryPage: React.FC = () => {
   const [currentJobId, setCurrentJobId] = useState<string | null>(null);
   const [currentJob, setCurrentJob] = useState<GenerationJob | null>(null);
   const [currentJobStatus, setCurrentJobStatus] = useState<
-    'processing' | 'pending' | 'completed'
+    'processing' | 'pending' | 'completed' | 'failed'
   >('processing');
   const [baseImages, setBaseImages] = useState<string[]>([]);
   const [finalImageUrl, setFinalImageUrl] = useState<string | null>(null);
@@ -400,16 +399,6 @@ export const GalleryPage: React.FC = () => {
   const handleItemSelect = (item: GalleryItem) => {
     console.log('[GALLERY] Item selected:', item.status, item._id);
 
-    // For pending jobs, check if user has an active profile
-    if (item.status === 'pending') {
-      // Check if profile is active (user has created a profile)
-      // Pending jobs from trial will have generalized profile initially
-      // We just open the modal - the actual check will happen when they try to continue
-      setSelectedItem(item);
-      setIsDetailModalOpen(true);
-      return;
-    }
-
     // Convert GalleryItem to GenerationJob format
     const job: GenerationJob = {
       _id: item._id,
@@ -511,7 +500,7 @@ export const GalleryPage: React.FC = () => {
 
       // Only start polling for processing items
       startPolling(job.id || job._id);
-    } else if (item.status === 'pending') {
+    } else if ((item.status as string) === 'pending') {
       console.log('[GALLERY] Opening ProcessingModal for pending status');
 
       // Open ProcessingModal in pending state (shows base images for selection)
@@ -1059,27 +1048,31 @@ export const GalleryPage: React.FC = () => {
               }
 
               try {
-                // Check if user has any active profiles before continuing
-                console.log('[GALLERY] Checking for active profiles...');
-                const profiles = await profileService.getProfiles();
+                // Check if user has an active profile in localStorage
+                console.log(
+                  '[GALLERY] Checking for active profile in localStorage...'
+                );
+                const activeProfileData =
+                  localStorage.getItem('activeProfileID');
 
-                if (!profiles || profiles.length === 0) {
-                  console.warn('[GALLERY] No active profiles found');
+                if (!activeProfileData) {
+                  console.warn(
+                    '[GALLERY] No active profile found in localStorage'
+                  );
                   toast.error('Please create a brand profile first', {
                     description:
                       'You need at least one brand profile to continue your generation.',
                     action: {
                       label: 'Create Profile',
-                      onClick: () => navigate('/brands/new'),
+                      onClick: () => navigate('/brands'),
                     },
                   });
-                  throw new Error('No active profiles');
+                  // Route to brands page
+                  navigate('/brands');
+                  throw new Error('No active profile');
                 }
 
-                console.log(
-                  '[GALLERY] Active profiles found:',
-                  profiles.length
-                );
+                console.log('[GALLERY] Active profile found in localStorage');
 
                 const response = await enhanceImage(currentJobId, imageUrl);
 

@@ -38,10 +38,11 @@ interface TrialFailedContentProps {
  * Placeholder component for failed state content
  * Not currently used - failed state redirects to template page
  */
-export const TrialFailedContent: React.FC<TrialFailedContentProps> = ({
-  jobData,
-  onRetry,
-}) => {
+export const TrialFailedContent: React.FC<TrialFailedContentProps> = (
+  {
+    // jobData, onRetry - Not used - placeholder component
+  }
+) => {
   return (
     <div className='flex h-full w-full items-center justify-center p-12'>
       <div className='text-center'>
@@ -68,9 +69,11 @@ interface TrialFailedLeftSectionProps {
   jobData: any;
 }
 
-export const TrialFailedLeftSection: React.FC<TrialFailedLeftSectionProps> = ({
-  jobData,
-}) => {
+export const TrialFailedLeftSection: React.FC<TrialFailedLeftSectionProps> = (
+  {
+    // jobData, // Not used - placeholder component
+  }
+) => {
   return (
     <div className='flex h-full w-full items-center justify-center bg-black'>
       <div className='text-center'>

@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useRecoilState, useSetRecoilState } from 'recoil';
+import { useAuth0 } from '@auth0/auth0-react';
 import {
   brandFormState,
   brandCurrentStepState,
@@ -69,6 +70,9 @@ const BrandFlowContainer: React.FC<BrandFlowContainerProps> = ({ mode }) => {
   );
   const [, setDraft] = useRecoilState(brandDraftState);
   const setActiveProfileId = useSetRecoilState(activeProfileIdState);
+
+  // Auth0
+  const { getAccessTokenSilently } = useAuth0();
 
   // Local state
   const [isDirty, setIsDirty] = useState(false);
@@ -401,7 +405,7 @@ const BrandFlowContainer: React.FC<BrandFlowContainerProps> = ({ mode }) => {
 
         try {
           // Call backend to sync profile to job
-          const token = await profileService.getAccessToken();
+          const token = await getAccessTokenSilently();
           const response = await fetch(
             `${import.meta.env.VITE_API_BASE_URL}/api/auth/sync-profile-to-job`,
             {

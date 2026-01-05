@@ -2,6 +2,7 @@ import React, { useState, useEffect, useMemo, lazy, Suspense } from 'react';
 import { useRecoilState, useRecoilValue } from 'recoil';
 import { useNavigate, useLocation } from 'react-router-dom';
 import toast from 'react-hot-toast';
+import { useAuth0 } from '@auth0/auth0-react';
 import {
   businessProfilesState,
   activeProfileIdState,
@@ -67,6 +68,9 @@ export const BrandKit: React.FC = () => {
   const [profiles, setProfiles] = useRecoilState(businessProfilesState);
   const [activeBrand, setActiveBrand] = useRecoilState(activeProfileIdState);
   const userProfile = useRecoilValue(userProfileDataState);
+
+  // Auth0
+  const { getAccessTokenSilently } = useAuth0();
 
   // Navigation
   const navigate = useNavigate();
@@ -379,7 +383,7 @@ export const BrandKit: React.FC = () => {
           try {
             // Call backend to sync profile to job
             console.log('[BrandKit] Step 1: Getting access token...');
-            const token = await profileService.getAccessToken();
+            const token = await getAccessTokenSilently();
             console.log(
               '[BrandKit] Step 2: Token obtained, length:',
               token?.length || 0

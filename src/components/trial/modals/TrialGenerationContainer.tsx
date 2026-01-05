@@ -49,7 +49,7 @@ const POLLING_INTERVAL_MS = 30000; // 30 seconds
 
 export const TrialGenerationContainer: React.FC<
   TrialGenerationContainerProps
-> = ({ userId, jobId, templateId, profileId }) => {
+> = ({ userId, jobId /* templateId, profileId - not used */ }) => {
   const [jobStatus, setJobStatus] = useState<JobStatus>('queued');
   const [jobData, setJobData] = useState<JobData | null>(null);
   const [isPolling, setIsPolling] = useState(true);
@@ -260,7 +260,7 @@ export const TrialGenerationContainer: React.FC<
         <div className='fixed inset-0 z-[9999] flex items-center justify-center bg-black'>
           {/* Full Screen Image */}
           <img
-            src={jobData.result.metadata.baseImages[selectedImageIndex].url}
+            src={jobData.result.metadata.baseImages[selectedImageIndex]}
             alt='Immersive view'
             className='h-full w-full object-contain'
           />

@@ -1,7 +1,7 @@
 import React from 'react';
 
 interface TrialModalLayoutProps {
-  jobStatus: 'processing' | 'pending' | 'completed';
+  jobStatus: 'processing' | 'pending' | 'completed' | 'failed';
   jobData: any;
   leftSection: React.ReactNode;
   rightSection: React.ReactNode;
@@ -14,7 +14,7 @@ interface TrialModalLayoutProps {
  */
 export const TrialModalLayout: React.FC<TrialModalLayoutProps> = ({
   jobStatus,
-  jobData,
+  // jobData, // Not used - passed to child sections
   leftSection,
   rightSection,
 }) => {

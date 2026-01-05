@@ -64,7 +64,7 @@ const niches = [
 const BusinessSelection: React.FC<BusinessSelectionProps> = ({
   selectedTemplateId,
   onBack,
-  onGenerate,
+  // onGenerate, // Not used - generation happens internally
 }) => {
   const [selectedId, setSelectedId] = useState(niches[0].id);
   const [isGenerating, setIsGenerating] = useState(false);
