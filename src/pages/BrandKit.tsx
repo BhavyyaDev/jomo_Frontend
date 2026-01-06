@@ -2,6 +2,7 @@ import React, { useState, useEffect, useMemo, lazy, Suspense } from 'react';
 import { useRecoilState, useRecoilValue } from 'recoil';
 import { useNavigate, useLocation } from 'react-router-dom';
 import toast from 'react-hot-toast';
+import { useAuth0 } from '@auth0/auth0-react';
 import {
   businessProfilesState,
   activeProfileIdState,
@@ -68,6 +69,9 @@ export const BrandKit: React.FC = () => {
   const [activeBrand, setActiveBrand] = useRecoilState(activeProfileIdState);
   const userProfile = useRecoilValue(userProfileDataState);
 
+  // Auth0
+  const { getAccessTokenSilently } = useAuth0();
+
   // Navigation
   const navigate = useNavigate();
   const location = useLocation();
@@ -85,12 +89,15 @@ export const BrandKit: React.FC = () => {
 
   // Auto-open creation flow if navigated with openCreateBrand state (e.g., from HomePage when user has no brands)
   useEffect(() => {
-    const locationState = location.state as { openCreateBrand?: boolean; skipDraftCheck?: boolean } | null;
+    const locationState = location.state as {
+      openCreateBrand?: boolean;
+      skipDraftCheck?: boolean;
+    } | null;
     if (locationState?.openCreateBrand) {
-      setState(prev => ({ 
-        ...prev, 
+      setState(prev => ({
+        ...prev,
         isCreating: true,
-        skipDraftCheck: locationState?.skipDraftCheck || false
+        skipDraftCheck: locationState?.skipDraftCheck || false,
       }));
       // Clear the state to prevent re-opening on subsequent renders
       navigate(location.pathname, { replace: true, state: {} });
@@ -292,6 +299,17 @@ export const BrandKit: React.FC = () => {
    * Requirements: 15.1, 15.2, 15.3, 15.4, 15.5, 15.6, 15.7
    */
   const handleCreationSuccess = async (brandName: string) => {
+    console.log('='.repeat(80));
+    console.log('[BrandKit] ========== handleCreationSuccess START ==========');
+    console.log('[BrandKit] Brand name received:', brandName);
+    console.log('[BrandKit] Current localStorage state:', {
+      isGuest: localStorage.getItem('isGuest'),
+      guestJobId: localStorage.getItem('guestJobId'),
+      guestUserId: localStorage.getItem('guestUserId'),
+      trialBrandDraft: localStorage.getItem('trialBrandDraft'),
+    });
+    console.log('='.repeat(80));
+
     try {
       // Close creation flow (Requirement 15.1)
       setState(prev => ({ ...prev, isCreating: false, skipDraftCheck: false }));
@@ -307,7 +325,18 @@ export const BrandKit: React.FC = () => {
       setProfiles(fetchedProfiles);
 
       // Find the newly created brand and set it as active (Requirement 15.4)
+      console.log('[BrandKit] Searching for new brand in profiles...');
+      console.log('[BrandKit] Brand name to find:', brandName);
+      console.log(
+        '[BrandKit] Available profiles:',
+        fetchedProfiles.map(p => ({ id: p.id, name: p.name }))
+      );
+
       const newBrand = fetchedProfiles.find(p => p.name === brandName);
+      console.log(
+        '[BrandKit] New brand found:',
+        newBrand ? { id: newBrand.id, name: newBrand.name } : 'NOT FOUND'
+      );
 
       if (newBrand) {
         // Set new brand as active (Requirement 15.4)
@@ -321,6 +350,107 @@ export const BrandKit: React.FC = () => {
         saveActiveBrand(newBrand.id, newBrand.name);
 
         console.log('[BrandKit] New brand set as active:', newActiveBrand);
+
+        // Check if this is a trial user (first profile creation after trial)
+        const isGuest = localStorage.getItem('isGuest');
+        const guestJobId = localStorage.getItem('guestJobId');
+
+        console.log('='.repeat(80));
+        console.log('[BrandKit] ========== TRIAL USER CHECK ==========');
+        console.log('[BrandKit] isGuest value:', isGuest);
+        console.log('[BrandKit] guestJobId value:', guestJobId);
+        console.log('[BrandKit] isGuest === "true":', isGuest === 'true');
+        console.log('[BrandKit] !!guestJobId:', !!guestJobId);
+        console.log(
+          '[BrandKit] Will sync?:',
+          isGuest === 'true' && !!guestJobId
+        );
+        console.log('='.repeat(80));
+
+        if (isGuest === 'true' && guestJobId) {
+          console.log(
+            '[BrandKit] Trial user detected, syncing profile to job:',
+            {
+              guestJobId,
+              profileId: newBrand.id,
+            }
+          );
+          console.log(
+            '[BrandKit] API Base URL:',
+            import.meta.env.VITE_API_BASE_URL
+          );
+
+          try {
+            // Call backend to sync profile to job
+            console.log('[BrandKit] Step 1: Getting access token...');
+            const token = await getAccessTokenSilently();
+            console.log(
+              '[BrandKit] Step 2: Token obtained, length:',
+              token?.length || 0
+            );
+
+            const apiUrl = `${import.meta.env.VITE_API_BASE_URL}/api/auth/sync-profile-to-job`;
+            console.log('[BrandKit] Step 3: Calling sync API:', apiUrl);
+            console.log(
+              '[BrandKit] Step 3: Request body:',
+              JSON.stringify({
+                jobId: guestJobId,
+                profileId: newBrand.id,
+              })
+            );
+
+            const response = await fetch(apiUrl, {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                Authorization: `Bearer ${token}`,
+              },
+              body: JSON.stringify({
+                jobId: guestJobId,
+                profileId: newBrand.id,
+              }),
+            });
+
+            console.log('[BrandKit] Step 4: Response received');
+            console.log('[BrandKit] Response status:', response.status);
+            console.log('[BrandKit] Response ok:', response.ok);
+
+            const data = await response.json();
+            console.log(
+              '[BrandKit] Step 5: Response data:',
+              JSON.stringify(data, null, 2)
+            );
+
+            if (response.ok && data.success) {
+              console.log(
+                '[BrandKit] Profile synced successfully to trial job'
+              );
+
+              // Clean up trial data
+              localStorage.removeItem('isGuest');
+              localStorage.removeItem('trialBrandDraft');
+              localStorage.removeItem('guestJobId'); // Also remove guestJobId
+
+              // Navigate to gallery instead of templates
+              toast.success('Your trial poster is ready to continue!', {
+                duration: 3000,
+                position: 'top-center',
+              });
+              navigate('/gallery');
+              return; // Exit early to prevent normal navigation
+            } else {
+              console.error('[BrandKit] Profile sync failed:', data);
+              toast.error(
+                'Could not link your trial poster. Please check your gallery.'
+              );
+            }
+          } catch (error) {
+            console.error('[BrandKit] Error syncing profile:', error);
+            toast.error(
+              'Could not link your trial poster. Please check your gallery.'
+            );
+          }
+        }
       } else {
         console.warn(
           '[BrandKit] Could not find newly created brand:',
@@ -328,7 +458,7 @@ export const BrandKit: React.FC = () => {
         );
       }
 
-      // Redirect to templates page after successful brand creation
+      // Redirect to templates page after successful brand creation (normal flow)
       navigate('/templates');
     } catch (error) {
       console.error(

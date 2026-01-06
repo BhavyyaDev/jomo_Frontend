@@ -12,7 +12,7 @@ interface ProcessingModalProps {
   quality: number;
   brandName?: string;
   onClose?: () => void;
-  jobStatus?: 'processing' | 'pending' | 'completed';
+  jobStatus?: 'processing' | 'pending' | 'completed' | 'failed';
   baseImages?: string[];
   onEnhance?: (imageUrl: string) => void;
   mode?: 'generation' | 'enhancement';
