@@ -1,5 +1,5 @@
 import { Auth0Provider, useAuth0 } from '@auth0/auth0-react';
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AuthProvider } from './contexts/AuthProvider';
 import { toast } from 'sonner';
@@ -17,11 +17,18 @@ const GuestJobSyncHandler: React.FC<{ children: React.ReactNode }> = ({
 }) => {
   const { isAuthenticated, getAccessTokenSilently, isLoading } = useAuth0();
   const navigate = useNavigate();
+  const syncedRef = useRef(false); // Track if sync already happened
 
   useEffect(() => {
     const syncGuestJob = async () => {
       // Only run after authentication is complete
       if (isLoading || !isAuthenticated) {
+        return;
+      }
+
+      // Prevent duplicate sync calls
+      if (syncedRef.current) {
+        console.log('[GuestJobSync] Already synced, skipping duplicate call');
         return;
       }
 
@@ -32,6 +39,9 @@ const GuestJobSyncHandler: React.FC<{ children: React.ReactNode }> = ({
         console.log('[GuestJobSync] No guestUserId found in localStorage');
         return;
       }
+
+      // Mark as syncing to prevent duplicate calls
+      syncedRef.current = true;
 
       console.log(
         '[GuestJobSync] Found guestUserId, starting sync:',
@@ -88,11 +98,13 @@ const GuestJobSyncHandler: React.FC<{ children: React.ReactNode }> = ({
         }
       } catch (error) {
         console.error('[GuestJobSync] Error syncing guest job:', error);
-        // Clear guestUserId only, keep guestJobId for profile sync
+        // Clear only guestUserId, keep guestJobId for profile sync
         localStorage.removeItem('guestUserId');
         toast.error(
           'Could not sync your trial poster. Please contact support.'
         );
+        // Reset flag on error so it can retry if needed
+        syncedRef.current = false;
       }
     };
 
