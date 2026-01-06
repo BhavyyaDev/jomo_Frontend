@@ -6,6 +6,7 @@ import React, {
   useMemo,
 } from 'react';
 import { useRecoilState } from 'recoil';
+import { useNavigate } from 'react-router-dom';
 import { Layout } from '../components/layout';
 import { GalleryCard } from '../components/GalleryCard';
 import { GalleryDetailModal } from '../components/GalleryDetailModal';
@@ -81,6 +82,7 @@ export const GalleryMasonryGrid: React.FC<GalleryMasonryGridProps> = ({
 };
 
 export const GalleryPage: React.FC = () => {
+  const navigate = useNavigate();
   const [galleryItems, setGalleryItems] = useRecoilState(galleryItemsState);
   const [filters, setFilters] = useRecoilState(galleryFiltersState);
   const [loading, setLoading] = useRecoilState(galleryLoadingState);
@@ -102,7 +104,7 @@ export const GalleryPage: React.FC = () => {
   const [currentJobId, setCurrentJobId] = useState<string | null>(null);
   const [currentJob, setCurrentJob] = useState<GenerationJob | null>(null);
   const [currentJobStatus, setCurrentJobStatus] = useState<
-    'processing' | 'pending' | 'completed'
+    'processing' | 'pending' | 'completed' | 'failed'
   >('processing');
   const [baseImages, setBaseImages] = useState<string[]>([]);
   const [finalImageUrl, setFinalImageUrl] = useState<string | null>(null);
@@ -498,7 +500,7 @@ export const GalleryPage: React.FC = () => {
 
       // Only start polling for processing items
       startPolling(job.id || job._id);
-    } else if (item.status === 'pending') {
+    } else if ((item.status as string) === 'pending') {
       console.log('[GALLERY] Opening ProcessingModal for pending status');
 
       // Open ProcessingModal in pending state (shows base images for selection)
@@ -1046,6 +1048,32 @@ export const GalleryPage: React.FC = () => {
               }
 
               try {
+                // Check if user has an active profile in localStorage
+                console.log(
+                  '[GALLERY] Checking for active profile in localStorage...'
+                );
+                const activeProfileData =
+                  localStorage.getItem('activeProfileID');
+
+                if (!activeProfileData) {
+                  console.warn(
+                    '[GALLERY] No active profile found in localStorage'
+                  );
+                  toast.error('Please create a brand profile first', {
+                    description:
+                      'You need at least one brand profile to continue your generation.',
+                    action: {
+                      label: 'Create Profile',
+                      onClick: () => navigate('/brands'),
+                    },
+                  });
+                  // Route to brands page
+                  navigate('/brands');
+                  throw new Error('No active profile');
+                }
+
+                console.log('[GALLERY] Active profile found in localStorage');
+
                 const response = await enhanceImage(currentJobId, imageUrl);
 
                 if (!response.success) {
@@ -1077,7 +1105,15 @@ export const GalleryPage: React.FC = () => {
                 startPolling(currentJobId);
               } catch (error) {
                 console.error('[GALLERY] Enhancement failed:', error);
-                toast.error('Failed to submit your request');
+
+                // Only show generic error if it's not the "no profiles" error
+                if (
+                  error instanceof Error &&
+                  error.message !== 'No active profiles'
+                ) {
+                  toast.error('Failed to submit your request');
+                }
+
                 throw error; // Re-throw to let the modal handle button state
               }
             }}
