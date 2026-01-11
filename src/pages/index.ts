@@ -16,3 +16,4 @@ export { LeadsPage } from './LeadsPage';
 export { BrandKit } from './BrandKit';
 export { AuthRedirectPage } from './AuthRedirectPage';
 export { TrialPage } from './TrialPage';
+export { LegNextPage } from './LegNextPage';

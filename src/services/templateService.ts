@@ -3,6 +3,7 @@ import type {
   TemplateFilters,
   PaginatedResponse,
   TemplateSearchSuggestion,
+  TagTypeaheadResponse,
 } from '../types/template';
 
 // Real template data with Indian festivals and varied aspect ratios
@@ -208,8 +209,42 @@ const allAvailableTags = [
 ];
 
 class TemplateService {
+  private baseUrl = import.meta.env.VITE_API_BASE_URL || '';
+
   private delay(ms: number): Promise<void> {
     return new Promise(resolve => setTimeout(resolve, ms));
+  }
+
+  /**
+   * Fetch tag suggestions from the typeahead API
+   * @param query - Search query (prefix matching)
+   * @param limit - Maximum number of suggestions (default: 8, max: 20)
+   * @param signal - AbortSignal for cancelling requests
+   */
+  async getTagTypeahead(
+    query: string,
+    limit: number = 8,
+    signal?: AbortSignal
+  ): Promise<TagTypeaheadResponse> {
+    if (!query || query.trim().length < 1) {
+      return { success: true, tags: [], query: '', total: 0 };
+    }
+
+    const params = new URLSearchParams({
+      q: query.trim(),
+      limit: Math.min(limit, 20).toString(),
+    });
+
+    const response = await fetch(
+      `${this.baseUrl}/api/templates/tags/typeahead?${params}`,
+      { signal }
+    );
+
+    if (!response.ok) {
+      throw new Error('Failed to fetch tag suggestions');
+    }
+
+    return response.json();
   }
 
   async getTemplates(

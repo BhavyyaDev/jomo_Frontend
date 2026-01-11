@@ -58,7 +58,8 @@ interface LayoutProps {
 
 export const Layout: React.FC<LayoutProps> = ({
   children,
-  showBreadcrumbs = true,
+  // showBreadcrumbs is kept for API compatibility but not currently used
+  showBreadcrumbs: _showBreadcrumbs = true,
   noPadding = false,
 }) => {
   const { isAuthenticated, getAccessTokenSilently } = useAuth0();
@@ -204,9 +205,6 @@ export const Layout: React.FC<LayoutProps> = ({
           {/* <Header onMenuToggle={toggleSidebar} isSidebarOpen={isSidebarOpen} profile={profile} /> */}
 
           {/* Breadcrumbs */}
-          {showBreadcrumbs && (
-            <div className='px-4 py-2 lg:px-6'>{/* <Breadcrumbs /> */}</div>
-          )}
 
           {/* Main content */}
           <main className='flex-1 overflow-auto'>

@@ -63,6 +63,11 @@ const AuthRedirectPage = lazy(() =>
     default: m.AuthRedirectPage,
   }))
 );
+const LegNextPage = lazy(() =>
+  import('./pages/LegNextPage').then(m => ({
+    default: m.LegNextPage || m.default,
+  }))
+);
 
 export const App: React.FC = () => {
   const { isLoading, isAuthenticated } = useAuth0();
@@ -104,6 +109,7 @@ export const App: React.FC = () => {
           />
           <Route path='/leads' element={<LeadsPage />} />
           <Route path='/trial' element={<TrialPage />} />
+          <Route path='/legnext' element={<LegNextPage />} />
           <Route path='/login' element={<LoginPage />} />
           <Route path='/callback' element={<CallbackPage />} />
 

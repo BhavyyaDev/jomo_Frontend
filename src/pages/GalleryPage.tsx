@@ -614,262 +614,240 @@ export const GalleryPage: React.FC = () => {
   };
 
   return (
-    <Layout>
-      {/* --- NEW HEADER (UI ONLY) --- */}
-      {/* 1. Updated 'sticky' and added new gradient background */}
-      <div className='sticky -top-2 z-20 border-b-2 from-[#0F1918] to-[#112827] dark:bg-gradient-to-br'>
-        <div className='mx-auto max-w-7xl px-4 sm:px-6 lg:px-8'>
-          {/* Single Toolbar Row */}
-          <div className='flex items-center justify-between gap-4 py-4'>
-            {/* 1. Left Group (NEW) */}
-            <div>
-              <h1 className='text-2xl font-bold dark:text-white'>Gallery</h1>
-              <p className='text-[8px] text-gray-400 md:text-xs'>
-                {statusCounts.total > 0 &&
-                  `${galleryItems.length} of ${statusCounts.total} items`}
-              </p>
+    <Layout noPadding>
+      <div className='flex min-h-full flex-col bg-gradient-to-br from-dark from-0% via-background via-75% to-muted/50 to-100%'>
+        {/* Sticky Header */}
+        <div className='sticky top-0 z-50 border-b border-border/50 bg-white/95 p-2 shadow-sm backdrop-blur-sm dark:bg-teal-950/95'>
+          <div className='mx-auto max-w-7xl px-4 sm:px-4 md:px-6 lg:px-8'>
+            {/* Compact Header Row */}
+            <div className='py-1.5 sm:py-3'>
+              <div className='flex items-center gap-2 sm:gap-4'>
+                {/* Title & Count */}
+                <div className='min-w-0 flex-1'>
+                  <div className='flex items-center gap-2'>
+                    <h1 className='text-lg font-semibold text-foreground sm:text-xl'>
+                      Gallery
+                    </h1>
+                    {statusCounts.total > 0 && (
+                      <span className='hidden text-sm text-muted-foreground sm:inline'>
+                        {galleryItems.length} of {statusCounts.total}
+                      </span>
+                    )}
+                  </div>
+                </div>
+
+                {/* Controls */}
+                <div className='flex shrink-0 items-center gap-1 sm:gap-2'>
+                  {/* Filter/Sort Button & Popover */}
+                  <div className='relative'>
+                    <button
+                      ref={filterButtonRef}
+                      onClick={() => setIsPopoverOpen(!isPopoverOpen)}
+                      title='Filter & Sort'
+                      className={`flex items-center gap-1 rounded-md border border-border bg-background px-2 py-1 text-xs transition-colors focus:outline-none focus:ring-2 focus:ring-teal-500 sm:rounded-lg sm:px-3 sm:py-1.5 sm:text-sm ${
+                        filters.status ? 'border-teal-500 text-teal-600' : 'text-muted-foreground'
+                      }`}
+                    >
+                      <svg
+                        className='h-4 w-4'
+                        viewBox='0 0 20 20'
+                        fill='none'
+                        xmlns='http://www.w3.org/2000/svg'
+                      >
+                        <path
+                          stroke='currentColor'
+                          strokeLinecap='round'
+                          strokeLinejoin='round'
+                          strokeWidth='1.5'
+                          d='M3 6h7M12.5 8.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5M15 6h2M17 14h-7M7.5 16.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5M5 14H3'
+                        />
+                      </svg>
+                      <span className='hidden sm:inline'>
+                        {filters.status ? filters.status : 'Filter'}
+                      </span>
+                    </button>
+
+                    {/* Popover */}
+                    {isPopoverOpen && (
+                      <div
+                        ref={popoverRef}
+                        className='absolute right-0 top-10 z-30 w-64 rounded-xl border border-border bg-card p-3 shadow-lg sm:w-72 sm:p-4'
+                      >
+                        {/* Filter by */}
+                        <div className='mb-3'>
+                          <h4 className='mb-2 text-xs font-medium text-muted-foreground sm:text-sm'>
+                            Filter by
+                          </h4>
+                          <div className='flex flex-wrap gap-1.5'>
+                            <button
+                              onClick={() => {
+                                handleFiltersChange({ ...filters, status: undefined });
+                                setIsPopoverOpen(false);
+                              }}
+                              className={`rounded-full px-2.5 py-1 text-xs transition-all sm:px-3 sm:py-1.5 sm:text-sm ${
+                                !filters.status
+                                  ? 'bg-teal-500 text-white'
+                                  : 'bg-muted text-muted-foreground hover:bg-muted/80'
+                              }`}
+                            >
+                              {getStatusFilterLabel('all', statusCounts.total)}
+                            </button>
+                            <button
+                              onClick={() => {
+                                handleFiltersChange({ ...filters, status: 'completed' });
+                                setIsPopoverOpen(false);
+                              }}
+                              className={`rounded-full px-2.5 py-1 text-xs transition-all sm:px-3 sm:py-1.5 sm:text-sm ${
+                                filters.status === 'completed'
+                                  ? 'bg-green-500 text-white'
+                                  : 'bg-muted text-muted-foreground hover:bg-green-100 dark:hover:bg-green-900/20'
+                              }`}
+                            >
+                              {getStatusFilterLabel('completed', statusCounts.completed)}
+                            </button>
+                            <button
+                              onClick={() => {
+                                handleFiltersChange({ ...filters, status: 'processing' });
+                                setIsPopoverOpen(false);
+                              }}
+                              className={`rounded-full px-2.5 py-1 text-xs transition-all sm:px-3 sm:py-1.5 sm:text-sm ${
+                                filters.status === 'processing'
+                                  ? 'bg-blue-500 text-white'
+                                  : 'bg-muted text-muted-foreground hover:bg-blue-100 dark:hover:bg-blue-900/20'
+                              }`}
+                            >
+                              {getStatusFilterLabel('processing', statusCounts.processing)}
+                            </button>
+                            <button
+                              onClick={() => {
+                                handleFiltersChange({ ...filters, status: 'pending' });
+                                setIsPopoverOpen(false);
+                              }}
+                              className={`rounded-full px-2.5 py-1 text-xs transition-all sm:px-3 sm:py-1.5 sm:text-sm ${
+                                filters.status === 'pending'
+                                  ? 'bg-yellow-500 text-white'
+                                  : 'bg-muted text-muted-foreground hover:bg-yellow-100 dark:hover:bg-yellow-900/20'
+                              }`}
+                            >
+                              {getStatusFilterLabel('pending', statusCounts.pending)}
+                            </button>
+                            <button
+                              onClick={() => {
+                                handleFiltersChange({ ...filters, status: 'failed' });
+                                setIsPopoverOpen(false);
+                              }}
+                              className={`rounded-full px-2.5 py-1 text-xs transition-all sm:px-3 sm:py-1.5 sm:text-sm ${
+                                filters.status === 'failed'
+                                  ? 'bg-red-500 text-white'
+                                  : 'bg-muted text-muted-foreground hover:bg-red-100 dark:hover:bg-red-900/20'
+                              }`}
+                            >
+                              {getStatusFilterLabel('failed', statusCounts.failed)}
+                            </button>
+                          </div>
+                        </div>
+
+                        <hr className='my-3 border-border' />
+
+                        {/* Sort by */}
+                        <div>
+                          <h4 className='mb-2 text-xs font-medium text-muted-foreground sm:text-sm'>
+                            Sort by
+                          </h4>
+                          <div className='flex flex-col gap-0.5'>
+                            {sortOptions.map(option => {
+                              const isActive =
+                                filters.sortBy === option.sortBy &&
+                                filters.sortOrder === option.sortOrder;
+                              return (
+                                <button
+                                  key={option.label}
+                                  onClick={() => {
+                                    handleFiltersChange({
+                                      ...filters,
+                                      sortBy: option.sortBy as 'createdAt' | 'updatedAt' | 'completedAt',
+                                      sortOrder: option.sortOrder as 'asc' | 'desc',
+                                    });
+                                    setIsPopoverOpen(false);
+                                  }}
+                                  className='flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-xs text-foreground hover:bg-muted sm:px-3 sm:py-2 sm:text-sm'
+                                >
+                                  {isActive ? (
+                                    <svg className='h-4 w-4 text-teal-500' viewBox='0 0 20 20' fill='currentColor'>
+                                      <path fillRule='evenodd' d='M16.704 4.153a.75.75 0 01.143 1.052l-8 10.5a.75.75 0 01-1.127.075l-4.5-4.5a.75.75 0 011.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 011.05-.143z' clipRule='evenodd' />
+                                    </svg>
+                                  ) : (
+                                    <span className='h-4 w-4' />
+                                  )}
+                                  {option.label}
+                                </button>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Refresh Button */}
+                  <button
+                    onClick={handleRefresh}
+                    disabled={refreshing || hasRecentProcessingItems}
+                    title={hasRecentProcessingItems ? 'Auto-refreshing...' : 'Refresh'}
+                    className='flex items-center gap-1 rounded-md border border-border bg-background px-2 py-1 text-xs text-muted-foreground transition-colors hover:text-foreground focus:outline-none focus:ring-2 focus:ring-teal-500 disabled:opacity-50 sm:rounded-lg sm:px-3 sm:py-1.5 sm:text-sm'
+                  >
+                    <svg
+                      className={`h-4 w-4 ${refreshing || hasRecentProcessingItems ? 'animate-spin' : ''}`}
+                      fill='none'
+                      stroke='currentColor'
+                      viewBox='0 0 24 24'
+                    >
+                      <path
+                        strokeLinecap='round'
+                        strokeLinejoin='round'
+                        strokeWidth={2}
+                        d='M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15'
+                      />
+                    </svg>
+                    <span className='hidden sm:inline'>Refresh</span>
+                  </button>
+                </div>
+              </div>
             </div>
 
-            {/* 2. Controls (Right Group) */}
-            <div className='flex items-center gap-1'>
-              {/* Filter/Sort Button & Popover */}
-              <div className='relative'>
-                <button
-                  ref={filterButtonRef} // <-- ADD THIS
-                  onClick={() => setIsPopoverOpen(!isPopoverOpen)}
-                  title='Filter & Sort'
-                  className='rounded-lg p-2.5 text-gray-400 transition-colors hover:bg-white/10 hover:text-white'
-                >
-                  {/* Your provided icon path */}
-                  <svg
-                    className='h-5 w-5'
-                    viewBox='0 0 20 20'
-                    fill='none'
-                    xmlns='http://www.w3.org/2000/svg'
-                  >
-                    <path
-                      stroke='#AAAAB1'
-                      strokeLinecap='round'
-                      strokeLinejoin='round'
-                      strokeWidth='1.5'
-                      d='M3 6h7M12.5 8.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5M15 6h2M17 14h-7M7.5 16.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5M5 14H3'
-                    ></path>
-                  </svg>
-                </button>
-
-                {/* --- Popover (UI Only) --- */}
-                {isPopoverOpen && (
-                  // 4. Popover styling is unchanged (it's a separate card)
-                  <div
-                    ref={popoverRef}
-                    className='absolute right-0 top-12 z-20 w-72 rounded-xl border border-gray-200 bg-white p-4 shadow-lg dark:border-gray-700 dark:bg-gray-900'
-                  >
-                    {/* --- Section 1: Filter by (NOW DYNAMIC) --- */}
-                    <div className='mb-4'>
-                      <h4 className='mb-3 text-sm font-medium text-gray-500 dark:text-gray-400'>
-                        Filter by
-                      </h4>
-                      <div className='flex flex-wrap gap-2'>
-                        {/* "All" Button */}
-                        <button
-                          onClick={() => {
-                            handleFiltersChange({
-                              ...filters,
-                              status: undefined,
-                            });
-                            setIsPopoverOpen(false); // Close popover on click
-                          }}
-                          className={`rounded-full px-3 py-1.5 text-sm transition-all ${
-                            !filters.status // This is active when 'status' is undefined
-                              ? 'bg-teal-500 text-white'
-                              : 'bg-gray-100 text-gray-600 hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-400 dark:hover:bg-gray-700'
-                          }`}
-                        >
-                          {getStatusFilterLabel('all', statusCounts.total)}
-                        </button>
-
-                        {/* "Completed" Button */}
-                        <button
-                          onClick={() => {
-                            handleFiltersChange({
-                              ...filters,
-                              status: 'completed',
-                            });
-                            setIsPopoverOpen(false); // Close popover on click
-                          }}
-                          className={`rounded-full px-3 py-1.5 text-sm transition-all ${
-                            filters.status === 'completed' // This is active
-                              ? 'bg-green-500 text-white'
-                              : 'bg-gray-100 text-gray-600 hover:bg-green-100 dark:bg-gray-800 dark:text-gray-400 dark:hover:bg-green-900/20'
-                          }`}
-                        >
-                          {getStatusFilterLabel(
-                            'completed',
-                            statusCounts.completed
-                          )}
-                        </button>
-
-                        {/* "Processing" Button */}
-                        <button
-                          onClick={() => {
-                            handleFiltersChange({
-                              ...filters,
-                              status: 'processing',
-                            });
-                            setIsPopoverOpen(false); // Close popover on click
-                          }}
-                          className={`rounded-full px-3 py-1.5 text-sm transition-all ${
-                            filters.status === 'processing' // This is active
-                              ? 'bg-blue-500 text-white'
-                              : 'bg-gray-100 text-gray-600 hover:bg-blue-100 dark:bg-gray-800 dark:text-gray-400 dark:hover:bg-blue-900/20'
-                          }`}
-                        >
-                          {getStatusFilterLabel(
-                            'processing',
-                            statusCounts.processing
-                          )}
-                        </button>
-
-                        {/* "Pending" Button */}
-                        <button
-                          onClick={() => {
-                            handleFiltersChange({
-                              ...filters,
-                              status: 'pending',
-                            });
-                            setIsPopoverOpen(false); // Close popover on click
-                          }}
-                          className={`rounded-full px-3 py-1.5 text-sm transition-all ${
-                            filters.status === 'pending' // This is active
-                              ? 'bg-yellow-500 text-white'
-                              : 'bg-gray-100 text-gray-600 hover:bg-yellow-100 dark:bg-gray-800 dark:text-gray-400 dark:hover:bg-yellow-900/20'
-                          }`}
-                        >
-                          {getStatusFilterLabel(
-                            'pending',
-                            statusCounts.pending
-                          )}
-                        </button>
-
-                        {/* "Failed" Button */}
-                        <button
-                          onClick={() => {
-                            handleFiltersChange({
-                              ...filters,
-                              status: 'failed',
-                            });
-                            setIsPopoverOpen(false); // Close popover on click
-                          }}
-                          className={`rounded-full px-3 py-1.5 text-sm transition-all ${
-                            filters.status === 'failed' // This is active
-                              ? 'bg-red-500 text-white'
-                              : 'bg-gray-100 text-gray-600 hover:bg-red-100 dark:bg-gray-800 dark:text-gray-400 dark:hover:bg-red-900/20'
-                          }`}
-                        >
-                          {getStatusFilterLabel('failed', statusCounts.failed)}
-                        </button>
-                      </div>
-                    </div>
-
-                    {/* Divider */}
-                    <hr className='my-4 border-gray-200 dark:border-gray-700' />
-
-                    {/* --- Section 2: Sort by (DYNAMIC) --- */}
-                    <div>
-                      <h4 className='mb-3 text-sm font-medium text-gray-500 dark:text-gray-400'>
-                        Sort by
-                      </h4>
-                      <div className='flex flex-col gap-1'>
-                        {/* Loop over the sortOptions array */}
-                        {sortOptions.map(option => {
-                          // Check if this is the currently active sort option
-                          const isActive =
-                            filters.sortBy === option.sortBy &&
-                            filters.sortOrder === option.sortOrder;
-
-                          return (
-                            <button
-                              key={option.label}
-                              onClick={() => {
-                                handleFiltersChange({
-                                  ...filters,
-                                  sortBy: option.sortBy as
-                                    | 'createdAt'
-                                    | 'updatedAt'
-                                    | 'completedAt',
-                                  sortOrder: option.sortOrder as 'asc' | 'desc',
-                                });
-                                setIsPopoverOpen(false); // Close popover
-                              }}
-                              className='flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm text-gray-900 hover:bg-gray-100 dark:text-white dark:hover:bg-gray-800'
-                            >
-                              {/* Active Tick Icon (conditional) */}
-                              {isActive ? (
-                                <svg
-                                  className='h-4 w-4 text-teal-500'
-                                  viewBox='0 0 20 20'
-                                  fill='currentColor'
-                                >
-                                  <path
-                                    fillRule='evenodd'
-                                    d='M16.704 4.153a.75.75 0 01.143 1.052l-8 10.5a.75.75 0 01-1.127.075l-4.5-4.5a.75.75 0 011.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 011.05-.143z'
-                                    clipRule='evenodd'
-                                  />
-                                </svg>
-                              ) : (
-                                // Empty space for alignment
-                                <span className='h-4 w-4'></span>
-                              )}
-                              {option.label}
-                            </button>
-                          );
-                        })}
-                      </div>
+            {/* Active Filter Chip - Horizontal scrollable on mobile */}
+            {filters.status && (
+              <div className='pb-2'>
+                <div className='flex items-center gap-2'>
+                  <span className='shrink-0 text-xs text-muted-foreground'>Active:</span>
+                  <div className='flex items-center gap-1.5 overflow-x-auto scrollbar-hide'>
+                    <div className='flex shrink-0 items-center gap-1 rounded-full bg-teal-500 px-2 py-0.5 text-xs text-white'>
+                      <span className='capitalize'>{filters.status}</span>
+                      <button
+                        onClick={() => handleFiltersChange({ ...filters, status: undefined })}
+                        className='rounded-full p-0.5 hover:bg-white/20'
+                      >
+                        <svg className='h-2.5 w-2.5' fill='none' stroke='currentColor' viewBox='0 0 24 24'>
+                          <path strokeLinecap='round' strokeLinejoin='round' strokeWidth={2} d='M6 18L18 6M6 6l12 12' />
+                        </svg>
+                      </button>
                     </div>
                   </div>
-                )}
+                  <button
+                    onClick={() => handleFiltersChange({ ...filters, status: undefined })}
+                    className='shrink-0 text-xs text-muted-foreground hover:text-foreground'
+                  >
+                    Clear
+                  </button>
+                </div>
               </div>
-
-              {/* 3. Refresh Button (Updated) */}
-              <button
-                onClick={handleRefresh}
-                // Disabled if manual refresh is active OR auto-refresh is running (recent items < 1 hour)
-                disabled={refreshing || hasRecentProcessingItems}
-                title={
-                  hasRecentProcessingItems
-                    ? 'Auto-refreshing (items < 1 hour old)...'
-                    : 'Refresh'
-                }
-                className='flex items-center gap-2 rounded-lg p-2.5 text-sm text-gray-400 transition-colors hover:bg-white/10 hover:text-white disabled:opacity-50'
-              >
-                <svg
-                  // The icon spins if EITHER state is true
-                  className={`h-5 w-5 ${
-                    refreshing || hasRecentProcessingItems ? 'animate-spin' : ''
-                  }`}
-                  fill='none'
-                  stroke='currentColor'
-                  viewBox='0 0 24 24'
-                >
-                  <path
-                    strokeLinecap='round'
-                    strokeLinejoin='round'
-                    strokeWidth={2}
-                    d='M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15'
-                  />
-                </svg>
-                <span className='hidden md:block'>Refresh</span>
-              </button>
-            </div>
+            )}
           </div>
-          {/* 7. Removed the separate 'item count' div */}
         </div>
-      </div>
-      {/* --- END OF NEW HEADER --- */}
 
-      {/* Gallery Content */}
-      <div className='mx-auto max-w-7xl py-6 lg:px-8'>
-        {loading ? (
+        {/* Gallery Content */}
+        <div className='mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 lg:px-8'>
+          {loading ? (
           <div className='grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3'>
             {Array.from({ length: 12 }).map((_, index) => (
               <div
@@ -936,6 +914,7 @@ export const GalleryPage: React.FC = () => {
             </div>
           </div>
         )}
+        </div>
       </div>
 
       {/* Gallery Detail Modal (for completed items) */}
