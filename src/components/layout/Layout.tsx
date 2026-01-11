@@ -58,7 +58,8 @@ interface LayoutProps {
 
 export const Layout: React.FC<LayoutProps> = ({
   children,
-  showBreadcrumbs = true,
+  // showBreadcrumbs is kept for API compatibility but not currently used
+  showBreadcrumbs: _showBreadcrumbs = true,
   noPadding = false,
 }) => {
   const { isAuthenticated, getAccessTokenSilently } = useAuth0();
@@ -175,7 +176,7 @@ export const Layout: React.FC<LayoutProps> = ({
   }, [isAuthenticated, getAccessTokenSilently]);
 
   return (
-    <div className='min-h-screen  bg-gradient-to-br from-dark from-0% via-background via-75% to-muted/50 to-100% md:via-55%'>
+    <div className='min-h-screen bg-gradient-to-br from-dark from-0% via-background via-75% to-muted/50 to-100% md:via-55%'>
       {/* Enhanced gradient decorative elements */}
       <div className='pointer-events-none absolute inset-0 overflow-hidden'>
         <div className='absolute -right-40 -top-40 h-80 w-80 rounded-full bg-gradient-to-bl from-primary/10 to-primary/5 blur-3xl'></div>
@@ -204,7 +205,6 @@ export const Layout: React.FC<LayoutProps> = ({
           {/* <Header onMenuToggle={toggleSidebar} isSidebarOpen={isSidebarOpen} profile={profile} /> */}
 
           {/* Breadcrumbs */}
-          
 
           {/* Main content */}
           <main className='flex-1 overflow-auto'>
