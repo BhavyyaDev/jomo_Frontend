@@ -40,3 +40,16 @@ export interface TemplateSearchSuggestion {
   text: string;
   type: 'template' | 'category' | 'tag';
 }
+
+// Tag Typeahead API types
+export interface TagSuggestion {
+  tag: string;
+  count: number;
+}
+
+export interface TagTypeaheadResponse {
+  success: boolean;
+  tags: TagSuggestion[];
+  query: string;
+  total: number;
+}

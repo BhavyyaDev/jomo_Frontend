@@ -101,7 +101,16 @@ export const StickySearchHeader: React.FC<StickySearchHeaderProps> = ({
               <TemplateSearch
                 value={searchQuery}
                 onChange={onSearchChange}
-                onSuggestionSelect={onSearchSuggestionSelect}
+                onTagSelect={
+                  onSearchSuggestionSelect
+                    ? (tag: string) =>
+                        onSearchSuggestionSelect({
+                          id: tag,
+                          text: tag,
+                          type: 'tag',
+                        })
+                    : undefined
+                }
                 placeholder='Search for templates...'
                 className='w-full'
               />
