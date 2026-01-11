@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { useRecoilState } from 'recoil';
 import { Layout } from '../components/layout';
 import { TemplateSearch } from '../components/TemplateSearch';
@@ -19,7 +20,6 @@ import {
 import type {
   Template,
   TemplateFilters,
-  TemplateSearchSuggestion,
 } from '../types/template';
 import { useTemplateService } from '../hooks/useTemplateService';
 import Masonry from 'react-masonry-css';
@@ -71,6 +71,7 @@ const MasonryGrid: React.FC<MasonryGridProps> = ({
 };
 
 export const TemplatesPage: React.FC = () => {
+  const [searchParams, setSearchParams] = useSearchParams();
   const [templates, setTemplates] = useRecoilState(templatesState);
   const [filters, setFilters] = useRecoilState(templateFiltersState);
   const [loading, setLoading] = useRecoilState(templateLoadingState);
@@ -95,9 +96,39 @@ export const TemplatesPage: React.FC = () => {
   const observerRef = useRef<IntersectionObserver>();
   const templateService = useTemplateService();
 
+  // Handle URL tags parameter - clear existing filters and apply URL tags
+  useEffect(() => {
+    const tagsParam = searchParams.get('tags');
+    console.log('[TemplatesPage] URL tags effect triggered');
+    console.log('[TemplatesPage] searchParams:', searchParams.toString());
+    console.log('[TemplatesPage] tagsParam:', tagsParam);
+    
+    if (tagsParam) {
+      const tags = tagsParam.split(',').map(t => t.trim().toLowerCase());
+      console.log('[TemplatesPage] Parsed tags:', tags);
+      console.log('[TemplatesPage] Setting filters with tags:', tags);
+      
+      // Clear existing filters and set only the URL tags
+      setFilters({
+        sortBy: 'popularity',
+        sortOrder: 'desc',
+        tags: tags.length > 0 ? tags : undefined,
+      });
+      setSearchQuery('');
+      setCurrentPage(1);
+      // Clear the URL param after applying
+      setSearchParams({}, { replace: true });
+      console.log('[TemplatesPage] Filters set, URL cleared');
+    }
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
   // Load templates
   const loadTemplates = useCallback(
     async (page: number = 1, reset: boolean = false) => {
+      console.log('[TemplatesPage] loadTemplates called with page:', page, 'reset:', reset);
+      console.log('[TemplatesPage] Current filters:', filters);
+      console.log('[TemplatesPage] Current searchQuery:', searchQuery);
+      
       if (page === 1) {
         setLoading(true);
       } else {
@@ -109,12 +140,16 @@ export const TemplatesPage: React.FC = () => {
           ...filters,
           search: searchQuery || undefined,
         };
+        
+        console.log('[TemplatesPage] API call with searchFilters:', searchFilters);
 
         const response = await templateService.getTemplates(
           searchFilters,
           page,
           12
         );
+        
+        console.log('[TemplatesPage] API response received, count:', response.data.length);
 
         if (reset || page === 1) {
           setTemplates(response.data);
@@ -136,7 +171,11 @@ export const TemplatesPage: React.FC = () => {
 
   // Initial load and filter changes
   useEffect(() => {
+    console.log('[TemplatesPage] Filter/search effect triggered');
+    console.log('[TemplatesPage] filters:', filters);
+    console.log('[TemplatesPage] searchQuery:', searchQuery);
     loadTemplates(1, true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [filters, searchQuery]);
 
   // Infinite scroll observer
@@ -199,17 +238,19 @@ export const TemplatesPage: React.FC = () => {
     setRecentSearches(prev => prev.filter(s => s !== search));
   };
 
-  const handleSearchSuggestionSelect = (
-    suggestion: TemplateSearchSuggestion
-  ) => {
-    if (suggestion.type === 'category') {
-      setFilters(prev => ({ ...prev, category: suggestion.text }));
-    } else if (suggestion.type === 'tag') {
-      setFilters(prev => ({
-        ...prev,
-        tags: [...(prev.tags || []), suggestion.text],
-      }));
+  const handleSearchSuggestionSelect = (tag: string) => {
+    // Add the selected tag to filters
+    const currentTags = filters.tags || [];
+    const normalizedTag = tag.toLowerCase();
+    
+    if (!currentTags.includes(normalizedTag)) {
+      setFilters({
+        ...filters,
+        tags: [...currentTags, normalizedTag],
+      });
+      setCurrentPage(1);
     }
+    setIsSearchExpanded(false);
   };
 
   const handleTemplateSelect = (template: Template) => {
@@ -243,7 +284,7 @@ export const TemplatesPage: React.FC = () => {
                 <TemplateSearch
                   value={searchQuery}
                   onChange={handleSearchChange}
-                  onSuggestionSelect={handleSearchSuggestionSelect}
+                  onTagSelect={handleSearchSuggestionSelect}
                   onFocus={handleSearchFocus}
                   onBlur={handleSearchBlur}
                   placeholder='Search festivals, occasions, colors...'

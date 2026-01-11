@@ -23,6 +23,7 @@
  */
 
 import React from 'react';
+import { Link } from 'react-router-dom';
 import { Logo } from '../ui/Logo';
 import {
   FOOTER_SECTIONS,
@@ -42,6 +43,30 @@ const LandingFooter: React.FC<LandingFooterProps> = ({
       className='border-t border-gray-200 bg-gray-50 text-gray-900 dark:border-gray-800 dark:bg-black dark:text-white'
       role='contentinfo'
     >
+      {/* Powered by LegNext Section */}
+      <div className='border-b border-gray-200 bg-gradient-to-r from-gray-100 via-white to-gray-100 dark:border-gray-800 dark:from-gray-900 dark:via-black dark:to-gray-900'>
+        <div className='container mx-auto px-4 py-8 md:px-6 lg:px-8'>
+          <div className='flex flex-col items-center justify-center gap-4'>
+            <p className='text-xs font-medium uppercase tracking-wider text-gray-500 dark:text-gray-400'>
+              Powered by
+            </p>
+            <Link
+              to='/legnext'
+              className='group flex items-center gap-3 rounded-xl border border-gray-200 bg-white px-6 py-3 shadow-sm transition-all hover:border-teal-500/50 hover:shadow-md dark:border-gray-700 dark:bg-gray-900 dark:hover:border-teal-500/50'
+            >
+              <img
+                src='https://legnext.ai/_next/image?url=%2F_next%2Fstatic%2Fmedia%2Flogo.d56343b8.svg&w=640&q=75&dpl=dpl_FJjkuvomb4aeRUa8sbsy9piGZdmr'
+                alt='LegNext - Midjourney API Platform'
+                className='h-8 w-auto transition-transform group-hover:scale-105'
+              />
+            </Link>
+            <p className='max-w-md text-center text-xs text-gray-500 dark:text-gray-400'>
+              The #1 Midjourney API Platform — Powering our AI image generation
+            </p>
+          </div>
+        </div>
+      </div>
+
       {/* Main Footer Content */}
       <div className='container mx-auto px-4 py-12 md:px-6 md:py-16 lg:px-8'>
         <div className='grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-6 lg:gap-12'>

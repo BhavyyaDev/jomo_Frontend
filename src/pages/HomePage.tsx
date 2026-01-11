@@ -36,45 +36,44 @@ export const HomePage: React.FC = () => {
 
     {
       id: 1,
-      name: 'New Year',
-      image:
-        'https://dalovinium-templates-bucket.s3.us-east-2.amazonaws.com/7fdd45a5-1878-4b5c-b99a-156f72108716.jpeg',
-      tag: 'new year',
+      name: 'Republic Day',
+      image: 'https://dalovinium-templates-bucket.s3.us-east-2.amazonaws.com/024d0e6c-f9d7-4b36-9780-a1cb09656e23.png',
+      tag: 'republic day',
     },
     {
       id: 2,
-      name: 'New year',
+      name: 'Pongal',
       image:
-        'https://dalovinium-templates-bucket.s3.us-east-2.amazonaws.com/ba8cfd62-ffec-4c17-80a8-099d48c3c11c.jpeg',
-      tag: 'new year',
+        'https://dalovinium-templates-bucket.s3.us-east-2.amazonaws.com/829b6b20-7ca5-4e45-a48b-e1303fc8eb1b.png',
+      tag: 'pongal',
     },
     
     {
       id: 3,
-      name: 'New Year',
+      name: 'Makar Sankranti',
       image:
-        'https://dalovinium-templates-bucket.s3.us-east-2.amazonaws.com/9279b1e4-ea56-4686-a787-7657e6ccb813.jpeg',
-      tag: 'new year',
+        'https://dalovinium-templates-bucket.s3.us-east-2.amazonaws.com/60793c69-bff7-4636-a9e8-3451c64ae90d.png',
+      tag: 'makar sankranti',
     },
     {
       id: 4,
-      name: 'New year',
+      name: 'Lohri',
       image:
-        'https://dalovinium-templates-bucket.s3.us-east-2.amazonaws.com/f60e7193-0056-41ef-9025-8c2883da8a87.jpeg',
-      tag: 'new year',
+        'https://dalovinium-templates-bucket.s3.us-east-2.amazonaws.com/26f15343-6a56-43b8-9002-8509bbbcb60b.png',
+      tag: 'lohri',
     },
     {
       id: 5,
-      name: 'New Year',
+      name: 'Republic Day',
       image:
-        'https://dalovinium-templates-bucket.s3.us-east-2.amazonaws.com/af54a302-46d1-4baa-b20d-f4c52779a9dc.jpeg',
-      tag: 'new year',
+        'https://dalovinium-templates-bucket.s3.us-east-2.amazonaws.com/d3986429-ea07-4937-b85e-19402ae882cb.png',
+      tag: 'republic day',
     },
     {
       id: 6,
       name: 'New year',
       image:
-        'https://dalovinium-templates-bucket.s3.us-east-2.amazonaws.com/25a539f6-a2be-4eeb-b53c-4c46d8d50c93.jpeg',
+         'https://dalovinium-templates-bucket.s3.us-east-2.amazonaws.com/7fdd45a5-1878-4b5c-b99a-156f72108716.jpeg',
       tag: 'new year',
     },
     {
@@ -127,23 +126,86 @@ export const HomePage: React.FC = () => {
       tag: 'christmas',
     },
     {
-      id: 'independence',
+      id: 'pongal',
+      name: 'Pongal',
+      subtitle: 'Tamil Harvest Festival',
+      count: '30+',
+      bgColor: 'bg-gradient-to-br from-green-500 to-darkgreen-700',
+      images: [
+        "https://dalovinium-templates-bucket.s3.us-east-2.amazonaws.com/0da3d753-a54a-4aeb-8fdd-39fdd4558cf6.png",
+        "https://dalovinium-templates-bucket.s3.us-east-2.amazonaws.com/49088c77-da75-4676-9036-105f63beb9ac.png",
+        "https://dalovinium-templates-bucket.s3.us-east-2.amazonaws.com/829b6b20-7ca5-4e45-a48b-e1303fc8eb1b.png",
+        "https://dalovinium-templates-bucket.s3.us-east-2.amazonaws.com/e19069ac-9eaf-4062-b43a-6147988c77f1.png",
+        "https://dalovinium-templates-bucket.s3.us-east-2.amazonaws.com/e105b541-27ed-4f07-8d83-8af3076b3a27.png",
+        "https://dalovinium-templates-bucket.s3.us-east-2.amazonaws.com/4b9747fe-a3ec-42cc-a0b9-6bf12b61afab.png",
+        "https://dalovinium-templates-bucket.s3.us-east-2.amazonaws.com/a612a9ce-643f-4fd5-bf0d-084a0a5d82d7.png",
+        "https://dalovinium-templates-bucket.s3.us-east-2.amazonaws.com/dae4bb79-a165-4d9f-b7a4-2d6cf399e7a3.png"
+      ],
+      tag: 'pongal',
+    },
+
+    {
+      id: 'lohri',
+      name: 'Lohri',
+      subtitle: 'Festival of Bonfire',
+      count: '25+',
+      bgColor: 'bg-gradient-to-br from-orange-500 to-red-700',
+      images: [
+       "https://dalovinium-templates-bucket.s3.us-east-2.amazonaws.com/41c7c864-9c3d-4188-bbd5-1f581cfb1ddd.png",
+       "https://dalovinium-templates-bucket.s3.us-east-2.amazonaws.com/68668d16-ce47-4a0c-afcd-c82b2987b257.png",
+       "https://dalovinium-templates-bucket.s3.us-east-2.amazonaws.com/d552dd7d-e787-42aa-82ca-a98219e5a368.png",
+       "https://dalovinium-templates-bucket.s3.us-east-2.amazonaws.com/162f20de-29a0-4542-8667-1f3d7e783eb6.png",
+       "https://dalovinium-templates-bucket.s3.us-east-2.amazonaws.com/a55532e0-d3ba-4184-8fe7-95910352ba95.png",
+       "https://dalovinium-templates-bucket.s3.us-east-2.amazonaws.com/29c173d8-c191-4af8-b402-92d0a824ad4a.png",
+       "https://dalovinium-templates-bucket.s3.us-east-2.amazonaws.com/b9669e5b-c277-4b63-af2e-004fb0662836.png",
+       "https://dalovinium-templates-bucket.s3.us-east-2.amazonaws.com/af2e35ae-6b18-47fa-9218-c2645cf91f45.png",
+      ],
+      tag: 'lohri',
+    },
+
+    {
+      id: 'makar sankranti',
+      name: 'Makar Sankranti',
+      subtitle: 'Festival of Kites',
+      count: '35+',
+      bgColor: 'bg-gradient-to-br from-pink-500 to-orange-500',
+      images: [
+        "https://dalovinium-templates-bucket.s3.us-east-2.amazonaws.com/58e5905c-7a09-4164-bdf9-111cd70de869.png",
+        "https://dalovinium-templates-bucket.s3.us-east-2.amazonaws.com/60793c69-bff7-4636-a9e8-3451c64ae90d.png",
+        "https://dalovinium-templates-bucket.s3.us-east-2.amazonaws.com/3aa5ea31-b7a6-4585-ae07-113864fff975.png",
+        "https://dalovinium-templates-bucket.s3.us-east-2.amazonaws.com/4e844086-3740-4d24-a9af-433dd4e6e491.png",
+        "https://dalovinium-templates-bucket.s3.us-east-2.amazonaws.com/73717c21-55a6-4913-bf74-5521b01f1095.png",
+        "https://dalovinium-templates-bucket.s3.us-east-2.amazonaws.com/76fb551d-aa10-4c07-adf0-800b329d2028.png",
+        "https://dalovinium-templates-bucket.s3.us-east-2.amazonaws.com/c68f4db0-b763-4687-a9e6-212e6321e4fc.png",
+        "https://dalovinium-templates-bucket.s3.us-east-2.amazonaws.com/ca6c7af9-c39f-4b16-bb5a-571f768843d8.png",
+      ],
+      tag: 'makar sankranti',
+    },
+
+    
+
+    {
+      id: 'republic',
       name: 'Republic Day',
       subtitle: 'Celebrate Freedom',
       count: '39+',
       bgColor: 'bg-gradient-to-br from-orange-500 to-orange-700',
       images: [
-        'https://dalovinium-templates-bucket.s3.amazonaws.com/38b3a3f6-6ee2-5f51-9a4b-29bcc38871ad.png',
-        'https://dalovinium-templates-bucket.s3.amazonaws.com/67ef77b9-a3c4-52e3-9b5f-3edbcac03382.png',
-        'https://dalovinium-templates-bucket.s3.amazonaws.com/4d6d3f84-e5bd-5363-ba2d-d411c53899a8.png',
-        'https://dalovinium-templates-bucket.s3.amazonaws.com/2db1b246-f971-5883-98e3-1364b66d9a6f.png',
-        'https://dalovinium-templates-bucket.s3.amazonaws.com/8ff7d2b6-43cd-5ba1-afa2-8f8de0381648.png',
-        'https://dalovinium-templates-bucket.s3.amazonaws.com/28210de2-bd85-5c44-b5c4-25c041ebf393.png',
-        'https://dalovinium-templates-bucket.s3.amazonaws.com/18a5d780-6a1a-5671-9123-16e063f634d1.png',
-        'https://dalovinium-templates-bucket.s3.amazonaws.com/125eca0f-ff74-581d-8766-0e96578028b7.png'
+        'https://dalovinium-templates-bucket.s3.us-east-2.amazonaws.com/02b80fe0-e615-487d-8490-9d534cc1ac77.png',
+        'https://dalovinium-templates-bucket.s3.us-east-2.amazonaws.com/d3986429-ea07-4937-b85e-19402ae882cb.png',
+        'https://dalovinium-templates-bucket.s3.us-east-2.amazonaws.com/8d91212f-c874-42d1-b739-7ed407ee3606.png',
+        'https://dalovinium-templates-bucket.s3.us-east-2.amazonaws.com/dce736e4-3e5e-454e-8176-865617813370.png',
+        'https://dalovinium-templates-bucket.s3.us-east-2.amazonaws.com/024d0e6c-f9d7-4b36-9780-a1cb09656e23.png',
+        'https://dalovinium-templates-bucket.s3.us-east-2.amazonaws.com/97dd12a5-2127-469a-9940-52d6b180490a.png',
+        'https://dalovinium-templates-bucket.s3.us-east-2.amazonaws.com/db770324-d5f3-4535-83cf-c82b16f05526.png',
+        'https://dalovinium-templates-bucket.s3.us-east-2.amazonaws.com/96ac52aa-224b-49e6-b48b-c81ed09af914.png'
       ],
-      tag: 'independence day',
+      tag: 'republic day',
     },
+
+
+
+    
     {
       id: 'holi',
       name: 'Holi',
@@ -483,11 +545,12 @@ export const HomePage: React.FC = () => {
                   return (
                     <button
                       key={festival.id}
-                      onClick={() =>
+                      onClick={() => {
+                        console.log('[HomePage] Navigating to templates with tag:', festival.tag);
                         navigate(
                           `/templates?tags=${encodeURIComponent(festival.tag)}`
-                        )
-                      }
+                        );
+                      }}
                       onMouseEnter={() => !isMobile && setIsHovered(true)}
                       onMouseLeave={() => !isMobile && setIsHovered(false)}
                       className='relative flex-shrink-0 overflow-hidden rounded-xl'

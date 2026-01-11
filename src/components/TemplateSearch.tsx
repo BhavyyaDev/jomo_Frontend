@@ -1,12 +1,12 @@
 import React, { useState, useEffect, useRef } from 'react';
 
-import type { TemplateSearchSuggestion } from '../types/template';
+import type { TagSuggestion } from '../types/template';
 import { templateService } from '../services/templateService';
 
 interface TemplateSearchProps {
   value: string;
   onChange: (value: string) => void;
-  onSuggestionSelect?: (suggestion: TemplateSearchSuggestion) => void;
+  onTagSelect?: (tag: string) => void;
   onFocus?: () => void;
   onBlur?: () => void;
   placeholder?: string;
@@ -16,15 +16,13 @@ interface TemplateSearchProps {
 export const TemplateSearch: React.FC<TemplateSearchProps> = ({
   value,
   onChange,
-  onSuggestionSelect,
+  onTagSelect,
   onFocus,
   onBlur,
   placeholder = 'Search templates...',
   className = '',
 }) => {
-  const [suggestions, setSuggestions] = useState<TemplateSearchSuggestion[]>(
-    []
-  );
+  const [suggestions, setSuggestions] = useState<TagSuggestion[]>([]);
   const [showSuggestions, setShowSuggestions] = useState(false);
   const [loading, setLoading] = useState(false);
   const [selectedIndex, setSelectedIndex] = useState(-1);
@@ -33,6 +31,8 @@ export const TemplateSearch: React.FC<TemplateSearchProps> = ({
   const suggestionsRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    const abortController = new AbortController();
+
     const fetchSuggestions = async () => {
       if (value.length < 2) {
         setSuggestions([]);
@@ -42,31 +42,52 @@ export const TemplateSearch: React.FC<TemplateSearchProps> = ({
 
       setLoading(true);
       try {
-        const results = await templateService.getSearchSuggestions(value);
-        setSuggestions(results);
-        setShowSuggestions(results.length > 0);
-        setSelectedIndex(-1);
+        const response = await templateService.getTagTypeahead(
+          value,
+          8,
+          abortController.signal
+        );
+
+        // Check if aborted before updating state
+        if (abortController.signal.aborted) return;
+
+        if (response.success) {
+          setSuggestions(response.tags);
+          setShowSuggestions(response.tags.length > 0);
+          setSelectedIndex(-1);
+        }
       } catch (error) {
-        console.error('Error fetching suggestions:', error);
+        // Ignore abort errors - they're expected
+        if (error instanceof DOMException && error.name === 'AbortError') {
+          return;
+        }
+        console.error('Error fetching tag suggestions:', error);
         setSuggestions([]);
         setShowSuggestions(false);
       } finally {
-        setLoading(false);
+        if (!abortController.signal.aborted) {
+          setLoading(false);
+        }
       }
     };
 
     const debounceTimer = setTimeout(fetchSuggestions, 300);
-    return () => clearTimeout(debounceTimer);
+    
+    return () => {
+      clearTimeout(debounceTimer);
+      abortController.abort();
+    };
   }, [value]);
 
   const handleInputChange = (newValue: string) => {
     onChange(newValue);
   };
 
-  const handleSuggestionClick = (suggestion: TemplateSearchSuggestion) => {
-    onChange(suggestion.text);
+  const handleSuggestionClick = (tag: string) => {
+    onChange(''); // Clear input after selection
     setShowSuggestions(false);
-    onSuggestionSelect?.(suggestion);
+    setSuggestions([]);
+    onTagSelect?.(tag);
   };
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
@@ -88,7 +109,7 @@ export const TemplateSearch: React.FC<TemplateSearchProps> = ({
       case 'Enter':
         e.preventDefault();
         if (selectedIndex >= 0 && selectedIndex < suggestions.length) {
-          handleSuggestionClick(suggestions[selectedIndex]);
+          handleSuggestionClick(suggestions[selectedIndex].tag);
         }
         break;
       case 'Escape':
@@ -110,59 +131,6 @@ export const TemplateSearch: React.FC<TemplateSearchProps> = ({
     onBlur?.();
   };
 
-  const getSuggestionIcon = (type: TemplateSearchSuggestion['type']) => {
-    switch (type) {
-      case 'template':
-        return (
-          <svg
-            className='h-4 w-4'
-            fill='none'
-            stroke='currentColor'
-            viewBox='0 0 24 24'
-          >
-            <path
-              strokeLinecap='round'
-              strokeLinejoin='round'
-              strokeWidth={2}
-              d='M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z'
-            />
-          </svg>
-        );
-      case 'category':
-        return (
-          <svg
-            className='h-4 w-4'
-            fill='none'
-            stroke='currentColor'
-            viewBox='0 0 24 24'
-          >
-            <path
-              strokeLinecap='round'
-              strokeLinejoin='round'
-              strokeWidth={2}
-              d='M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10'
-            />
-          </svg>
-        );
-      case 'tag':
-        return (
-          <svg
-            className='h-4 w-4'
-            fill='none'
-            stroke='currentColor'
-            viewBox='0 0 24 24'
-          >
-            <path
-              strokeLinecap='round'
-              strokeLinejoin='round'
-              strokeWidth={2}
-              d='M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.99 1.99 0 013 12V7a4 4 0 014-4z'
-            />
-          </svg>
-        );
-    }
-  };
-
   return (
     <div className={`relative ${className}`}>
       <div className='group relative'>
@@ -180,16 +148,16 @@ export const TemplateSearch: React.FC<TemplateSearchProps> = ({
             onFocus?.();
           }}
           placeholder={placeholder}
-          className='h-12 w-full rounded-xl border-2 border-border bg-background pl-12 pr-10 text-sm transition-all duration-200 placeholder:text-muted-foreground/60 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/30 sm:h-14 sm:rounded-2xl sm:pl-14 sm:pr-12 sm:text-base'
+          className='h-10 w-full rounded-lg border-2 border-border bg-background pl-10 pr-8 text-sm transition-all duration-200 placeholder:text-muted-foreground/60 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/30 sm:h-12 sm:rounded-xl sm:pl-12 sm:pr-10 sm:text-base'
         />
 
         {/* Search Icon */}
-        <div className='pointer-events-none absolute inset-y-0 left-0 flex items-center pl-5'>
+        <div className='pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 sm:pl-4'>
           {loading ? (
-            <div className='h-6 w-6 animate-spin rounded-full border-2 border-teal-500 border-t-transparent'></div>
+            <div className='h-5 w-5 animate-spin rounded-full border-2 border-teal-500 border-t-transparent sm:h-6 sm:w-6'></div>
           ) : (
             <svg
-              className='h-6 w-6 text-muted-foreground transition-all duration-300 group-focus-within:scale-110 group-focus-within:text-teal-600 group-hover:text-teal-600 dark:group-focus-within:text-teal-400 dark:group-hover:text-teal-400'
+              className='h-5 w-5 text-muted-foreground transition-all duration-300 group-focus-within:scale-110 group-focus-within:text-teal-600 group-hover:text-teal-600 dark:group-focus-within:text-teal-400 dark:group-hover:text-teal-400 sm:h-6 sm:w-6'
               fill='none'
               stroke='currentColor'
               viewBox='0 0 24 24'
@@ -211,11 +179,12 @@ export const TemplateSearch: React.FC<TemplateSearchProps> = ({
             onClick={() => {
               onChange('');
               setShowSuggestions(false);
+              setSuggestions([]);
             }}
-            className='absolute inset-y-0 right-0 flex min-h-[44px] min-w-[44px] touch-manipulation items-center rounded-full pr-5 text-muted-foreground transition-all duration-300 hover:scale-110 hover:bg-teal-50 hover:text-teal-600 active:scale-95 active:bg-teal-100 dark:hover:bg-teal-950/50 dark:hover:text-teal-400 dark:active:bg-teal-900/70'
+            className='absolute inset-y-0 right-0 flex min-h-[40px] min-w-[40px] touch-manipulation items-center rounded-full pr-3 text-muted-foreground transition-all duration-300 hover:scale-110 hover:text-teal-600 active:scale-95 sm:min-h-[44px] sm:min-w-[44px] sm:pr-4'
           >
             <svg
-              className='h-5 w-5'
+              className='h-4 w-4 sm:h-5 sm:w-5'
               fill='none'
               stroke='currentColor'
               viewBox='0 0 24 24'
@@ -234,7 +203,7 @@ export const TemplateSearch: React.FC<TemplateSearchProps> = ({
         <div className='pointer-events-none absolute inset-0 rounded-2xl bg-gradient-to-r from-teal-500/0 via-teal-500/5 to-teal-500/0 opacity-0 transition-opacity duration-300 group-focus-within:opacity-100'></div>
       </div>
 
-      {/* Suggestions Dropdown */}
+      {/* Tag Suggestions Dropdown */}
       {showSuggestions && suggestions.length > 0 && (
         <div
           ref={suggestionsRef}
@@ -243,16 +212,17 @@ export const TemplateSearch: React.FC<TemplateSearchProps> = ({
           <div className='p-3'>
             {suggestions.map((suggestion, index) => (
               <button
-                key={suggestion.id}
+                key={suggestion.tag}
                 type='button'
                 className={`flex min-h-[48px] w-full touch-manipulation items-center gap-3 rounded-xl px-4 py-3 text-left transition-all duration-200 ${
                   index === selectedIndex
                     ? 'scale-[1.02] bg-teal-500 text-white shadow-lg shadow-teal-500/25'
                     : 'text-foreground hover:scale-[1.01] hover:bg-teal-50 hover:shadow-md active:scale-[0.98] active:bg-teal-100 dark:hover:bg-teal-950/50 dark:active:bg-teal-900/60'
                 }`}
-                onClick={() => handleSuggestionClick(suggestion)}
+                onClick={() => handleSuggestionClick(suggestion.tag)}
                 onMouseEnter={() => setSelectedIndex(index)}
               >
+                {/* Tag Icon */}
                 <span
                   className={`transition-colors duration-200 ${
                     index === selectedIndex
@@ -260,17 +230,31 @@ export const TemplateSearch: React.FC<TemplateSearchProps> = ({
                       : 'text-teal-600 dark:text-teal-400'
                   }`}
                 >
-                  {getSuggestionIcon(suggestion.type)}
+                  <svg
+                    className='h-4 w-4'
+                    fill='none'
+                    stroke='currentColor'
+                    viewBox='0 0 24 24'
+                  >
+                    <path
+                      strokeLinecap='round'
+                      strokeLinejoin='round'
+                      strokeWidth={2}
+                      d='M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.99 1.99 0 013 12V7a4 4 0 014-4z'
+                    />
+                  </svg>
                 </span>
-                <span className='flex-1 font-medium'>{suggestion.text}</span>
+                <span className='flex-1 font-medium capitalize'>
+                  {suggestion.tag}
+                </span>
                 <span
-                  className={`rounded-full px-3 py-1 text-xs capitalize transition-all duration-200 ${
+                  className={`rounded-full px-3 py-1 text-xs transition-all duration-200 ${
                     index === selectedIndex
                       ? 'bg-white/20 text-white/80'
                       : 'bg-teal-100 text-teal-700 dark:bg-teal-900/50 dark:text-teal-300'
                   }`}
                 >
-                  {suggestion.type}
+                  {suggestion.count} templates
                 </span>
               </button>
             ))}
