@@ -204,7 +204,24 @@ export const HomePage: React.FC = () => {
     },
 
 
-
+    {
+      id: 'ramadan',
+      name: 'Ramadan Kareem',
+      subtitle: 'Festival of Joy',
+      count: '100+',
+      bgColor: 'bg-gradient-to-br from-emerald-500 to-emerald-700',
+      images: [
+        'https://dalovinium-templates-bucket.s3.amazonaws.com/5a9c3e55-9224-5724-b31f-40ce34ba164b.png',
+        'https://dalovinium-templates-bucket.s3.amazonaws.com/3dff79f8-d906-5fc4-8223-c0afdfb3efe9.png',
+        'https://dalovinium-templates-bucket.s3.amazonaws.com/d0b0cc62-9a1e-587b-a206-58934908a4dd.png',
+        'https://dalovinium-templates-bucket.s3.amazonaws.com/afd5222e-a59d-54a5-9378-44702dc437b4.png',
+        'https://dalovinium-templates-bucket.s3.amazonaws.com/ea2c83ce-c430-5ad8-9890-ca840882fe74.png',
+        'https://dalovinium-templates-bucket.s3.amazonaws.com/cd625031-4ea4-5e71-94c5-a755b2fc0979.png',
+        'https://dalovinium-templates-bucket.s3.amazonaws.com/f0e3bdf1-aec3-569a-bc2e-8bed05bf6d6b.png',
+        'https://dalovinium-templates-bucket.s3.amazonaws.com/c74c31e2-9ad2-5f95-b779-bb67a4a16e4d.png'
+      ],
+      tag: 'ramadan kareem',
+    },
     
     {
       id: 'holi',
@@ -224,24 +241,7 @@ export const HomePage: React.FC = () => {
       ],
       tag: 'holi',
     },
-    {
-      id: 'eid',
-      name: 'Eid-ul-Fitr',
-      subtitle: 'Festival of Joy',
-      count: '38+',
-      bgColor: 'bg-gradient-to-br from-emerald-500 to-emerald-700',
-      images: [
-        'https://dalovinium-templates-bucket.s3.amazonaws.com/5a9c3e55-9224-5724-b31f-40ce34ba164b.png',
-        'https://dalovinium-templates-bucket.s3.amazonaws.com/3dff79f8-d906-5fc4-8223-c0afdfb3efe9.png',
-        'https://dalovinium-templates-bucket.s3.amazonaws.com/d0b0cc62-9a1e-587b-a206-58934908a4dd.png',
-        'https://dalovinium-templates-bucket.s3.amazonaws.com/afd5222e-a59d-54a5-9378-44702dc437b4.png',
-        'https://dalovinium-templates-bucket.s3.amazonaws.com/ea2c83ce-c430-5ad8-9890-ca840882fe74.png',
-        'https://dalovinium-templates-bucket.s3.amazonaws.com/cd625031-4ea4-5e71-94c5-a755b2fc0979.png',
-        'https://dalovinium-templates-bucket.s3.amazonaws.com/f0e3bdf1-aec3-569a-bc2e-8bed05bf6d6b.png',
-        'https://dalovinium-templates-bucket.s3.amazonaws.com/c74c31e2-9ad2-5f95-b779-bb67a4a16e4d.png'
-      ],
-      tag: 'eid',
-    },
+    
     
     {
       id: 'raksha-bandhan',
@@ -260,7 +260,7 @@ export const HomePage: React.FC = () => {
          'https://dalovinium-templates-bucket.s3.amazonaws.com/39d65888-1276-55f1-aa15-c4d9e4d72cca.png',
          'https://dalovinium-templates-bucket.s3.amazonaws.com/8497efff-1a25-5ca5-b8df-99162706a2b9.png'
       ],
-      tag: 'raksha bandhan',
+      tag: 'rakhi',
     },
     {
       id: 'dussehra',
@@ -278,7 +278,7 @@ export const HomePage: React.FC = () => {
         'https://dalovinium-templates-bucket.s3.us-east-2.amazonaws.com/171cba1f-0773-563a-a60d-460ff76c17c0.png',
         'https://dalovinium-templates-bucket.s3.us-east-2.amazonaws.com/3a26f789-052e-5424-98a0-8cfa232d6770.png'
       ],
-      tag: 'dussehra',
+      tag: 'durga puja',
     },
     {
       id: 'diwali',
@@ -335,7 +335,7 @@ export const HomePage: React.FC = () => {
        
         
       ],
-      tag: 'chhath',
+      tag: 'chatt puja',
     },
     {
       id: 'janmashtami',

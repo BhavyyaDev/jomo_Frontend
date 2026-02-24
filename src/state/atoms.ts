@@ -473,7 +473,7 @@ export const templateFiltersState = atom<TemplateFilters>({
   default: {
     sortBy: 'newest',
     sortOrder: 'desc',
-    tags: ['lohri',  'pongal', 'makar sankranti', 'republic day'],
+    tags: ['ramadan kareem', 'holi'],
   },
 });
 
